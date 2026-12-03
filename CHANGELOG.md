@@ -4,6 +4,7 @@
 
 ### Changed
 
+- #39: Release prep for the first AppSource release 29.0.0: Bifrost Foundation minimum 28.0.15.6 to 28.0.19.0 in both apps, and the Runtime Package workflow (byte-identical with core main otherwise) builds only the BC 29 package, because the app requires BC 29.0. No AL change.
 - Raised the floor to Business Central 29.0: version, application and platform 29.0.0.0, runtime 18.0, Microsoft Quality Management 29.0.0.0, and the CI artifact on 29.0 (Test Current on 29.1). Gunnar 26.11.2026. Supersedes the 28.0 floor work in #42.
 
 ### Added
