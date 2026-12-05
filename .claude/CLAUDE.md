@@ -135,7 +135,7 @@ Tests: 97200-97299
 | Test permission set | 97295 | QM Schedule Test ori |
 
 ## Microsoft source
-Wrapped Microsoft app: Quality Management (`bc7b3891-f61b-4883-bbb3-384cdef88bec`, 28.5.0.0). Source: https://github.com/microsoft/BCApps/tree/main/src/Apps/W1/Quality%20Management
+Wrapped Microsoft app: Quality Management (`bc7b3891-f61b-4883-bbb3-384cdef88bec`, 29.0.0.0). Source: https://github.com/microsoft/BCApps/tree/main/src/Apps/W1/Quality%20Management
 Read it there before designing message types.
 
 ## Setup Notifications
@@ -145,7 +145,7 @@ app's module id, its display name and its setup page id (`0` while the app has n
 `app/src/Common/SubRegistration.Codeunit.al` in Bifrost Subscription Billing.
 
 ## Target BC Version
-28.5 (application 28.5.0.0, platform 28.0.0.0, runtime 17.0)
+29.0 (application 29.0.0.0, platform 29.0.0.0, runtime 18.0)
 
 ## Source Control
 Platform: GitHub
@@ -155,7 +155,7 @@ Default branch: main
 
 ## Dependencies
 - Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.19.0, Foundation minimum for the first release 29.0.0)
-- Quality Management (Microsoft, 28.5.0.0; application floor 28.5.0.0)
+- Quality Management (Microsoft, 29.0.0.0; application floor 29.0.0.0)
 
 ## Naming Rules
 - Every object carries the `ori` suffix (AppSource mandatory affix), max 30 characters.
