@@ -4,7 +4,7 @@
   "publisher": "Origo",
   "version": "29.0.0.0",
   "brief": "Bifrost Quality Management - message types for Quality Management",
-  "description": "Bifröst message types for the Microsoft Quality Management app, so an agent can operate it end to end.",
+  "description": "Operate Quality Management from an agent: find, create, finish, reopen and re-inspect inspections, set test values, add pictures, dispose of failed quantities, copy templates, schedule generation rules and print reports.",
   "url": "https://www.origo.is/",
   "help": "https://docs.bifrost.origo.is/en-us/quality-management/",
   "privacyStatement": "https://docs.bifrost.origo.is/en-us/licensing/privacy/",
