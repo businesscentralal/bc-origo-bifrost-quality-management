@@ -28,3 +28,5 @@ The response has `status: Success`, an `inspections` array and `truncated`. Each
 Run with the Foundation Read role, `BIFROST QM Read ori` (already included by Foundation Read), and native read permissions on the source and `Qlty. Inspection Header`. Full is not required. Native source configuration must map all selected matching dimensions. No write confirmation is accepted or required.
 
 Missing required keys are `MissingParameter`; malformed IDs, unknown tables, invalid `matchOn`, unavailable selected source values or invalid booleans are `InvalidParameter`; an unknown key is `UnknownParameter`. Validation runs before inspection reads. An unknown source record is `RecordNotFound`; absent native read permission is `PermissionDenied`. Each refusal includes `parameter`, `expected`, and `nextStep`.
+
+Bifrost Quality Management reports its own setup state (Quality Management Setup, an inspection template and optional generation rules) to `Help.Apps.Get`, so an agent sees whether the app is ready and what to do next.
