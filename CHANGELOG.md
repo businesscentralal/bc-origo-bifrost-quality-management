@@ -4,6 +4,7 @@
 
 ### Changed
 
+- AppSource release preparation (07.12.2026): `.AL-Go/settings.json` probes the released Bifrost Foundation **28.0.20** (`release_status: release`, live on AppSource as 28.0.20.865) instead of `latestBuild`, and the build now fails on any warning with CodeCop, UICop and AppSourceCop on the app and the test app (`failOn: warning`, `enableCodeAnalyzersOnTestApps`), the same gate as Bifrost Warehouse and CSP. The is-IS XLF is regenerated with tools/Update-IcelandicXlf.ps1 from the BC 29 build (unit order only, same 491 translations). No AL change.
 - #39: Release prep for the first AppSource release 29.0.0: Bifrost Foundation minimum 28.0.15.6 to 28.0.19.0 in both apps, and the Runtime Package workflow (byte-identical with core main otherwise) builds only the BC 29 package, because the app requires BC 29.0. No AL change.
 - #39: Release prep text only: `.claude/CLAUDE.md` target BC 29.0 (runtime 18.0), `app.json` description names what ships, and the earlier help-URL bullet is corrected (the URL stays `{0}/quality-management/` since #41). No AL change.
 - Raised the floor to Business Central 29.0: version, application and platform 29.0.0.0, runtime 18.0, Microsoft Quality Management 29.0.0.0, and the CI artifact on 29.0 (Test Current on 29.1). Gunnar 26.11.2026. Supersedes the 28.0 floor work in #42.

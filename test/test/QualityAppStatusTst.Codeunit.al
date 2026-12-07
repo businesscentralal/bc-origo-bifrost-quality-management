@@ -126,21 +126,21 @@ codeunit 97296 "Quality App Status Tst ori"
     local procedure Initialize(WithSetup: Boolean; WithTemplate: Boolean; WithRule: Boolean)
     var
         Setup: Record "Qlty. Management Setup";
-        Template: Record "Qlty. Inspection Template Hdr.";
+        InspectionTemplate: Record "Qlty. Inspection Template Hdr.";
         GenRule: Record "Qlty. Inspection Gen. Rule";
     begin
         GlobalLanguage(1033);
         Setup.DeleteAll();
-        Template.DeleteAll();
+        InspectionTemplate.DeleteAll();
         GenRule.DeleteAll();
         if WithSetup then begin
             Setup.Init();
             Setup.Insert();
         end;
         if WithTemplate then begin
-            Template.Init();
-            Template.Code := TemplateCodeTok;
-            Template.Insert();
+            InspectionTemplate.Init();
+            InspectionTemplate.Code := TemplateCodeTok;
+            InspectionTemplate.Insert();
         end;
         if WithRule then begin
             GenRule.Init();

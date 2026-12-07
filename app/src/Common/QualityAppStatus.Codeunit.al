@@ -20,7 +20,7 @@ codeunit 10035333 "Quality App Status ori"
     local procedure OnGetAppStatus(AppId: Guid; Detail: Boolean; var AppStatus: Codeunit "Help App Status ori")
     var
         Setup: Record "Qlty. Management Setup";
-        Template: Record "Qlty. Inspection Template Hdr.";
+        InspectionTemplate: Record "Qlty. Inspection Template Hdr.";
         GenRule: Record "Qlty. Inspection Gen. Rule";
         Info: ModuleInfo;
         HasSetup: Boolean;
@@ -38,11 +38,12 @@ codeunit 10035333 "Quality App Status ori"
         NavApp.GetCurrentModuleInfo(Info);
         if AppId <> Info.Id() then
             exit;
-        if not (Setup.ReadPermission() and Template.ReadPermission()) then
+        if not (Setup.ReadPermission() and InspectionTemplate.ReadPermission()) then
             exit; // cannot read the setup: leave the Assisted Setup answer
 
         HasSetup := Setup.Get();
-        HasTemplate := not Template.IsEmpty();
+        InspectionTemplate.SetLoadFields(Code);
+        HasTemplate := not InspectionTemplate.IsEmpty();
         AppStatus.SetReady(HasSetup and HasTemplate);
 
         if not HasSetup then
@@ -62,7 +63,7 @@ codeunit 10035333 "Quality App Status ori"
         AppStatus.AddStep('TEMPLATE', TemplateLbl, HasTemplate);
         AppStatus.SetStepAction('TEMPLATE', 'Quality.Template.Copy', Page::"Qlty. Inspection Template List", OpenTemplateLbl);
         AppStatus.AddStep('RULE', RuleLbl, HasRule);
-        AppStatus.SetStepAction('RULE', 'Quality.GenerationRule.Schedule', Page::"Qlty. Inspection Gen. Rules", OpenRuleLbl);
+        AppStatus.SetStepAction('RULE', '', Page::"Qlty. Inspection Gen. Rules", OpenRuleLbl);
         AppStatus.AddNote(BatchNoteLbl);
     end;
 }
