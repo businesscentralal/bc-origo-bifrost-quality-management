@@ -57,6 +57,7 @@
   ],
   "repoVersion": "29.0",
   "deliverToAppSource": {
+    "productId": "078e4a17-c162-4804-8182-05279b132fc3",
     "mainAppFolder": "app",
     "branches": [
       "main"
