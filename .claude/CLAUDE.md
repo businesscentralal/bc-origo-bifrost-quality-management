@@ -16,6 +16,8 @@ Tests: 97200-97299
 | Type | ID | Name |
 | --- | --- | --- |
 | Codeunit | 10035235 | Quality Registration ori |
+| Codeunit | 10035333 | Quality App Status ori (issue 57, Help.Apps.Get status) |
+| Test codeunit | 97296 | Quality App Status Tst ori |
 | Permission set | 10035236 | BIFROST Quality ori |
 | Permission set | 10035237 | BIFROST QM Full ori |
 | Permission set | 10035238 | BIFROST QM Read ori |
