@@ -2943,6 +2943,54 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Bifröst - tímaáætlun gæða</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST QM Schedule ori - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 2999628943" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Quality Management setup</source>
+          <target>Uppsetning gæðastjórnunar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning gæðastjórnunar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType SetupLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 807217974" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inspection template</source>
+          <target>Skoðunarsniðmát</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skoðunarsniðmát</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType TemplateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 1105008208" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inspection generation rule</source>
+          <target>Skoðunarstofnreglur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skoðunarstofnreglur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType RuleLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 2217831699" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open Quality Management Setup and finish the setup guide.</source>
+          <target>Opnaðu uppsetningu gæðastjórnunar og kláraðu uppsetningarleiðarvísinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu uppsetningu gæðastjórnunar og kláraðu uppsetningarleiðarvísinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType OpenSetupLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 3171666" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Create an inspection template, or copy one with Quality.Template.Copy.</source>
+          <target>Stofnaðu skoðunarsniðmát eða afritaðu eitt með Quality.Template.Copy.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu skoðunarsniðmát eða afritaðu eitt með Quality.Template.Copy.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType OpenTemplateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 507116212" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Optional: add a generation rule so inspections are created automatically.</source>
+          <target>Valfrjálst: bættu við stofnreglu svo skoðanir stofnist sjálfkrafa.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst: bættu við stofnreglu svo skoðanir stofnist sjálfkrafa.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType OpenRuleLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 4035518044" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Quality Management is ready. Find the inspections of a record with Quality.Inspection.FindForRecord.</source>
+          <target>Gæðastjórnun er tilbúin. Finndu skoðanir færslu með Quality.Inspection.FindForRecord.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gæðastjórnun er tilbúin. Finndu skoðanir færslu með Quality.Inspection.FindForRecord.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType FindNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 259573818" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Disposition types such as negative adjustment and item tracking change use the journal batches named in Quality Management Setup.</source>
+          <target>Ráðstöfunargerðir, svo sem neikvæð leiðrétting og breyting á rakningu, nota færslubókarbunka sem uppsetning gæðastjórnunar tilgreinir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ráðstöfunargerðir, svo sem neikvæð leiðrétting og breyting á rakningu, nota færslubókarbunka sem uppsetning gæðastjórnunar tilgreinir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType BatchNoteLbl</note>
+        </trans-unit>
         <trans-unit id="PermissionSet 3407348138 - Property 2879900210" maxwidth="30" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bifrost Quality Management</source>
           <target>Bifröst - gæðastjórnun</target>
