@@ -39,19 +39,24 @@ codeunit 97268 "Quality Transfer Tst ori"
         Overview: Text;
         Notes: Text;
         PriorLanguage: Integer;
+        NotesFound: Boolean;
+        OverviewFound: Boolean;
     begin
         // Story #14, AC01 | Time: No date dependency | Risk: none
-        PriorLanguage := GlobalLanguage();
-        GlobalLanguage(1033);
         Contract := Enum::"Message Type ori"::"Quality.Disposition.CreateTransferOrder";
         Assert.IsTrue(Contract.GetEffect(Effect), 'The effect chapter must exist.');
         Effect.Get('effect', Token);
         Assert.AreEqual('irreversible', Token.AsValue().AsText(), 'The type must be classified as irreversible.');
         Effect.Get('idempotent', Token);
         Assert.IsFalse(Token.AsValue().AsBoolean(), 'The type is not idempotent.');
-        Assert.IsTrue(Contract.GetNotes(Notes), 'Notes must exist.');
+        PriorLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        NotesFound := Contract.GetNotes(Notes);
+        OverviewFound := Contract.GetOverview(Overview);
+        GlobalLanguage(PriorLanguage);
+        Assert.IsTrue(NotesFound, 'Notes must exist.');
         Assert.IsTrue(Notes.Contains('Not idempotent'), 'The notes must warn about repeats.');
-        Assert.IsTrue(Contract.GetOverview(Overview), 'Overview must exist.');
+        Assert.IsTrue(OverviewFound, 'Overview must exist.');
         Assert.IsTrue(Overview.Contains('expectedCount counts the one quality inspection'), 'The count unit must be named.');
         GlobalLanguage(1039);
         Contract.GetNotes(Notes);

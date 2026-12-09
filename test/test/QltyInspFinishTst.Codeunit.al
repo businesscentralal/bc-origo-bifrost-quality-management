@@ -277,12 +277,14 @@ codeunit 97230 "Qlty Insp Finish Tst ori"
         Overview: Text;
         EffectText: Text;
         PriorLanguage: Integer;
+        OverviewFound: Boolean;
     begin
         LowerPermissions.SetOutsideO365Scope();
         PriorLanguage := GlobalLanguage();
         GlobalLanguage(1033);
-        Assert.IsTrue(Impl.GetOverview(Overview), 'overview');
+        OverviewFound := Impl.GetOverview(Overview);
         GlobalLanguage(PriorLanguage);
+        Assert.IsTrue(OverviewFound, 'overview');
         Assert.IsTrue(Overview.Contains('idempotent'), Overview);
         Assert.IsTrue(Overview.Contains('FinishInspection'), Overview);
         Assert.IsTrue(Impl.GetEffect(Effect), 'effect');
