@@ -6,6 +6,10 @@
 
 - [#57](https://github.com/businesscentralal/bc-origo-bifrost-quality-management/issues/57): the app answers Foundation's `OnGetAppStatus` event for `Help.Apps.Get` (codeunit 10035333, `Quality App Status ori`): ready when Quality Management Setup and an inspection template exist, steps SETUP, TEMPLATE and RULE (optional), next step and one note, texts in English and Icelandic. Test codeunit 97296. Foundation floor raised to 28.0.22.
 
+### Fixed
+
+- [#68](https://github.com/businesscentralal/bc-origo-bifrost-quality-management/issues/68): five tests in codeunits 97202, 97230 and 97268 asserted English text and failed when the test session ran in is-IS (1039). They now run the checked call or text lookup in 1033 and restore the session language before asserting. Test-only; no product change, no new objects.
+
 ## [29.0.0.0] - 2026-12-07
 
 ### Changed

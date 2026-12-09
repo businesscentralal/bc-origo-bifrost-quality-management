@@ -38,8 +38,11 @@ codeunit 97268 "Quality Transfer Tst ori"
         Token: JsonToken;
         Overview: Text;
         Notes: Text;
+        PriorLanguage: Integer;
     begin
         // Story #14, AC01 | Time: No date dependency | Risk: none
+        PriorLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Contract := Enum::"Message Type ori"::"Quality.Disposition.CreateTransferOrder";
         Assert.IsTrue(Contract.GetEffect(Effect), 'The effect chapter must exist.');
         Effect.Get('effect', Token);
@@ -53,7 +56,7 @@ codeunit 97268 "Quality Transfer Tst ori"
         GlobalLanguage(1039);
         Contract.GetNotes(Notes);
         Contract.GetOverview(Overview);
-        GlobalLanguage(1033);
+        GlobalLanguage(PriorLanguage);
         Assert.IsTrue(Notes.Contains('ídempótent'), 'The Icelandic notes must carry the warning.');
         Assert.IsTrue(Overview.Contains('millilagerfærslur'), 'The Icelandic overview must exist.');
     end;
