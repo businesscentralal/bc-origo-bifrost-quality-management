@@ -180,6 +180,7 @@ codeunit 97230 "Qlty Insp Finish Tst ori"
         TempPermission: Record "Expanded Permission" temporary;
         PermissionsMock: Codeunit "Permissions Mock";
         UserPermissions: Codeunit "User Permissions";
+        PriorLanguage: Integer;
         Response: JsonObject;
     begin
         LowerPermissions.SetOutsideO365Scope();
@@ -194,7 +195,11 @@ codeunit 97230 "Qlty Insp Finish Tst ori"
         LowerPermissions.AddPermissionSet('QM Setup Test ori');
         TempPermission := UserPermissions.GetEffectivePermission(TempPermission."Object Type"::"Table Data", Database::"Qlty. Inspection Header");
         Assert.IsTrue(TempPermission."Modify Permission" = TempPermission."Modify Permission"::Yes, 'The caller must have native Modify permission for this regression.');
+        // The fragment check below reads English prose, so the request runs in 1033; the session language is restored before asserting.
+        PriorLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
         Response := Finish(Header."No.", 0, false);
+        GlobalLanguage(PriorLanguage);
         LowerPermissions.SetOutsideO365Scope();
         AssertRefusal(Response, 'PermissionDenied', 'permission');
         Header.Get(Header."No.", 0);
@@ -271,9 +276,15 @@ codeunit 97230 "Qlty Insp Finish Tst ori"
         Token: JsonToken;
         Overview: Text;
         EffectText: Text;
+        PriorLanguage: Integer;
+        OverviewFound: Boolean;
     begin
         LowerPermissions.SetOutsideO365Scope();
-        Assert.IsTrue(Impl.GetOverview(Overview), 'overview');
+        PriorLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        OverviewFound := Impl.GetOverview(Overview);
+        GlobalLanguage(PriorLanguage);
+        Assert.IsTrue(OverviewFound, 'overview');
         Assert.IsTrue(Overview.Contains('idempotent'), Overview);
         Assert.IsTrue(Overview.Contains('FinishInspection'), Overview);
         Assert.IsTrue(Impl.GetEffect(Effect), 'effect');

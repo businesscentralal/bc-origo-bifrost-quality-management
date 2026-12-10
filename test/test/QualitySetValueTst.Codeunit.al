@@ -474,10 +474,14 @@ codeunit 97202 "Quality Set Value Tst ori"
         MessageId: Guid;
         TaskId: Guid;
         ResponseTime: Duration;
+        PriorLanguage: Integer;
     begin
         Request.WriteTo(RequestText);
         RequestContent.AddText(RequestText);
+        PriorLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
         Dispatcher.EnqueueAndProcess(Enum::"Message Type ori"::"Quality.Inspection.SetTestValue", Enum::"Message Version ori"::"1.0", '', 'quality6-tests', 'application/json', RequestContent, TaskId, LanguageId, MessageId, ResponseContent, ResponseContentType, ResponseTime);
+        GlobalLanguage(PriorLanguage);
         ResponseContent.GetSubText(ResponseText, 1);
         Response.ReadFrom(ResponseText);
     end;

@@ -38,6 +38,9 @@ codeunit 97268 "Quality Transfer Tst ori"
         Token: JsonToken;
         Overview: Text;
         Notes: Text;
+        PriorLanguage: Integer;
+        NotesFound: Boolean;
+        OverviewFound: Boolean;
     begin
         // Story #14, AC01 | Time: No date dependency | Risk: none
         Contract := Enum::"Message Type ori"::"Quality.Disposition.CreateTransferOrder";
@@ -46,14 +49,19 @@ codeunit 97268 "Quality Transfer Tst ori"
         Assert.AreEqual('irreversible', Token.AsValue().AsText(), 'The type must be classified as irreversible.');
         Effect.Get('idempotent', Token);
         Assert.IsFalse(Token.AsValue().AsBoolean(), 'The type is not idempotent.');
-        Assert.IsTrue(Contract.GetNotes(Notes), 'Notes must exist.');
+        PriorLanguage := GlobalLanguage();
+        GlobalLanguage(1033);
+        NotesFound := Contract.GetNotes(Notes);
+        OverviewFound := Contract.GetOverview(Overview);
+        GlobalLanguage(PriorLanguage);
+        Assert.IsTrue(NotesFound, 'Notes must exist.');
         Assert.IsTrue(Notes.Contains('Not idempotent'), 'The notes must warn about repeats.');
-        Assert.IsTrue(Contract.GetOverview(Overview), 'Overview must exist.');
+        Assert.IsTrue(OverviewFound, 'Overview must exist.');
         Assert.IsTrue(Overview.Contains('expectedCount counts the one quality inspection'), 'The count unit must be named.');
         GlobalLanguage(1039);
         Contract.GetNotes(Notes);
         Contract.GetOverview(Overview);
-        GlobalLanguage(1033);
+        GlobalLanguage(PriorLanguage);
         Assert.IsTrue(Notes.Contains('ídempótent'), 'The Icelandic notes must carry the warning.');
         Assert.IsTrue(Overview.Contains('millilagerfærslur'), 'The Icelandic overview must exist.');
     end;
