@@ -2,7 +2,7 @@
   "id": "d3ca6790-e2c1-44c1-a026-fd75a3f5b52d",
   "name": "Bifrost Quality Management",
   "publisher": "Origo",
-  "version": "29.0.1.0",
+  "version": "29.0.2.0",
   "brief": "Bifrost Quality Management - message types for Quality Management",
   "description": "Operate Quality Management from an agent: find, create, finish, reopen and re-inspect inspections, set test values, add pictures, dispose of failed quantities, copy templates, schedule generation rules and print reports.",
   "url": "https://www.origo.is/",
