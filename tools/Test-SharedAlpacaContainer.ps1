@@ -118,6 +118,12 @@ try {
         switch ($script:logMode) {
             'noise' { return "EntryType : Information`n" }
             'ready' { return "EntryType : Information`nReady for connections!`n" }
+            'rolling' {
+                $first = $script:logCalls
+                $lines = @($first..($first + 4998) | ForEach-Object { "EntryType : Information line $_" })
+                if ($first -ge 4) { $lines += 'Ready for connections!' } else { $lines += "EntryType : Information line $($first + 4999)" }
+                return ($lines -join "`n") + "`n"
+            }
             'full' { return ((1..5000 | ForEach-Object { 'EntryType : Information' }) -join "`n") + "`n" }
         }
     }
@@ -151,6 +157,16 @@ try {
     Wait-AlpacaContainerReady -ContainerName 'shared-123' -Token 'token' -SleepSeconds 0 -InitialSleepSeconds 0
     Assert ($script:logCalls -gt 0) 'Default skipped the startup log because app-info answered.'
     Assert (-not $env:BIFROST_READY_WAIT_EXPIRED) 'A Default container that reached the ready line was timed out.'
+    # Edge: a full 5000-line tail that rolls (same size, new last line each poll) is progress, and the ready line arriving in it is seen.
+    $script:logCalls = 0
+    $script:logMode = 'rolling'
+    $env:_buildMode = 'Test'
+    $env:BIFROST_READY_WAIT_EXPIRED = ''
+    function Get-AlpacaAppInfo { param($Token, $ContainerName) throw 'app info unavailable' }
+    . (Get-ReadyWaitRunner 'ready-rolling' 2 1)
+    Wait-AlpacaContainerReady -ContainerName 'shared-123' -Token 'token' -SleepSeconds 0 -InitialSleepSeconds 0
+    Assert (-not $env:BIFROST_READY_WAIT_EXPIRED) 'A rolling full log tail was treated as stalled.'
+    Assert ($script:logCalls -ge 4) 'The rolling tail test did not poll until the ready line arrived.'
     # Edge: a mismatched container id does not skip, and a later ready line still passes.
     $script:logCalls = 0
     $env:_buildMode = 'Test'

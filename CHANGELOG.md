@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- [#72](https://github.com/businesscentralal/bc-origo-bifrost-quality-management/issues/72): CI only (port of iceland#394, refs iceland#393): the Alpaca v2.11 container wait no longer hangs when the Test job reconnects to the container Default already started. A live app-info answer skips the replayed log, which never contains `Ready for connections!`. Otherwise the wait fails after 10 minutes (5 without a new log line) on Test and 20 minutes (10) on Default, with a clear message. No AL, message type, page or docs change; no new object IDs.
+- [#72](https://github.com/businesscentralal/bc-origo-bifrost-quality-management/issues/72): CI only (port of iceland#394, refs iceland#393): the Alpaca v2.11 container wait no longer hangs when the Test job reconnects to the container Default already started. A live app-info answer skips the replayed log, which never contains `Ready for connections!`. Otherwise the wait fails after 10 minutes (5 without a new log line) on Test and 20 minutes (10) on Default, with a clear message. A full 5000-line log tail that rolls (same size, new last line) counts as progress and its new lines are scanned for the ready line. No AL, message type, page or docs change; no new object IDs.
 - [#68](https://github.com/businesscentralal/bc-origo-bifrost-quality-management/issues/68): five tests in codeunits 97202, 97230 and 97268 asserted English text and failed when the test session ran in is-IS (1039). They now run the checked call or text lookup in 1033 and restore the session language before asserting. Test-only; no product change, no new objects.
 
 ## [29.0.0.0] - 2026-12-07

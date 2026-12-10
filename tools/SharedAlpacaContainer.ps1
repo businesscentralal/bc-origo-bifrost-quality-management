@@ -85,6 +85,28 @@ while (`$waitForContainer) {
                 if (`$bifrostReadyNow -gt `$bifrostReadyProgress.AddMinutes($stall)) { `$env:BIFROST_READY_WAIT_EXPIRED = "Bifrost: container `$ContainerName readiness wait read no new log line for $stall minutes and never saw 'Ready for connections!' (last tail: `$(@(`$content).Count) lines). The replayed log is not a startup signal. Failing the job instead of waiting."; `$success = `$false; return }
 "@
     Update-BifrostAnchoredScript -Path $readyPath -Marker 'Bifrost readiness timeout poll' -Anchor 'while ($waitForContainer) {' -Replacement $pollReplacement
+    # A full tailLines=5000 response keeps its size while new lines replace old ones: realign the
+    # taken-line count to the shifted tail and treat a changed last line as progress.
+    $rollAnchor = '# Check for Errors, Warnings, Ready-String'
+    $rollReplacement = @"
+# Bifrost rolling tail realign
+                `$bifrostLi = @(`$content).Count - 1
+                while (`$bifrostLi -ge 0 -and [string]::IsNullOrWhiteSpace([string]`$content[`$bifrostLi])) { `$bifrostLi-- }
+                if (`$bifrostLi -ge 0) {
+                    `$bifrostLast = [string]`$content[`$bifrostLi]
+                    if (`$null -ne `$bifrostPrevLast -and `$bifrostLast -ne `$bifrostPrevLast) {
+                        `$bifrostReadyProgress = [datetime]::UtcNow
+                        if ([string]`$content[[Math]::Min(`$bifrostPrevPos, `$bifrostLi)] -ne `$bifrostPrevLast) {
+                            `$bifrostFound = -1
+                            for (`$bifrostK = `$bifrostLi; `$bifrostK -ge 0; `$bifrostK--) { if ([string]`$content[`$bifrostK] -eq `$bifrostPrevLast) { `$bifrostFound = `$bifrostK; break } }
+                            if (`$bifrostFound -ge 0) { `$takenLines = [Math]::Max(0, `$takenLines - (`$bifrostPrevPos - `$bifrostFound)) } else { `$takenLines = 0 }
+                        }
+                    }
+                    `$bifrostPrevLast = `$bifrostLast; `$bifrostPrevPos = `$bifrostLi
+                }
+                # Check for Errors, Warnings, Ready-String
+"@
+    Update-BifrostAnchoredScript -Path $readyPath -Marker 'Bifrost rolling tail realign' -Anchor $rollAnchor -Replacement $rollReplacement
     $endReplacement = @"
 if (`$env:BIFROST_READY_WAIT_EXPIRED) { throw `$env:BIFROST_READY_WAIT_EXPIRED } # Bifrost readiness timeout end
             throw "Errors found during container start"
