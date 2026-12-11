@@ -467,9 +467,9 @@ codeunit 97260 "Quality Find Tst ori"
         MapField(20000, Source.FieldNo("Item No."), Inspection.FieldNo("Source Item No."));
         MapField(30000, Source.FieldNo("Lot No."), Inspection.FieldNo("Source Lot No."));
         InsertInspection('XQ9-Z', 0, false);
-        Sleep(5);
+        Sleep(100);
         InsertInspection('XQ9-A', 0, true);
-        Sleep(5);
+        Sleep(100);
         InsertInspection('XQ9-Z', 1, true);
     end;
 
