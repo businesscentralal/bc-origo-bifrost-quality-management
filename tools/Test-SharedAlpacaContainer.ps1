@@ -124,6 +124,20 @@ try {
                 if ($first -ge 4) { $lines += 'Ready for connections!' } else { $lines += "EntryType : Information line $($first + 4999)" }
                 return ($lines -join "`n") + "`n"
             }
+            'repeatlast' {
+                # Poll 1: 5000 lines ending in Heartbeat. Later polls: the tail advanced by two lines (Ready, Heartbeat), so the final line repeats.
+                $base = @(1..4999 | ForEach-Object { "EntryType : Information line $_" }) + 'Heartbeat'
+                $lines = if ($script:logCalls -le 1) { $base } else { @($base[2..4999]) + 'Ready for connections!' + 'Heartbeat' }
+                return ($lines -join "`n") + "`n"
+            }
+            'repeatsuffix' {
+                # Same-size tails whose numbered prefix shifts each poll and whose final line never changes; the ready line is at index 4998 from poll 2.
+                $first = $script:logCalls
+                $lines = @($first..($first + 4997) | ForEach-Object { "EntryType : Information line $_" })
+                $lines += $(if ($first -ge 2) { 'Ready for connections!' } else { "EntryType : Information line $($first + 4998)" })
+                $lines += 'Heartbeat'
+                return ($lines -join "`n") + "`n"
+            }
             'full' { return ((1..5000 | ForEach-Object { 'EntryType : Information' }) -join "`n") + "`n" }
         }
     }
@@ -167,6 +181,16 @@ try {
     Wait-AlpacaContainerReady -ContainerName 'shared-123' -Token 'token' -SleepSeconds 0 -InitialSleepSeconds 0
     Assert (-not $env:BIFROST_READY_WAIT_EXPIRED) 'A rolling full log tail was treated as stalled.'
     Assert ($script:logCalls -ge 4) 'The rolling tail test did not poll until the ready line arrived.'
+    # Edge: the final line repeats while a ready line arrives just before it (rolling tail, same final line).
+    foreach ($repeatMode in @('repeatlast', 'repeatsuffix')) {
+        $script:logCalls = 0
+        $script:logMode = $repeatMode
+        $env:BIFROST_READY_WAIT_EXPIRED = ''
+        . (Get-ReadyWaitRunner "ready-$repeatMode" 2 0.02)
+        Wait-AlpacaContainerReady -ContainerName 'shared-123' -Token 'token' -SleepSeconds 0 -InitialSleepSeconds 0
+        Assert (-not $env:BIFROST_READY_WAIT_EXPIRED) "A ready line hidden behind a repeated final line was missed ($repeatMode)."
+        Assert ($script:logCalls -ge 2) "The $repeatMode case did not poll until the ready line arrived."
+    }
     # Edge: a mismatched container id does not skip, and a later ready line still passes.
     $script:logCalls = 0
     $env:_buildMode = 'Test'

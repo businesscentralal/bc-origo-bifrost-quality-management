@@ -86,24 +86,29 @@ while (`$waitForContainer) {
 "@
     Update-BifrostAnchoredScript -Path $readyPath -Marker 'Bifrost readiness timeout poll' -Anchor 'while ($waitForContainer) {' -Replacement $pollReplacement
     # A full tailLines=5000 response keeps its size while new lines replace old ones: realign the
-    # taken-line count to the shifted tail and treat a changed last line as progress.
+    # taken-line count to the shifted tail (whole-overlap match, so a repeated final line cannot hide new lines) and treat any changed tail as progress.
     $rollAnchor = '# Check for Errors, Warnings, Ready-String'
     $rollReplacement = @"
 # Bifrost rolling tail realign
-                `$bifrostLi = @(`$content).Count - 1
-                while (`$bifrostLi -ge 0 -and [string]::IsNullOrWhiteSpace([string]`$content[`$bifrostLi])) { `$bifrostLi-- }
-                if (`$bifrostLi -ge 0) {
-                    `$bifrostLast = [string]`$content[`$bifrostLi]
-                    if (`$null -ne `$bifrostPrevLast -and `$bifrostLast -ne `$bifrostPrevLast) {
+                `$bifrostCur = @(`$content | Select-Object -First ([Math]::Max(0, @(`$content).Count - 1)) | ForEach-Object { [string]`$_ })
+                if (`$null -ne `$bifrostPrev) {
+                    `$bifrostSame = (`$bifrostCur.Count -eq `$bifrostPrev.Count)
+                    if (`$bifrostSame) { for (`$bifrostK = 0; `$bifrostK -lt `$bifrostCur.Count; `$bifrostK++) { if (`$bifrostCur[`$bifrostK] -ne `$bifrostPrev[`$bifrostK]) { `$bifrostSame = `$false; break } } }
+                    if (-not `$bifrostSame) {
                         `$bifrostReadyProgress = [datetime]::UtcNow
-                        if ([string]`$content[[Math]::Min(`$bifrostPrevPos, `$bifrostLi)] -ne `$bifrostPrevLast) {
-                            `$bifrostFound = -1
-                            for (`$bifrostK = `$bifrostLi; `$bifrostK -ge 0; `$bifrostK--) { if ([string]`$content[`$bifrostK] -eq `$bifrostPrevLast) { `$bifrostFound = `$bifrostK; break } }
-                            if (`$bifrostFound -ge 0) { `$takenLines = [Math]::Max(0, `$takenLines - (`$bifrostPrevPos - `$bifrostFound)) } else { `$takenLines = 0 }
+                        # Smallest shift whose whole overlap (previous tail minus its dropped head = new tail head) matches; no shift = lines only appended.
+                        `$bifrostShift = -1
+                        for (`$bifrostS = 0; `$bifrostS -lt `$bifrostPrev.Count -and `$bifrostShift -lt 0; `$bifrostS++) {
+                            `$bifrostM = `$bifrostPrev.Count - `$bifrostS
+                            if (`$bifrostM -gt `$bifrostCur.Count) { continue }
+                            `$bifrostOk = `$true
+                            for (`$bifrostK = 0; `$bifrostK -lt `$bifrostM; `$bifrostK++) { if (`$bifrostCur[`$bifrostK] -ne `$bifrostPrev[`$bifrostS + `$bifrostK]) { `$bifrostOk = `$false; break } }
+                            if (`$bifrostOk) { `$bifrostShift = `$bifrostS }
                         }
+                        if (`$bifrostShift -lt 0) { `$takenLines = 0 } elseif (`$bifrostShift -gt 0) { `$takenLines = [Math]::Max(0, `$takenLines - `$bifrostShift) }
                     }
-                    `$bifrostPrevLast = `$bifrostLast; `$bifrostPrevPos = `$bifrostLi
                 }
+                `$bifrostPrev = `$bifrostCur
                 # Check for Errors, Warnings, Ready-String
 "@
     Update-BifrostAnchoredScript -Path $readyPath -Marker 'Bifrost rolling tail realign' -Anchor $rollAnchor -Replacement $rollReplacement
