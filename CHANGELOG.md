@@ -2,6 +2,10 @@
 
 ## [29.0.1.0] - Unreleased
 
+### Changed
+
+- #75: `.github/workflows/RuntimePackage.yaml` matches core main `19d3bfc1` (blob `085327b7f69f9b51b31253b98f50495d79b30cd2`). A BC major below `app.json` application is skipped with a step-summary line and no package job, instead of failing that major. This app's application is 29.0, so bc28 is skipped and bc29 still runs. Refs OrigoSoftwareSolutions/bc-origo-bifrost-core#1832. No AL, message type, page or object-ID change. No docs impact.
+
 ### Added
 
 - [#57](https://github.com/businesscentralal/bc-origo-bifrost-quality-management/issues/57): the app answers Foundation's `OnGetAppStatus` event for `Help.Apps.Get` (codeunit 10035333, `Quality App Status ori`): ready when Quality Management Setup and an inspection template exist, steps SETUP, TEMPLATE and RULE (optional), next step and one note, texts in English and Icelandic. Test codeunit 97296. Foundation floor raised to 28.0.22.
