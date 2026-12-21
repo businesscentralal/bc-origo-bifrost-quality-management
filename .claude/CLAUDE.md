@@ -101,6 +101,18 @@ Tests: 97200-97299
 | Test codeunit | 97284 | Quality Template Copy Tst ori |
 | Test codeunit | 97285 | Quality Copy Perm Tst ori |
 | (reserved) | 97286-97287 | issue 18 block |
+## Issue 21 objects
+
+| Type | ID | Name |
+| --- | --- | --- |
+| Enum extension | 10035286 | Quality Defaults Types ori (`Quality.Setup.EnsureDefaults`, value 10035286) |
+| Codeunit | 10035287 | Quality Defaults Impl ori |
+| Table | 10035288 | Quality Defaults Access ori (empty permission capability) |
+| Reserved | 10035289 | issue 21 reserve (unused) |
+| Test codeunit | 97297 | Quality Defaults Tst ori |
+| Test codeunit | 97298 | Quality Defaults Perm Tst ori |
+| Test codeunit | 97299 | Quality Defaults Fault ori |
+
 ## Issue 11 objects
 
 | Type | ID | Name |
