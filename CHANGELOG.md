@@ -8,6 +8,7 @@
 
 ### Added
 
+- [#21](https://github.com/businesscentralal/bc-origo-bifrost-quality-management/issues/21): `Quality.Setup.EnsureDefaults` creates the missing default Quality Management setup (setup record, `QLTYDEFAULT` number series, default results, the 23 shipped source configurations) through the public `Qlty. Auto Configure.EnsureBasicSetupExists(false)`; only creates, never resets or deletes. Read-only preview and `expectedCount` gate (Foundation `Confirm Gate ori`), Microsoft Commit ignored (`CommitBehavior::Ignore`), created set checked against the preview. Enum extension 10035286 (value 10035286), codeunit 10035287, permission marker table 10035288 (10035289 reserved); granted by `BIFROST QM Full ori` (10035237), discovery-only in the base role (10035236). Guides `app/docs/en-us/EnsureDefaults.md` and `app/docs/is-is/EnsureDefaults.md`. Tests 97297, 97298, fault codeunit 97299. Not done: resetting a shipped source configuration (internal in 29.0).
 - [#57](https://github.com/businesscentralal/bc-origo-bifrost-quality-management/issues/57): the app answers Foundation's `OnGetAppStatus` event for `Help.Apps.Get` (codeunit 10035333, `Quality App Status ori`): ready when Quality Management Setup and an inspection template exist, steps SETUP, TEMPLATE and RULE (optional), next step and one note, texts in English and Icelandic. Test codeunit 97296. Foundation floor raised to 28.0.22.
 
 ### Fixed

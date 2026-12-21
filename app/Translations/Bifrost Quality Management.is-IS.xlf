@@ -27,6 +27,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Aðallykill</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Quality Copy Access ori - Field Primary Key - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 402063607 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Quality defaults access</source>
+          <target>Aðgangur að sjálfgefinni uppsetningu gæðastjórnunar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgangur að sjálfgefinni uppsetningu gæðastjórnunar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Defaults Access ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 402063607 - Field 1663593181 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Primary key</source>
+          <target>Aðallykill</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðallykill</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Defaults Access ori - Field Primary Key - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 2199334912 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Quality inventory movement</source>
           <target>Birgðaflutningur gæðastjórnunar</target>
@@ -561,6 +573,54 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Ljúktu einni opinni gæðaskoðun svo Business Central læsi niðurstöðunni. Sendu no. Sendu reinspectionNo aðeins þegar skoðunin er ekki sú upphaflega. Lokið skoðun er óbreytt þegar athugun rekjanleika tekst.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Qlty Insp Finish Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 2999628943" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Quality Management setup</source>
+          <target>Uppsetning gæðastjórnunar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning gæðastjórnunar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType SetupLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 807217974" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inspection template</source>
+          <target>Skoðunarsniðmát</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skoðunarsniðmát</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType TemplateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 1105008208" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inspection generation rule</source>
+          <target>Skoðunarstofnreglur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skoðunarstofnreglur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType RuleLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 2217831699" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open Quality Management Setup and finish the setup guide.</source>
+          <target>Opnaðu uppsetningu gæðastjórnunar og kláraðu uppsetningarleiðarvísinn.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu uppsetningu gæðastjórnunar og kláraðu uppsetningarleiðarvísinn.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType OpenSetupLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 3171666" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Create an inspection template, or copy one with Quality.Template.Copy.</source>
+          <target>Stofnaðu skoðunarsniðmát eða afritaðu eitt með Quality.Template.Copy.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu skoðunarsniðmát eða afritaðu eitt með Quality.Template.Copy.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType OpenTemplateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 507116212" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Optional: add a generation rule so inspections are created automatically.</source>
+          <target>Valfrjálst: bættu við stofnreglu svo skoðanir stofnist sjálfkrafa.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst: bættu við stofnreglu svo skoðanir stofnist sjálfkrafa.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType OpenRuleLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 4035518044" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Quality Management is ready. Find the inspections of a record with Quality.Inspection.FindForRecord.</source>
+          <target>Gæðastjórnun er tilbúin. Finndu skoðanir færslu með Quality.Inspection.FindForRecord.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Gæðastjórnun er tilbúin. Finndu skoðanir færslu með Quality.Inspection.FindForRecord.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType FindNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 259573818" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Disposition types such as negative adjustment and item tracking change use the journal batches named in Quality Management Setup.</source>
+          <target>Ráðstöfunargerðir, svo sem neikvæð leiðrétting og breyting á rakningu, nota færslubókarbunka sem uppsetning gæðastjórnunar tilgreinir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ráðstöfunargerðir, svo sem neikvæð leiðrétting og breyting á rakningu, nota færslubókarbunka sem uppsetning gæðastjórnunar tilgreinir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType BatchNoteLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1047977352 - NamedType 1672407257" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send targetDescription.</source>
           <target>Sendu targetDescription.</target>
@@ -890,6 +950,108 @@
           <target>Quality.Inspection.Create, gæði, skoðun, stofna, sniðmát, uppruni</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Quality.Inspection.Create, gæði, skoðun, stofna, sniðmát, uppruni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 1559616880" size-unit="char" translate="yes" xml:space="preserve">
+          <source>expectedCount</source>
+          <target>expectedCount</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=expectedCount</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType AllowedKeysTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 510232882" size-unit="char" translate="yes" xml:space="preserve">
+          <source>%1 missing default Quality Management items will be created: %2</source>
+          <target>%1 sjálfgefin atriði gæðastjórnunar sem vantar verða stofnuð: %2</target>
+          <note from="Developer" annotates="general" priority="2">%1 = count, %2 = comma-separated items, is-IS=%1 sjálfgefin atriði gæðastjórnunar sem vantar verða stofnuð: %2</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType ConfirmSummaryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 3775944303" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a whole number of 0 or more</source>
+          <target>heil tala, 0 eða hærri</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=heil tala, 0 eða hærri</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType CountExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Creates the missing default Quality Management setup in the current company: setup record, inspection number series, default results and shipped source configurations. Only creates missing items; never changes or deletes.</source>
+          <target>Stofnar sjálfgefna uppsetningu gæðastjórnunar sem vantar í núverandi fyrirtæki: uppsetningarfærslu, númeraröð skoðana, sjálfgefnar niðurstöður og afhentar upprunastillingar. Stofnar aðeins það sem vantar; breytir aldrei né eyðir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar sjálfgefna uppsetningu gæðastjórnunar sem vantar í núverandi fyrirtæki: uppsetningarfærslu, númeraröð skoðana, sjálfgefnar niðurstöður og afhentar upprunastillingar. Stofnar aðeins það sem vantar; breytir aldrei né eyðir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 2743586180" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central created a different set of default items than the preview (%1). Everything this call created was rolled back.</source>
+          <target>Business Central stofnaði önnur sjálfgefin atriði en forskoðunin sýndi (%1). Allt sem þetta kall stofnaði var bakfært.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = differing items, is-IS=Business Central stofnaði önnur sjálfgefin atriði en forskoðunin sýndi (%1). Allt sem þetta kall stofnaði var bakfært.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType DriftErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 350279418" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send only expectedCount, or no data, and try again.</source>
+          <target>Sendu aðeins expectedCount, eða engin gögn, og reyndu aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu aðeins expectedCount, eða engin gögn, og reyndu aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType FixParameterTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 753245473" size-unit="char" translate="yes" xml:space="preserve">
+          <source>expectedCount must be a whole number of 0 or more. Nothing was changed.</source>
+          <target>expectedCount verður að vera heil tala, 0 eða hærri. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=expectedCount verður að vera heil tala, 0 eða hærri. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType InvalidCountErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>quality setup, default setup, ensure defaults, number series, default results, source configuration, new company</source>
+          <target>uppsetning gæða, sjálfgefin uppsetning, tryggja sjálfgefin gildi, númeraröð, sjálfgefnar niðurstöður, upprunastilling, nýtt fyrirtæki</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=uppsetning gæða, sjálfgefin uppsetning, tryggja sjálfgefin gildi, númeraröð, sjálfgefnar niðurstöður, upprunastilling, nýtt fyrirtæki</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 2714564737" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You need permission to insert the Quality Management setup, results and source configurations. Nothing was changed.</source>
+          <target>Þú þarft heimild til að stofna uppsetningu gæðastjórnunar, niðurstöður og upprunastillingar. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft heimild til að stofna uppsetningu gæðastjórnunar, niðurstöður og upprunastillingar. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType NativePermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 1666837983" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator for the QltyMgmt - Admin permission set.</source>
+          <target>Biddu stjórnanda um heimildasafnið QltyMgmt - Admin.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um heimildasafnið QltyMgmt - Admin.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType NativePermissionNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 662785972" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central did not create these default items: %1. Everything this call created was rolled back.</source>
+          <target>Business Central stofnaði ekki þessi sjálfgefnu atriði: %1. Allt sem þetta kall stofnaði var bakfært.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = missing items, is-IS=Business Central stofnaði ekki þessi sjálfgefnu atriði: %1. Allt sem þetta kall stofnaði var bakfært.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType NotCreatedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 3784174491" size-unit="char" translate="yes" xml:space="preserve">
+          <source>nothing</source>
+          <target>ekkert</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=ekkert</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType NothingMissingTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You need BIFROST QM Full ori to create the default Quality Management setup.</source>
+          <target>Þú þarft BIFROST QM Full ori til að stofna sjálfgefna uppsetningu gæðastjórnunar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft BIFROST QM Full ori til að stofna sjálfgefna uppsetningu gæðastjórnunar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType PermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 1738233936" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator for the Bifrost Quality Full role.</source>
+          <target>Biddu stjórnanda um hlutverkið Bifrost Quality Full.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um hlutverkið Bifrost Quality Full.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType PermissionNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 2051524599" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You need permission to insert number series and number series lines. Nothing was changed.</source>
+          <target>Þú þarft heimild til að stofna númeraraðir og línur númeraraða. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú þarft heimild til að stofna númeraraðir og línur númeraraða. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType SeriesPermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 1203689865" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator for QltyMgmt - Admin together with a base role that can insert number series, for example D365 BUS FULL ACCESS.</source>
+          <target>Biddu stjórnanda um QltyMgmt - Admin ásamt grunnhlutverki sem getur stofnað númeraraðir, til dæmis D365 BUS FULL ACCESS.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um QltyMgmt - Admin ásamt grunnhlutverki sem getur stofnað númeraraðir, til dæmis D365 BUS FULL ACCESS.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType SeriesPermissionNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 878319395 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Unknown parameter %1. Nothing was changed.</source>
+          <target>Óþekkt færibreyta %1. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name, is-IS=Óþekkt færibreyta %1. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType UnknownKeyErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044786624 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Finds quality inspections for one source record using Microsoft matching rules.</source>
@@ -2942,54 +3104,6 @@
           <target>Bifröst - tímaáætlun gæða</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Bifröst - tímaáætlun gæða</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST QM Schedule ori - Property Caption</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 2999628943" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Quality Management setup</source>
-          <target>Uppsetning gæðastjórnunar</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Uppsetning gæðastjórnunar</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType SetupLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 807217974" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Inspection template</source>
-          <target>Skoðunarsniðmát</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skoðunarsniðmát</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType TemplateLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 1105008208" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Inspection generation rule</source>
-          <target>Skoðunarstofnreglur</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skoðunarstofnreglur</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType RuleLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 2217831699" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Open Quality Management Setup and finish the setup guide.</source>
-          <target>Opnaðu uppsetningu gæðastjórnunar og kláraðu uppsetningarleiðarvísinn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu uppsetningu gæðastjórnunar og kláraðu uppsetningarleiðarvísinn.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType OpenSetupLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 3171666" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Create an inspection template, or copy one with Quality.Template.Copy.</source>
-          <target>Stofnaðu skoðunarsniðmát eða afritaðu eitt með Quality.Template.Copy.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu skoðunarsniðmát eða afritaðu eitt með Quality.Template.Copy.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType OpenTemplateLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 507116212" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Optional: add a generation rule so inspections are created automatically.</source>
-          <target>Valfrjálst: bættu við stofnreglu svo skoðanir stofnist sjálfkrafa.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Valfrjálst: bættu við stofnreglu svo skoðanir stofnist sjálfkrafa.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType OpenRuleLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 4035518044" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Quality Management is ready. Find the inspections of a record with Quality.Inspection.FindForRecord.</source>
-          <target>Gæðastjórnun er tilbúin. Finndu skoðanir færslu með Quality.Inspection.FindForRecord.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Gæðastjórnun er tilbúin. Finndu skoðanir færslu með Quality.Inspection.FindForRecord.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType FindNextLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3281084632 - Method 3482399934 - NamedType 259573818" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Disposition types such as negative adjustment and item tracking change use the journal batches named in Quality Management Setup.</source>
-          <target>Ráðstöfunargerðir, svo sem neikvæð leiðrétting og breyting á rakningu, nota færslubókarbunka sem uppsetning gæðastjórnunar tilgreinir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ráðstöfunargerðir, svo sem neikvæð leiðrétting og breyting á rakningu, nota færslubókarbunka sem uppsetning gæðastjórnunar tilgreinir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality App Status ori - Method OnGetAppStatus - NamedType BatchNoteLbl</note>
         </trans-unit>
         <trans-unit id="PermissionSet 3407348138 - Property 2879900210" maxwidth="30" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bifrost Quality Management</source>

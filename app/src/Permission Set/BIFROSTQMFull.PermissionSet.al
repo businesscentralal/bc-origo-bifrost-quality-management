@@ -58,5 +58,8 @@ permissionset 10035237 "BIFROST QM Full ori"
         tabledata "Quality Reinspect Access ori" = RIMD,
         codeunit "Quality Copy Impl ori" = X,
         table "Quality Copy Access ori" = X,
-        tabledata "Quality Copy Access ori" = RIMD;
+        tabledata "Quality Copy Access ori" = RIMD,
+        codeunit "Quality Defaults Impl ori" = X,
+        table "Quality Defaults Access ori" = X,
+        tabledata "Quality Defaults Access ori" = RIMD;
 }
