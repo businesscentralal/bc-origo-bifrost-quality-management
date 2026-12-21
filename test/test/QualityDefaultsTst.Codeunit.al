@@ -230,6 +230,40 @@ codeunit 97297 "Quality Defaults Tst ori"
         Assert.IsTrue(QualitySetup.Get(), 'The setup must be created.');
     end;
 
+    /// <summary>A preview with only uncounted changes left (blank series field, deleted mapping lines) writes nothing.</summary>
+    [Test]
+    procedure Scenario_AC04_ZeroCountPreview_WritesNothing()
+    var
+        QualitySetup: Record "Qlty. Management Setup";
+        FieldConfig: Record "Qlty. Inspect. Src. Fld. Conf.";
+        Response: JsonObject;
+        Previous: Boolean;
+        MappingsBefore: Integer;
+    begin
+        // Story #21, AC04 | Time: no date-dependent inputs | Risk: setting restored, no commit
+        EnsureFull();
+        QualitySetup.Get();
+        QualitySetup."Quality Inspection Nos." := '';
+        QualitySetup.Modify(false);
+        Previous := SetRequireConfirm(true);
+        Response := Invoke('{}');
+        Assert.AreEqual('ConfirmationRequired', Response.GetText('code'), Serialize(Response));
+        QualitySetup.Get();
+        Assert.AreEqual('', QualitySetup."Quality Inspection Nos.", 'The preview must not assign the series.');
+        Response := Invoke('{"expectedCount":0}');
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        QualitySetup.Get();
+        Assert.AreNotEqual('', QualitySetup."Quality Inspection Nos.", 'The confirmed call assigns the series.');
+        FieldConfig.SetRange(Code, 'WJNLTOSALES');
+        FieldConfig.DeleteAll(false);
+        FieldConfig.Reset();
+        MappingsBefore := FieldConfig.Count();
+        Response := Invoke('{}');
+        SetRequireConfirm(Previous);
+        Assert.AreEqual('ConfirmationRequired', Response.GetText('code'), Serialize(Response));
+        Assert.AreEqual(MappingsBefore, FieldConfig.Count(), 'The preview must not re-add mapping lines.');
+    end;
+
     /// <summary>Unknown keys and invalid counts are refused; the refusal is translated in is-IS.</summary>
     [Test]
     procedure Scenario_AC04_InvalidInput_Refused()

@@ -127,8 +127,9 @@ codeunit 10035287 "Quality Defaults Impl ori" implements "Msg Interface ori", "M
             exit;
         end;
         CollectMissing(Missing, SeriesAssigned, ResultsExist);
-        // Nothing counted is missing: run without a gate unless the caller sent a count, so a retry stays idempotent.
-        if (Missing.Count() > 0) or HasExpectedCount then
+        // Nothing would change at all: run without a gate unless the caller sent a count, so a retry stays idempotent.
+        // Uncounted writes (an existing series assigned, deleted mapping lines re-added) are writes too: they need the preview gate.
+        if (Missing.Count() > 0) or HasExpectedCount or SeriesAssigned or HasMissingMappings() then
             if not ConfirmGate.Confirm(Argument, Missing.Count(), StrSubstNo(ConfirmSummaryTxt, Missing.Count(), JoinItems(Missing))) then
                 exit;
         Runner.SetPreview(Missing);
@@ -179,6 +180,23 @@ codeunit 10035287 "Quality Defaults Impl ori" implements "Msg Interface ori", "M
         foreach ItemCode in GetShippedConfigCodes() do
             if not SourceConfig.Get(CopyStr(ItemCode, 1, MaxStrLen(SourceConfig.Code))) then
                 Missing.Add(ConfigKindTok + ':' + ItemCode);
+    end;
+
+    /// <summary>True when a shipped source configuration exists without mapping lines, so Microsoft would add them.</summary>
+    /// <returns>True when mapping lines would be re-added.</returns>
+    procedure HasMissingMappings(): Boolean
+    var
+        SourceConfig: Record "Qlty. Inspect. Source Config.";
+        FieldConfig: Record "Qlty. Inspect. Src. Fld. Conf.";
+        ItemCode: Text;
+    begin
+        foreach ItemCode in GetShippedConfigCodes() do
+            if SourceConfig.Get(CopyStr(ItemCode, 1, MaxStrLen(SourceConfig.Code))) then begin
+                FieldConfig.SetRange(Code, SourceConfig.Code);
+                if FieldConfig.IsEmpty() then
+                    exit(true);
+            end;
+        exit(false);
     end;
 
     /// <summary>Returns the shipped source configuration codes pinned from Business Central 29.0.</summary>
