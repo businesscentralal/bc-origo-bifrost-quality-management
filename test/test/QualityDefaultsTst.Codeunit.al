@@ -110,12 +110,14 @@ codeunit 97297 "Quality Defaults Tst ori"
     procedure Scenario_AC02_DriftGuard_ShippedSetMatchesPin()
     var
         SourceConfig: Record "Qlty. Inspect. Source Config.";
+        FieldConfig: Record "Qlty. Inspect. Src. Fld. Conf.";
         AutoConfigure: Codeunit "Qlty. Auto Configure";
         Impl: Codeunit "Quality Defaults Impl ori";
         Missing: List of [Text];
         SeriesAssigned: Boolean;
         ResultsExist: Boolean;
         ShippedCode: Text;
+        Pair: Text;
     begin
         // Story #21, AC02 (ruling 2 drift guard) | Time: no date-dependent inputs | Risk: no commit, codeunit isolation restores defaults
         EmptyDefaults(true);
@@ -125,6 +127,11 @@ codeunit 97297 "Quality Defaults Tst ori"
         Assert.AreEqual(23, SourceConfig.Count(), 'Microsoft must create exactly the 23 pinned shipped configurations.');
         foreach ShippedCode in PinnedCodes() do
             AssertConfigExists(ShippedCode);
+        foreach Pair in Impl.GetShippedMappingCounts() do begin
+            FieldConfig.SetRange(Code, Pair.Split(':').Get(1));
+            Assert.AreEqual(Pair.Split(':').Get(2), Format(FieldConfig.Count()), 'Pinned mapping line count for ' + Pair.Split(':').Get(1));
+        end;
+        Assert.IsFalse(Impl.HasMissingMappings(), 'No mapping line is missing after Microsoft ran.');
         Impl.CollectMissing(Missing, SeriesAssigned, ResultsExist);
         Assert.AreEqual(0, Missing.Count(), 'Nothing is missing after Microsoft ran.');
     end;
@@ -262,6 +269,29 @@ codeunit 97297 "Quality Defaults Tst ori"
         SetRequireConfirm(Previous);
         Assert.AreEqual('ConfirmationRequired', Response.GetText('code'), Serialize(Response));
         Assert.AreEqual(MappingsBefore, FieldConfig.Count(), 'The preview must not re-add mapping lines.');
+    end;
+
+    /// <summary>One missing mapping line among remaining ones is still an uncounted write: the preview must not re-add it.</summary>
+    [Test]
+    procedure Scenario_AC04_PartialMappingPreview_WritesNothing()
+    var
+        FieldConfig: Record "Qlty. Inspect. Src. Fld. Conf.";
+        Response: JsonObject;
+        Previous: Boolean;
+        MappingsBefore: Integer;
+    begin
+        // Story #21, AC04 | Time: no date-dependent inputs | Risk: setting restored, no commit
+        EnsureFull();
+        FieldConfig.SetRange(Code, 'WJNLTOSALES');
+        FieldConfig.FindFirst();
+        FieldConfig.Delete(false);
+        FieldConfig.Reset();
+        MappingsBefore := FieldConfig.Count();
+        Previous := SetRequireConfirm(true);
+        Response := Invoke('{}');
+        SetRequireConfirm(Previous);
+        Assert.AreEqual('ConfirmationRequired', Response.GetText('code'), Serialize(Response));
+        Assert.AreEqual(MappingsBefore, FieldConfig.Count(), 'The preview must not re-add the single missing mapping line.');
     end;
 
     /// <summary>Unknown keys and invalid counts are refused; the refusal is translated in is-IS.</summary>

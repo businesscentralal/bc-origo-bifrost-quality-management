@@ -23,6 +23,7 @@ codeunit 10035287 "Quality Defaults Impl ori" implements "Msg Interface ori", "M
 
     var
         PreviewItems: List of [Text];
+        ShippedMappingCountsTok: Label 'ASMOUTPUTTOINSPECT:6,ITEMLDGROPENINSPECT:9,ITEMLDGROUTINSPECT:10,PRODJNLTOINSPECT:11,PRODLINETOITEMJNL:6,PRODLINETOITEMLEDGER:6,PRODLINETOROUTING:9,PURCHTOINSPECT:7,ROUTINGLINETOITEMJNL:6,ROUTINGTOINSPECT:6,SALESRETURNTOINSPECT:7,SALESTOINSPECT:7,TRACKINGSPEC:7,TRACKINGTOPROD:10,TRACKINGTOPURCH:10,TRACKINGTOSALES:10,TRANSRECPTINSPECT:7,WHSEENTRYTOINSPECT:10,WHSEJNLTOINSPECT:10,WJNLTOPURCH:10,WJNLTOSALES:10,WRTOPURCH:3,WRTOSALESRET:3', Locked = true;
         ExpectedCountKeyTok: Label 'expectedCount', Locked = true;
         DefaultSeriesTok: Label 'QLTYDEFAULT', Locked = true;
         SetupKindTok: Label 'setup', Locked = true;
@@ -182,21 +183,33 @@ codeunit 10035287 "Quality Defaults Impl ori" implements "Msg Interface ori", "M
                 Missing.Add(ConfigKindTok + ':' + ItemCode);
     end;
 
-    /// <summary>True when a shipped source configuration exists without mapping lines, so Microsoft would add them.</summary>
+    /// <summary>
+    /// True when a shipped source configuration has fewer mapping lines than the pinned Business Central 29.0 count, so
+    /// Microsoft would re-add at least one line. A single missing line counts; read-only.
+    /// </summary>
     /// <returns>True when mapping lines would be re-added.</returns>
     procedure HasMissingMappings(): Boolean
     var
-        SourceConfig: Record "Qlty. Inspect. Source Config.";
         FieldConfig: Record "Qlty. Inspect. Src. Fld. Conf.";
-        ItemCode: Text;
+        Pair: Text;
+        ConfigCode: Text;
+        Expected: Integer;
     begin
-        foreach ItemCode in GetShippedConfigCodes() do
-            if SourceConfig.Get(CopyStr(ItemCode, 1, MaxStrLen(SourceConfig.Code))) then begin
-                FieldConfig.SetRange(Code, SourceConfig.Code);
-                if FieldConfig.IsEmpty() then
-                    exit(true);
-            end;
+        foreach Pair in ShippedMappingCountsTok.Split(',') do begin
+            ConfigCode := Pair.Split(':').Get(1);
+            Evaluate(Expected, Pair.Split(':').Get(2));
+            FieldConfig.SetRange(Code, CopyStr(ConfigCode, 1, MaxStrLen(FieldConfig.Code)));
+            if FieldConfig.Count() < Expected then
+                exit(true);
+        end;
         exit(false);
+    end;
+
+    /// <summary>Returns the pinned count of mapping lines per shipped source configuration, as CODE:COUNT items.</summary>
+    /// <returns>The 23 CODE:COUNT items.</returns>
+    procedure GetShippedMappingCounts(): List of [Text]
+    begin
+        exit(ShippedMappingCountsTok.Split(','));
     end;
 
     /// <summary>Returns the shipped source configuration codes pinned from Business Central 29.0.</summary>
