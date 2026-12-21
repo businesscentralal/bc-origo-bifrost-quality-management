@@ -294,6 +294,43 @@ codeunit 97297 "Quality Defaults Tst ori"
         Assert.AreEqual(MappingsBefore, FieldConfig.Count(), 'The preview must not re-add the single missing mapping line.');
     end;
 
+    /// <summary>A custom line that keeps the count equal must not hide a missing shipped line: the preview still gates and writes nothing.</summary>
+    [Test]
+    procedure Scenario_AC04_CustomMappingMasksMissing_PreviewWritesNothing()
+    var
+        FieldConfig: Record "Qlty. Inspect. Src. Fld. Conf.";
+        Response: JsonObject;
+        Previous: Boolean;
+        MappingsBefore: Integer;
+    begin
+        // Story #21, AC04 | Time: no date-dependent inputs | Risk: setting restored, no commit
+        EnsureFull();
+        FieldConfig.SetRange(Code, 'WJNLTOSALES');
+        FieldConfig.SetRange("From Table No.", 7311);
+        FieldConfig.SetRange("From Field No.", 11);
+        FieldConfig.SetRange("To Table No.", 20405);
+        FieldConfig.SetRange("To Field No.", 11);
+        FieldConfig.FindFirst();
+        FieldConfig.Delete(false);
+        FieldConfig.Reset();
+        FieldConfig.SetRange(Code, 'WJNLTOSALES');
+        FieldConfig.FindLast();
+        FieldConfig.Init();
+        FieldConfig."Line No." += 10000;
+        FieldConfig."From Table No." := 7311;
+        FieldConfig."From Field No." := 11;
+        FieldConfig."To Table No." := 37;
+        FieldConfig."To Field No." := 11;
+        FieldConfig.Insert(false);
+        FieldConfig.Reset();
+        MappingsBefore := FieldConfig.Count();
+        Previous := SetRequireConfirm(true);
+        Response := Invoke('{}');
+        SetRequireConfirm(Previous);
+        Assert.AreEqual('ConfirmationRequired', Response.GetText('code'), Serialize(Response));
+        Assert.AreEqual(MappingsBefore, FieldConfig.Count(), 'The preview must not re-add the shipped line hidden by a custom one.');
+    end;
+
     /// <summary>Unknown keys and invalid counts are refused; the refusal is translated in is-IS.</summary>
     [Test]
     procedure Scenario_AC04_InvalidInput_Refused()

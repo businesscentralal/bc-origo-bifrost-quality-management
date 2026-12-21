@@ -23,7 +23,9 @@ codeunit 10035287 "Quality Defaults Impl ori" implements "Msg Interface ori", "M
 
     var
         PreviewItems: List of [Text];
-        ShippedMappingCountsTok: Label 'ASMOUTPUTTOINSPECT:6,ITEMLDGROPENINSPECT:9,ITEMLDGROUTINSPECT:10,PRODJNLTOINSPECT:11,PRODLINETOITEMJNL:6,PRODLINETOITEMLEDGER:6,PRODLINETOROUTING:9,PURCHTOINSPECT:7,ROUTINGLINETOITEMJNL:6,ROUTINGTOINSPECT:6,SALESRETURNTOINSPECT:7,SALESTOINSPECT:7,TRACKINGSPEC:7,TRACKINGTOPROD:10,TRACKINGTOPURCH:10,TRACKINGTOSALES:10,TRANSRECPTINSPECT:7,WHSEENTRYTOINSPECT:10,WHSEJNLTOINSPECT:10,WJNLTOPURCH:10,WJNLTOSALES:10,WRTOPURCH:3,WRTOSALESRET:3', Locked = true;
+        ShippedMappings1Tok: Label 'ASMOUTPUTTOINSPECT=910:2>20405:55;910:20>20405:35;910:41>20405:11;910:10>20405:61;910:3>20405:6;910:12>20405:62|ITEMLDGROPENINSPECT=32:6>20405:55;32:2>20405:61;32:13>20405:11;32:5402>20405:62;32:6501>20405:66;32:6500>20405:65;32:6515>20405:67;32:7>20405:6;32:8>20405:35|ITEMLDGROUTINSPECT=32:91>20405:55;32:92>20405:56;32:2>20405:61;32:12>20405:11;32:5402>20405:62;32:6501>20405:66;32:6500>20405:65;32:6515>20405:67;32:7>20405:6;32:8>20405:35|PRODJNLTOINSPECT=83:91>20405:55;83:92>20405:56;83:5838>20405:58;83:3>20405:61;83:5413>20405:11;83:5402>20405:62;83:6501>20405:66;83:6500>20405:65;83:6515>20405:67;83:8>20405:6;83:9>20405:35|PRODLINETOITEMJNL=5406:2>83:91;5406:3>83:92;5406:11>83:3;5406:12>32:5402;5406:1>20405:53;5406:1>20405:90|PRODLINETOITEMLEDGER=5406:2>32:91;5406:3>32:92;5406:11>32:2;5406:12>32:5402;5406:1>20405:53;5406:1>20405:90|PRODLINETOROUTING=5406:1>5409:74;5406:2>5409:75;5406:61>5409:1;5406:63>5409:3;5406:11>20405:61;5406:81>20405:11;5406:12>20405:62;5406:3>20405:56;5406:20>20405:35|PURCHTOINSPECT=39:3>20405:55;39:4>20405:56;39:6>20405:61;39:5418>20405:11;39:5402>20405:62;39:7>20405:35;39:11>20405:6', Locked = true;
+        ShippedMappings2Tok: Label 'ROUTINGLINETOITEMJNL=5409:75>83:91;5409:1>83:5882;5409:3>83:5883;5409:4>83:5838;5409:74>20405:53;5409:74>20405:90|ROUTINGTOINSPECT=5409:75>20405:55;5409:74>20405:53;5409:74>20405:90;5409:4>20405:58;5409:11>20405:6;5409:101>20405:35|SALESRETURNTOINSPECT=37:3>20405:55;37:4>20405:56;37:6>20405:61;37:5804>20405:11;37:5402>20405:62;37:11>20405:6;37:7>20405:35|SALESTOINSPECT=37:3>20405:55;37:4>20405:56;37:6>20405:61;37:5418>20405:11;37:5402>20405:62;37:11>20405:6;37:7>20405:35|TRACKINGSPEC=336:2>20405:61;336:4>20405:11;336:5401>20405:62;336:5400>20405:66;336:24>20405:65;336:6515>20405:67;336:3>20405:35|TRACKINGTOPROD=336:11>5406:1;336:12>5406:2;336:14>5406:3;336:2>20405:61;336:4>20405:11;336:5401>20405:62;336:5400>20405:66;336:24>20405:65;336:6515>20405:67;336:3>20405:35|TRACKINGTOPURCH=336:11>39:1;336:12>39:3;336:15>39:4;336:2>20405:61;336:4>20405:11;336:5401>20405:62;336:5400>20405:66;336:24>20405:65;336:6515>20405:67;336:3>20405:35|TRACKINGTOSALES=336:11>37:1;336:12>37:3;336:15>37:4;336:2>20405:61;336:4>20405:11;336:5401>20405:62;336:5400>20405:66;336:24>20405:65;336:6515>20405:67;336:3>20405:35', Locked = true;
+        ShippedMappings3Tok: Label 'TRANSRECPTINSPECT=5741:1>20405:55;5741:2>20405:56;5741:3>20405:61;5741:20>20405:11;5741:30>20405:62;5741:37>20405:35;5741:13>20405:6|WHSEENTRYTOINSPECT=7312:50>20405:55;7312:22>20405:55;7312:9>20405:61;7312:10>20405:11;7312:5402>20405:62;7312:5>20405:35;7312:6501>20405:66;7312:6500>20405:65;7312:6515>20405:67;7312:8>20405:6|WHSEJNLTOINSPECT=7311:50>20405:55;7311:3>20405:56;7311:9>20405:61;7311:13>20405:11;7311:5402>20405:62;7311:5>20405:35;7311:6501>20405:66;7311:6500>20405:65;7311:6515>20405:67;7311:8>20405:6|WJNLTOPURCH=7311:21>39:1;7311:22>39:3;7311:23>39:4;7311:9>20405:61;7311:11>20405:11;7311:5402>20405:62;7311:6501>20405:66;7311:6500>20405:65;7311:6515>20405:67;7311:5>20405:35|WJNLTOSALES=7311:21>37:1;7311:22>37:3;7311:23>37:4;7311:9>20405:61;7311:11>20405:11;7311:5402>20405:62;7311:6501>20405:66;7311:6500>20405:65;7311:6515>20405:67;7311:5>20405:35|WRTOPURCH=7317:4>39:1;7317:6>39:3;7317:7>39:4|WRTOSALESRET=7317:4>37:1;7317:6>37:3;7317:7>37:4', Locked = true;
         ExpectedCountKeyTok: Label 'expectedCount', Locked = true;
         DefaultSeriesTok: Label 'QLTYDEFAULT', Locked = true;
         SetupKindTok: Label 'setup', Locked = true;
@@ -184,32 +186,68 @@ codeunit 10035287 "Quality Defaults Impl ori" implements "Msg Interface ori", "M
     end;
 
     /// <summary>
-    /// True when a shipped source configuration has fewer mapping lines than the pinned Business Central 29.0 count, so
-    /// Microsoft would re-add at least one line. A single missing line counts; read-only.
+    /// True when a pinned shipped mapping line (source table, source field, target table, target field) is absent from its
+    /// shipped source configuration, so Microsoft would re-add it. Compared per line, not per count, so a custom line cannot
+    /// hide a missing shipped one. Read-only.
     /// </summary>
-    /// <returns>True when mapping lines would be re-added.</returns>
+    /// <returns>True when at least one mapping line would be re-added.</returns>
     procedure HasMissingMappings(): Boolean
     var
         FieldConfig: Record "Qlty. Inspect. Src. Fld. Conf.";
-        Pair: Text;
-        ConfigCode: Text;
-        Expected: Integer;
+        Entry: Text;
+        Line: Text;
+        Parts: List of [Text];
+        Ends: List of [Text];
+        Source: List of [Text];
+        Target: List of [Text];
     begin
-        foreach Pair in ShippedMappingCountsTok.Split(',') do begin
-            ConfigCode := Pair.Split(':').Get(1);
-            Evaluate(Expected, Pair.Split(':').Get(2));
-            FieldConfig.SetRange(Code, CopyStr(ConfigCode, 1, MaxStrLen(FieldConfig.Code)));
-            if FieldConfig.Count() < Expected then
-                exit(true);
+        foreach Entry in GetShippedMappingEntries() do begin
+            Parts := Entry.Split('=');
+            foreach Line in Parts.Get(2).Split(';') do begin
+                Ends := Line.Split('>');
+                Source := Ends.Get(1).Split(':');
+                Target := Ends.Get(2).Split(':');
+                FieldConfig.SetRange(Code, CopyStr(Parts.Get(1), 1, MaxStrLen(FieldConfig.Code)));
+                FieldConfig.SetRange("From Table No.", EvaluateInt(Source.Get(1)));
+                FieldConfig.SetRange("From Field No.", EvaluateInt(Source.Get(2)));
+                FieldConfig.SetRange("To Table No.", EvaluateInt(Target.Get(1)));
+                FieldConfig.SetRange("To Field No.", EvaluateInt(Target.Get(2)));
+                if FieldConfig.IsEmpty() then
+                    exit(true);
+            end;
         end;
         exit(false);
     end;
 
+    local procedure EvaluateInt(Value: Text): Integer
+    var
+        Result: Integer;
+    begin
+        Evaluate(Result, Value);
+        exit(Result);
+    end;
+
+    local procedure GetShippedMappingEntries() Entries: List of [Text]
+    var
+        Entry: Text;
+        All: Text;
+    begin
+        All := ShippedMappings1Tok + '|' + ShippedMappings2Tok + '|' + ShippedMappings3Tok;
+        foreach Entry in All.Split('|') do
+            Entries.Add(Entry);
+    end;
+
     /// <summary>Returns the pinned count of mapping lines per shipped source configuration, as CODE:COUNT items.</summary>
     /// <returns>The 23 CODE:COUNT items.</returns>
-    procedure GetShippedMappingCounts(): List of [Text]
+    procedure GetShippedMappingCounts() Counts: List of [Text]
+    var
+        Entry: Text;
+        Parts: List of [Text];
     begin
-        exit(ShippedMappingCountsTok.Split(','));
+        foreach Entry in GetShippedMappingEntries() do begin
+            Parts := Entry.Split('=');
+            Counts.Add(Parts.Get(1) + ':' + Format(Parts.Get(2).Split(';').Count()));
+        end;
     end;
 
     /// <summary>Returns the shipped source configuration codes pinned from Business Central 29.0.</summary>
