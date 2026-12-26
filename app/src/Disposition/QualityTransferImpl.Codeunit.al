@@ -1,7 +1,9 @@
 namespace Origo.Bifrost.QualityManagement;
 
+using Microsoft.Inventory.Location;
 using Microsoft.QualityManagement.Dispositions;
 using Microsoft.QualityManagement.Document;
+using Microsoft.Warehouse.Structure;
 using Origo.Bifrost;
 
 /// <summary>Creates transfer orders for one inspection's stock through Microsoft's disposition interface in one rollback transaction.</summary>
@@ -38,6 +40,14 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
         PermissionNextLbl: Label 'Ask an administrator for BIFROST QM Full ori and the native transfer order permissions.', Comment = 'is-IS=Biddu stjórnanda um BIFROST QM Full ori og staðlaðar heimildir fyrir millilagerfærslur.';
         NothingCreatedExpectedLbl: Label 'a created transfer order for this inspection', Comment = 'is-IS=stofnuð millilagerfærsla fyrir þessa skoðun';
         NothingCreatedNextLbl: Label 'Check the inspection, the stock at the source location and the transfer setup before retrying; nothing was changed.', Comment = 'is-IS=Athugaðu skoðunina, birgðir á uppruna og uppsetningu millilagerfærslu áður en þú reynir aftur; engu var breytt.';
+        DirectedBinErr: Label 'The destination location %1 uses directed put-away and pick, so the transfer line cannot take a bin.', Comment = '%1 = location code|is-IS=Áfangastaðurinn %1 notar stýrða frágang og tínslu og því getur millifærslulínan ekki tekið við hólfi.';
+        NoBinsErr: Label 'The destination location %1 has no mandatory bins, so the transfer line cannot take a bin.', Comment = '%1 = location code|is-IS=Áfangastaðurinn %1 krefst ekki hólfa og því getur millifærslulínan ekki tekið við hólfi.';
+        NoBinExpectedLbl: Label 'no destinationBinCode for this destination location', Comment = 'is-IS=ekkert destinationBinCode fyrir þennan áfangastað';
+        NoBinNextLbl: Label 'Leave out destinationBinCode and retry; nothing was changed.', Comment = 'is-IS=Slepptu destinationBinCode og reyndu aftur; engu var breytt.';
+        DirectedBinNextLbl: Label 'Leave out destinationBinCode and retry; the bin is chosen at put-away. Nothing was changed.', Comment = 'is-IS=Slepptu destinationBinCode og reyndu aftur; hólfið er valið við frágang. Engu var breytt.';
+        BinNotFoundErr: Label 'The bin %1 does not exist at the destination location %2.', Comment = '%1 = bin code, %2 = location code|is-IS=Hólfið %1 er ekki til á áfangastaðnum %2.';
+        BinExpectedLbl: Label 'the code of a bin at the destination location %1', Comment = '%1 = location code|is-IS=kóði hólfs á áfangastaðnum %1';
+        BinNextLbl: Label 'Send the code of an existing bin at the destination location in destinationBinCode, or leave it out. Nothing was changed.', Comment = 'is-IS=Sendu kóða hólfs sem er til á áfangastaðnum í destinationBinCode eða slepptu því. Engu var breytt.';
 
     trigger OnRun()
     begin
@@ -72,6 +82,7 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
         OrderNo: Code[20];
         InspectionId: Guid;
         ParameterName: Text;
+        DestinationBinCode: Text;
         Basis: Text;
         Quantity: Decimal;
         HasQuantity: Boolean;
@@ -102,7 +113,8 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
         TempInstruction."Location Filter" := CopyStr(ReadCode(Request, 'sourceLocationCode', false, 10, true, Argument), 1, MaxStrLen(TempInstruction."Location Filter"));
         TempInstruction."Bin Filter" := CopyStr(ReadCode(Request, 'sourceBinCode', false, 20, true, Argument), 1, MaxStrLen(TempInstruction."Bin Filter"));
         TempInstruction."New Location Code" := CopyStr(ReadCode(Request, 'destinationLocationCode', true, 10, true, Argument), 1, MaxStrLen(TempInstruction."New Location Code"));
-        TempInstruction."New Bin Code" := CopyStr(ReadCode(Request, 'destinationBinCode', false, 20, true, Argument), 1, MaxStrLen(TempInstruction."New Bin Code"));
+        DestinationBinCode := ReadCode(Request, 'destinationBinCode', false, 20, true, Argument);
+        TempInstruction."New Bin Code" := CopyStr(DestinationBinCode, 1, MaxStrLen(TempInstruction."New Bin Code"));
         TempInstruction."In-Transit Location Code" := CopyStr(ReadCode(Request, 'inTransitLocationCode', false, 10, true, Argument), 1, MaxStrLen(TempInstruction."In-Transit Location Code"));
         TempInstruction."Disposition Action" := TempInstruction."Disposition Action"::"Create Transfer Order";
         Inspection.ReadIsolation := IsolationLevel::UpdLock;
@@ -113,7 +125,8 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
                 Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, QuantityErr, 'quantityBasis', Basis, QuantityExpectedLbl, InspectionQuantityNextLbl);
         // Only the inspected quantity: an unposted transfer order may be made before the goods are in stock.
         QuantityLimit.CheckRequest(Inspection, TempInstruction, true, false);
-        Capture.Initialize(Inspection.SystemId);
+        CheckDestinationBin(Argument, TempInstruction."New Location Code", TempInstruction."New Bin Code", DestinationBinCode);
+        Capture.Initialize(Inspection.SystemId, TempInstruction."New Bin Code");
         BindSubscription(Capture);
         Disposition := TempInstruction."Disposition Action";
         if not Disposition.PerformDisposition(Inspection, TempInstruction) then
@@ -131,6 +144,27 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
         Response.Add('transferOrderNos', TransferOrderNos);
         Argument.SetResponseJson(Response);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    /// <summary>Refuses a destination bin that the transfer line cannot take. Reads only, so it is safe before any write.</summary>
+    local procedure CheckDestinationBin(var Argument: Record "Message Argument ori"; LocationCode: Code[10]; BinCode: Code[20]; Received: Text)
+    var
+        Location: Record Location;
+        Bin: Record Bin;
+    begin
+        if BinCode = '' then
+            exit;
+        // An unknown location is refused by the disposition itself, about the location and not the bin.
+        Location.SetLoadFields("Bin Mandatory", "Directed Put-away and Pick");
+        if not Location.Get(LocationCode) then
+            exit;
+        if Location."Directed Put-away and Pick" then
+            Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(DirectedBinErr, LocationCode), 'destinationBinCode', Received, NoBinExpectedLbl, DirectedBinNextLbl);
+        if not Location."Bin Mandatory" then
+            Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, StrSubstNo(NoBinsErr, LocationCode), 'destinationBinCode', Received, NoBinExpectedLbl, NoBinNextLbl);
+        Bin.SetLoadFields(Code);
+        if not Bin.Get(LocationCode, BinCode) then
+            Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, StrSubstNo(BinNotFoundErr, BinCode, LocationCode), 'destinationBinCode', Received, StrSubstNo(BinExpectedLbl, LocationCode), BinNextLbl);
     end;
 
     local procedure ReadInspectionId(Request: JsonObject; var Argument: Record "Message Argument ori") InspectionId: Guid
@@ -314,7 +348,7 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('destinationLocationCode', 'string', true, 'Transfer-to location, up to 10 characters, for example a quarantine location.');
         Parameters.Add(Parameter);
-        Parameter := ContractMgt.Parameter('destinationBinCode', 'string', false, 'Target bin, up to 20 characters. Passed to the standard instruction; Microsoft transfer orders carry no destination bin, so the bin is assigned when the transfer is received.');
+        Parameter := ContractMgt.Parameter('destinationBinCode', 'string', false, 'Bin at destinationLocationCode, up to 20 characters. No filter syntax. Set as Transfer-To Bin Code on every transfer line the call creates. It is the planned bin on the order: with a warehouse receipt, the bin on the receipt header comes first. The bin must exist at the destination, and the location needs mandatory bins without directed put-away and pick, otherwise the call is refused. Omitted or blank: Business Central sets the item''s default bin at the destination, or leaves it blank.');
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('inTransitLocationCode', 'string', false, 'In-transit location, up to 10 characters. Omitted: the transfer route in-transit location is used, otherwise the transfer is direct.');
         Parameters.Add(Parameter);
@@ -337,7 +371,7 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"code":"PreconditionFailed","when":"An explicit quantity is larger than the inspected quantity. parameter is quantity and expected names the highest accepted quantity.","fix":"Send a quantity within the limit in expected."},{"error":"Business Central refusal","when":"Setup, locations, bins, stock, permissions or the inspection quantity are invalid; standard validation fails.","fix":"Correct the request, setup or permissions and retry. No transfer order from the failed call remains."}]');
+        Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"code":"PreconditionFailed","when":"An explicit quantity is larger than the inspected quantity. parameter is quantity and expected names the highest accepted quantity.","fix":"Send a quantity within the limit in expected."},{"code":"RecordNotFound","when":"destinationBinCode is not a bin at the destination location. parameter is destinationBinCode.","fix":"Send a bin of the destination location, or leave destinationBinCode out."},{"code":"PreconditionFailed","when":"destinationBinCode is sent but the destination location has no mandatory bins or uses directed put-away and pick. parameter is destinationBinCode.","fix":"Leave destinationBinCode out. With directed put-away and pick the bin is chosen at put-away."},{"error":"Business Central refusal","when":"Setup, locations, bins, stock, permissions or the inspection quantity are invalid; standard validation fails.","fix":"Correct the request, setup or permissions and retry. No transfer order from the failed call remains."}]');
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, 'inspectionSystemId'), FindInspectionLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, 'destinationLocationCode'), DestinationNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ConfirmErr, ConfirmNextLbl));
@@ -347,7 +381,7 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
     /// <summary>Returns the effect contract chapter.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
-        Effect.ReadFrom('{"effect":"irreversible","changes":"Creates one or more unposted transfer orders (header and line, with outbound item tracking reservations when the item is tracked) through the standard Qlty. Disposition implementation Create Transfer Order. Nothing is shipped, received or posted. A refusal or late failure rolls back everything the call did. Omit Commit leaves the transaction to the caller. The expectedCount unit is the one quality inspection named by inspectionSystemId (1 per call), not the transfer orders created. Foundation appends how to read it without a side effect. No delete or cancel message type exists; remove an unwanted transfer order in Business Central.","idempotent":false,"permissionSet":"BIFROST QM Full ori","preconditions":["confirm=true.","Caller has Microsoft transfer order permissions.","Positive inspection Pass Quantity or Fail Quantity, or an explicit quantity.","An explicit quantity is not larger than the inspected quantity.","When the stock is in several bins, Business Central refuses a quantity larger than those bins hold when the order is created. Otherwise this type does not compare the quantity with the stock.","The destination location exists; transfer routes or an in-transit location are set up when the transfer is not direct."]}');
+        Effect.ReadFrom('{"effect":"irreversible","changes":"Creates one or more unposted transfer orders (header and line, with outbound item tracking reservations when the item is tracked) through the standard Qlty. Disposition implementation Create Transfer Order. Nothing is shipped, received or posted. A refusal or late failure rolls back everything the call did. Omit Commit leaves the transaction to the caller. The expectedCount unit is the one quality inspection named by inspectionSystemId (1 per call), not the transfer orders created. Foundation appends how to read it without a side effect. No delete or cancel message type exists; remove an unwanted transfer order in Business Central.","idempotent":false,"permissionSet":"BIFROST QM Full ori","preconditions":["confirm=true.","Caller has Microsoft transfer order permissions.","Positive inspection Pass Quantity or Fail Quantity, or an explicit quantity.","An explicit quantity is not larger than the inspected quantity.","A destinationBinCode, when sent, is a bin of a destination location with mandatory bins and without directed put-away and pick.","When the stock is in several bins, Business Central refuses a quantity larger than those bins hold when the order is created. Otherwise this type does not compare the quantity with the stock.","The destination location exists; transfer routes or an in-transit location are set up when the transfer is not direct."]}');
         exit(true);
     end;
 
