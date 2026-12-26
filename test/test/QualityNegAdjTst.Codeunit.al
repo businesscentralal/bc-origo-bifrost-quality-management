@@ -286,10 +286,11 @@ codeunit 97272 "Quality Neg Adj Tst ori"
         Initialize();
         CreateFixture(Inspection);
         Posting := Scenario in ['post', 'latePost', 'insufficient', 'forcedReport'];
-        if Scenario in ['prepare', 'passed', 'quantity', 'post', 'late', 'latePost', 'noBatch', 'forcedReport'] then
-            SeedStock(Inspection, 5);
+        // Every other refusal has enough stock, so the stock limit cannot hide the reason under test.
         if Scenario = 'insufficient' then
-            SeedStock(Inspection, 2);
+            SeedStock(Inspection, 2)
+        else
+            SeedStock(Inspection, 5);
         Request.Add('inspectionSystemId', Format(Inspection.SystemId, 0, 4));
         Request.Add('quantityBasis', 'failed');
         Request.Add('sourceLocationCode', FixtureCode);
