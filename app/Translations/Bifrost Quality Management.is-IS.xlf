@@ -2925,6 +2925,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=failed eða passed</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType BasisExpectedLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 603376422 - NamedType 3205534715" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the code of a bin at the destination location %1</source>
+          <target>kóði hólfs á áfangastaðnum %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location code|is-IS=kóði hólfs á áfangastaðnum %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType BinExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 603376422 - NamedType 4122450268" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send the code of an existing bin at the destination location in destinationBinCode, or leave it out. Nothing was changed.</source>
+          <target>Sendu kóða hólfs sem er til á áfangastaðnum í destinationBinCode eða slepptu því. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu kóða hólfs sem er til á áfangastaðnum í destinationBinCode eða slepptu því. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType BinNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 603376422 - NamedType 140748749" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The bin %1 does not exist at the destination location %2.</source>
+          <target>Hólfið %1 er ekki til á áfangastaðnum %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = bin code, %2 = location code|is-IS=Hólfið %1 er ekki til á áfangastaðnum %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType BinNotFoundErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 603376422 - NamedType 3649760385" size-unit="char" translate="yes" xml:space="preserve">
           <source>Set confirm to true to authorize creating transfer orders.</source>
           <target>Stilltu confirm á true til að heimila stofnun millilagerfærslna.</target>
@@ -2960,6 +2978,18 @@
           <target>Sendu destinationLocationCode, til dæmis sóttkvíarstaðsetningu, og reyndu aftur.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sendu destinationLocationCode, til dæmis sóttkvíarstaðsetningu, og reyndu aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType DestinationNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 603376422 - NamedType 2674759208" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The destination location %1 uses directed put-away and pick, so the transfer line cannot take a bin.</source>
+          <target>Áfangastaðurinn %1 notar stýrða frágang og tínslu og því getur millifærslulínan ekki tekið við hólfi.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location code|is-IS=Áfangastaðurinn %1 notar stýrða frágang og tínslu og því getur millifærslulínan ekki tekið við hólfi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType DirectedBinErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 603376422 - NamedType 4207865744" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave out destinationBinCode and retry; the bin is chosen at put-away. Nothing was changed.</source>
+          <target>Slepptu destinationBinCode og reyndu aftur; hólfið er valið við frágang. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu destinationBinCode og reyndu aftur; hólfið er valið við frágang. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType DirectedBinNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 603376422 - NamedType 3482910224" size-unit="char" translate="yes" xml:space="preserve">
           <source>one exact code without filter operators</source>
@@ -3008,6 +3038,24 @@
           <target>Nauðsynlega færibreytu %1 vantar eða hún er ógild.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter name|is-IS=Nauðsynlega færibreytu %1 vantar eða hún er ógild.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType MissingKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 603376422 - NamedType 2865695732" size-unit="char" translate="yes" xml:space="preserve">
+          <source>no destinationBinCode for this destination location</source>
+          <target>ekkert destinationBinCode fyrir þennan áfangastað</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=ekkert destinationBinCode fyrir þennan áfangastað</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType NoBinExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 603376422 - NamedType 3823347891" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave out destinationBinCode and retry; nothing was changed.</source>
+          <target>Slepptu destinationBinCode og reyndu aftur; engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu destinationBinCode og reyndu aftur; engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType NoBinNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 603376422 - NamedType 3961887462" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The destination location %1 has no mandatory bins, so the transfer line cannot take a bin.</source>
+          <target>Áfangastaðurinn %1 krefst ekki hólfa og því getur millifærslulínan ekki tekið við hólfi.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location code|is-IS=Áfangastaðurinn %1 krefst ekki hólfa og því getur millifærslulínan ekki tekið við hólfi.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType NoBinsErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 603376422 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">
           <source>The quality inspection was not found.</source>

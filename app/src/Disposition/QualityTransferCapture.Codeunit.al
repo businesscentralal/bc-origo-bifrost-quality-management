@@ -5,7 +5,7 @@ using Microsoft.QualityManagement.Dispositions;
 using Microsoft.QualityManagement.Dispositions.Transfer;
 using Microsoft.QualityManagement.Document;
 
-/// <summary>Bound only during one transfer order disposition; collects the numbers Microsoft's disposition emits.</summary>
+/// <summary>Bound only during one transfer order disposition; puts the requested destination bin on each line and collects the order numbers.</summary>
 codeunit 10035301 "Quality Transfer Capture ori"
 {
     Access = Internal;
@@ -13,12 +13,14 @@ codeunit 10035301 "Quality Transfer Capture ori"
 
     var
         InspectionSystemId: Guid;
+        DestinationBinCode: Code[20];
         TransferOrderNos: List of [Code[20]];
 
-    /// <summary>Limits the capture to the requested inspection.</summary>
-    procedure Initialize(SystemId: Guid)
+    /// <summary>Limits the capture to the requested inspection and names the destination bin, blank when none was sent.</summary>
+    procedure Initialize(SystemId: Guid; BinCode: Code[20])
     begin
         InspectionSystemId := SystemId;
+        DestinationBinCode := BinCode;
         Clear(TransferOrderNos);
     end;
 
@@ -35,6 +37,11 @@ codeunit 10035301 "Quality Transfer Capture ori"
             exit;
         if QltyInspectionHeader.SystemId <> InspectionSystemId then
             exit;
+        // Microsoft never reads "New Bin Code" and fills the item's default bin instead.
+        if DestinationBinCode <> '' then begin
+            TransferLine.Validate("Transfer-To Bin Code", DestinationBinCode);
+            TransferLine.Modify(true);
+        end;
         if not TransferOrderNos.Contains(TransferHeader."No.") then
             TransferOrderNos.Add(TransferHeader."No.");
     end;
