@@ -2,7 +2,7 @@
 
 Afskrifar fallið eða staðist magn tiltekinnar skoðunar með neikvæðri birgðaleiðréttingu í gegnum staðlað ráðstöfunarviðmót gæðastjórnunar Microsoft (`Dispose with Negative Inventory Adjustment`). Leiðréttingarlínurnar eru stofnaðar í vörufærslubókarbunkanum sem uppsetning gæðastjórnunar tilgreinir. Þær eru þar áfram nema `postImmediately=true`, sem bókar þær og lækkar birgðir.
 
-Auðkenndu nákvæma skoðun, ásamt endurskoðun hennar, með `inspectionSystemId`. Sendu `quantityBasis` (`failed` eða `passed`) og `confirm=true`. Valkvætt: `quantity` (grunnmagn hærra en núll sem er afskrifað í stað alls magns viðmiðsins), nákvæm `sourceLocationCode` (10 stafir) og `sourceBinCode` (20) án síunarsetningafræði, `reasonCode` (10 stafir) og `postImmediately` (sjálfgefið `false`, aðeins undirbúið).
+Auðkenndu nákvæma skoðun, ásamt endurskoðun hennar, með `inspectionSystemId`. Sendu `quantityBasis` (`failed` eða `passed`) og `confirm=true`. Valkvætt: `quantity` (grunnmagn hærra en núll sem er afskrifað í stað alls magns viðmiðsins; sjá Mörk magns), nákvæm `sourceLocationCode` (10 stafir) og `sourceBinCode` (20) án síunarsetningafræði, `reasonCode` (10 stafir) og `postImmediately` (sjálfgefið `false`, aðeins undirbúið).
 
 ```json
 {"type":"Quality.Disposition.CreateNegativeAdjustment","data":{"inspectionSystemId":"<inspection-SystemId>","quantityBasis":"failed","reasonCode":"SCRAP","postImmediately":false,"confirm":true,"expectedCount":1}}
@@ -10,14 +10,22 @@ Auðkenndu nákvæma skoðun, ásamt endurskoðun hennar, með `inspectionSystem
 
 Svarið segir hvort línurnar voru bókaðar (`posted`), telur upp færslubókarlínur sem eru eftir í færslubók (`journalLines`) og vörufærslurnar sem voru skrifaðar (`ledgerEntries`).
 
+**Mörk magns.** Magni yfir mörkum er hafnað með `PreconditionFailed` og `parameter` = `quantity`; `expected` tilgreinir hæsta leyfða magn. Ekkert er skrifað.
+
+- Magnið, sent eða fengið úr `quantityBasis`, má ekki vera meira en birgðirnar.
+- `quantityBasis` takmarkar ekki `quantity` sem er sent: hægt er að afskrifa lotu sem var skoðuð með úrtaki umfram fallið magn hennar. `quantity` sem er sent má ekki vera meira en skoðað magn (`Source Quantity (Base)` á skoðuninni). Ef það er núll gilda aðeins birgðamörkin. Þegar farið er yfir bæði mörkin tilgreinir `expected` þau lægri.
+- Birgðir eru grunnmagn vörunnar, afbrigðisins og lotu-, rað- eða pakkanúmersins á staðsetningunni og í hólfinu. Frátekningar, tínslur og línur sem bíða í færslubók eru ekki dregnar frá. Þegar birgðirnar eru í fleiri en einu hólfi eru mörkin summa þeirra án móttökuhólfa og leiðréttingarhólfsins.
+- Reglan er sú sama hvort sem `postImmediately` er true eða false. Ekki er lengur hægt að undirbúa línu áður en vörurnar eru komnar í birgðir. Þessi tegund athugar ekki aftur þegar undirbúin lína er bókuð síðar og nokkrar undirbúnar línur geta samanlagt farið yfir birgðirnar.
+- Þegar hvorki beiðnin né skoðunin hefur staðsetningu og birgðirnar eru í fleiri en einu hólfi getur Business Central hafnað með eigin skilaboðum. Þá er heldur ekkert skrifað.
+
 Kallandi þarf `BIFROST QM Full ori` og staðlaðar heimildir Microsoft fyrir vörufærslubók og bókun. Lestrarhlutverkinu og grunnhlutverkum er hafnað.
 
 Aðgerðin er **ekki ídempótent**. Bókaðar færslur breyta birgðum og endurtekin beiðni getur afskrifað meira magn. Endurtekning tvöfaldar einnig undirbúnar línur. Engin eyðingargerð og engin „bakfæra leiðréttingu“ gerð er til. Ekki endurtaka heppnaða beiðni sjálfkrafa.
 
-Staðlað bókun Microsoft keyrir með bældar staðfestingar og bannaðar beinar staðfestingar. Höfnun, til dæmis vantar færslubókarbunka, sniðmát krefst bókunarskýrslu, birgðir duga ekki eða seint bilun, bakfærir línur og bókun saman. Staðsetningar með stýrða vörslu og tínslu nota vöruhúsafærslubók; þar er aðeins stutt að undirbúa. Með `Omit Commit` ber kallandi viðbót ábyrgð á færslunni.
+Staðlað bókun Microsoft keyrir með bældar staðfestingar og bannaðar beinar staðfestingar. Höfnun, til dæmis vantar færslubókarbunka, sniðmát krefst bókunarskýrslu eða seint bilun, bakfærir línur og bókun saman. Staðsetningar með stýrða vörslu og tínslu nota vöruhúsafærslubók; þar er aðeins stutt að undirbúa. Með `Omit Commit` ber kallandi viðbót ábyrgð á færslunni.
 
 Foundation notar einnig staðlaða forskoðun óafturkræfra aðgerða: sendu `expectedCount=1` fyrir eina skoðun. Fjölda sem er ekki 1 er hafnað áður en nokkru er breytt. Þetta kemur ekki í stað `confirm=true`.
 
-Sérhver höfnun áður en staðlaða ráðstöfunin keyrir er týpuð með `parameter`, `expected` og `nextStep`: `inspectionSystemId` vantar eða er gallað, `confirm` er ekki true, óþekktir lyklar, síunarsetningafræði, óþekkt skoðun, núllmagn og ástæðukóði lengri en 10 stafir.
+Sérhver höfnun áður en staðlaða ráðstöfunin stofnar línu er týpuð með `parameter`, `expected` og `nextStep`: `inspectionSystemId` vantar eða er gallað, `confirm` er ekki true, óþekktir lyklar, síunarsetningafræði, óþekkt skoðun, núllmagn, magn yfir mörkum og ástæðukóði lengri en 10 stafir.
 
 Færslubókarlínur nota staðlað jákvætt magn með færslugerðinni Neikvæð leiðrétting. Bókaðar birgðafærslur bera neikvætt birgðamagn.

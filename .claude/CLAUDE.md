@@ -85,6 +85,8 @@ Tests: 97200-97299
 | Reserved | 97282-97283 | issue 17 reserve (unused) |
 | Table | 10035302 | Quality Neg Adj Access ori (permission capability, issue 15) |
 | Codeunit | 10035303 | Quality Neg Adj Impl ori (`Quality.Disposition.CreateNegativeAdjustment`) |
+| Codeunit | 10035305 | Quality Quantity Limit ori (issue 82, stock and inspected quantity limits) |
+| Test codeunit | 97217 | Quality Qty Limit Tst ori |
 | Enum extension | 10035304 | Quality Neg Adj Types ori (value 10035302) |
 | Test codeunit | 97272 | Quality Neg Adj Tst ori |
 | Test codeunit | 97273 | Quality Neg Adj Fault ori |

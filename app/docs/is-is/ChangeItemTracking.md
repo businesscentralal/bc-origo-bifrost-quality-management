@@ -2,7 +2,7 @@
 
 Breytir lotu-, rað- eða pakkanúmeri, eða fyrningardagsetningu, fallins eða staðins magns einnar skoðunar með staðlaðri gæðaráðstöfun Microsoft (`Change Item Tracking`, kóðaeining `Qlty. Disp. Change Tracking`). Stofnar endurflokkunarlínu vöru, eða endurflokkunarlínu vöruhúss í birgðageymslu með stýrðri frágangi og tínslu, í bunkanum sem er tilgreindur í uppsetningu gæðastjórnunar. `postImmediately=true` bókar hana í sama kalli.
 
-Auðkenndu nákvæma skoðun, ásamt endurskoðun hennar, með `inspectionSystemId`. Skoðunin verður að tilgreina lotu-, rað- eða pakkanúmer; þessi tegund bætir ekki rakningu við birgðir án rakningar. Sendu að minnsta kosti eitt af `newLotNo`, `newSerialNo`, `newPackageNo` (hvert allt að 50 stafir) eða `newExpirationDate` (`YYYY-MM-DD`), ásamt `quantityBasis` (`failed` eða `passed`) og `confirm=true`. Valfrjálst `quantity` (jákvætt magn í grunneiningu) breytir minna en grunnmagninu. Valfrjálsir nákvæmir kóðar `sourceLocationCode` (10 stafir) og `sourceBinCode` (20) takmarka staðlað val uppruna; síusegðum er hafnað. Sjálfgefið gildi `postImmediately` er false (aðeins undirbúið).
+Auðkenndu nákvæma skoðun, ásamt endurskoðun hennar, með `inspectionSystemId`. Skoðunin verður að tilgreina lotu-, rað- eða pakkanúmer; þessi tegund bætir ekki rakningu við birgðir án rakningar. Sendu að minnsta kosti eitt af `newLotNo`, `newSerialNo`, `newPackageNo` (hvert allt að 50 stafir) eða `newExpirationDate` (`YYYY-MM-DD`), ásamt `quantityBasis` (`failed` eða `passed`) og `confirm=true`. Valfrjálst `quantity` (jákvætt magn í grunneiningu) kemur í stað magns viðmiðsins; sjá Mörk magns. Valfrjálsir nákvæmir kóðar `sourceLocationCode` (10 stafir) og `sourceBinCode` (20) takmarka staðlað val uppruna; síusegðum er hafnað. Sjálfgefið gildi `postImmediately` er false (aðeins undirbúið).
 
 ```json
 {"type":"Quality.Disposition.ChangeItemTracking","data":{"inspectionSystemId":"<inspection-SystemId>","quantityBasis":"failed","newLotNo":"LOT-QA-01","confirm":true,"expectedCount":1}}
@@ -10,7 +10,15 @@ Auðkenndu nákvæma skoðun, ásamt endurskoðun hennar, með `inspectionSystem
 
 Svarið tilgreinir `posted` og telur upp það sem kallið stofnaði: `journalLines` (með núverandi og nýju lotu-, rað- og pakkanúmeri og nýrri fyrningardagsetningu), `warehouseJournalLines`, og eftir bókun `ledgerEntries` (millifærslufærslur út og inn) og `warehouseEntries`.
 
-Höfnun áður en nokkru er breytt skilar villum af tiltekinni gerð með `parameter`, `expected` og `nextStep`: ekkert nýtt gildi, gildi lengra en 50 stafir, ranglega sniðin dagsetning, `inspectionSystemId` sem vantar eða er ranglega sniðið, `confirm` ekki true, óþekktir lyklar, síusegðir, óþekkt skoðun, skoðun án rakningar og magn núll. Höfnun Microsoft (endurflokkunarbunka vantar, ónógar birgðir, eða ný fyrningardagsetning fyrir aðeins hluta lotu: Microsoft breytir dagsetningu lotu aðeins fyrir allt eftirstandandi magn hennar) og síðbúin villa skilja hvorki eftir línur né færslur.
+**Mörk magns.** Magni yfir mörkum er hafnað með `PreconditionFailed` og `parameter` = `quantity`; `expected` tilgreinir hæsta leyfða magn. Ekkert er skrifað.
+
+- Magnið, sent eða fengið úr `quantityBasis`, má ekki vera meira en birgðirnar.
+- Skoðað magn er ekki mörk: Microsoft breytir fyrningardagsetningu lotu aðeins fyrir allt eftirstandandi magn hennar, sem getur verið meira en var skoðað.
+- Birgðir eru grunnmagn vörunnar, afbrigðisins og lotu-, rað- eða pakkanúmersins á staðsetningunni og í hólfinu. Frátekningar, tínslur og línur sem bíða í færslubók eru ekki dregnar frá. Þegar birgðirnar eru í fleiri en einu hólfi eru mörkin summa þeirra án móttökuhólfa og leiðréttingarhólfsins.
+- Reglan er sú sama hvort sem `postImmediately` er true eða false. Ekki er lengur hægt að undirbúa línu áður en vörurnar eru komnar í birgðir. Þessi tegund athugar ekki aftur þegar undirbúin lína er bókuð síðar og nokkrar undirbúnar línur geta samanlagt farið yfir birgðirnar.
+- Þegar hvorki beiðnin né skoðunin hefur staðsetningu og birgðirnar eru í fleiri en einu hólfi getur Business Central hafnað með eigin skilaboðum. Þá er heldur ekkert skrifað.
+
+Höfnun áður en nokkru er breytt skilar villum af tiltekinni gerð með `parameter`, `expected` og `nextStep`: ekkert nýtt gildi, gildi lengra en 50 stafir, ranglega sniðin dagsetning, `inspectionSystemId` sem vantar eða er ranglega sniðið, `confirm` ekki true, óþekktir lyklar, síusegðir, óþekkt skoðun, skoðun án rakningar, magn núll og magn umfram birgðir. Höfnun Microsoft (endurflokkunarbunka vantar, eða ný fyrningardagsetning fyrir aðeins hluta lotu: Microsoft breytir dagsetningu lotu aðeins fyrir allt eftirstandandi magn hennar) og síðbúin villa skilja hvorki eftir línur né færslur.
 
 Kallandi þarf `BIFROST QM Full ori` og staðlaðar heimildir Microsoft fyrir vörubók, vörurakningu og bókun; engar heimildir Microsoft eru auknar. Les- og grunnhlutverkum er hafnað.
 

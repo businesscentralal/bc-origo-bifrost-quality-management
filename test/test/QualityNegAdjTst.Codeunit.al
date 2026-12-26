@@ -286,8 +286,10 @@ codeunit 97272 "Quality Neg Adj Tst ori"
         Initialize();
         CreateFixture(Inspection);
         Posting := Scenario in ['post', 'latePost', 'insufficient', 'forcedReport'];
-        if Scenario in ['post', 'latePost', 'forcedReport'] then
-            SeedStock(Inspection);
+        if Scenario in ['prepare', 'passed', 'quantity', 'post', 'late', 'latePost', 'noBatch', 'forcedReport'] then
+            SeedStock(Inspection, 5);
+        if Scenario = 'insufficient' then
+            SeedStock(Inspection, 2);
         Request.Add('inspectionSystemId', Format(Inspection.SystemId, 0, 4));
         Request.Add('quantityBasis', 'failed');
         Request.Add('sourceLocationCode', FixtureCode);
@@ -389,6 +391,12 @@ codeunit 97272 "Quality Neg Adj Tst ori"
             Assert.AreEqual(0, LedgerQuantity('Negative Adjmt.'), 'A refusal must leave no entries.');
             if Scenario in ['missingId', 'malformedId', 'notFound', 'confirm', 'unknown', 'invalidText', 'filter', 'zero', 'longReason'] then
                 VerifyTyped(Response, Scenario, LanguageId);
+            if Scenario = 'insufficient' then begin
+                Assert.AreEqual('PreconditionFailed', ReadText(Response, 'code'), 'Insufficient stock must be a coded refusal.');
+                Assert.AreEqual('quantity', ReadText(Response, 'parameter'), 'Identify the quantity.');
+                Assert.AreEqual('at most 2', ReadText(Response, 'expected'), 'Name the available stock.');
+                Assert.AreEqual(2, LedgerQuantity(''), 'A refusal must preserve the stock.');
+            end;
             if Scenario = 'late' then
                 Assert.IsTrue(ReadText(Response, 'error').Contains('Q15 late failure'), 'The fault must occur after real line creation.');
             if Scenario = 'latePost' then begin
@@ -486,6 +494,7 @@ codeunit 97272 "Quality Neg Adj Tst ori"
         Item."No." := FixtureCode;
         Item.Description := FixtureCode;
         Item."Base Unit of Measure" := FixtureCode;
+        Item."Prevent Negative Inventory" := Item."Prevent Negative Inventory"::No;
         Item.Insert(false);
         ItemUnit."Item No." := FixtureCode;
         ItemUnit.Code := FixtureCode;
@@ -519,7 +528,7 @@ codeunit 97272 "Quality Neg Adj Tst ori"
         Inspection.Insert(false);
     end;
 
-    local procedure SeedStock(Inspection: Record "Qlty. Inspection Header")
+    local procedure SeedStock(Inspection: Record "Qlty. Inspection Header"; Quantity: Decimal)
     var
         Item: Record Item;
         InventoryPostingGroup: Record "Inventory Posting Group";
@@ -563,7 +572,7 @@ codeunit 97272 "Quality Neg Adj Tst ori"
         JournalLine."Document No." := Inspection."No.";
         JournalLine.Validate("Item No.", FixtureCode);
         JournalLine.Validate("Location Code", FixtureCode);
-        JournalLine.Validate(Quantity, 5);
+        JournalLine.Validate(Quantity, Quantity);
         JournalLine."Source Code" := FixtureCode;
         ItemJnlPostLine.RunWithCheck(JournalLine);
     end;

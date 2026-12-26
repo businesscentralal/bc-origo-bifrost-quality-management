@@ -2,7 +2,7 @@
 
 Changes the lot, serial or package number, or the expiration date, of the failed or passed quantity of one inspection through Microsoft's standard Quality disposition (`Change Item Tracking`, codeunit `Qlty. Disp. Change Tracking`). It creates an item reclassification line, or a warehouse reclassification line at a location with directed put-away and pick, in the batch named in Quality Management Setup. `postImmediately=true` posts it in the same call.
 
-Identify the exact inspection, including its re-inspection, with `inspectionSystemId`. The inspection must name a lot, serial or package number; this type does not add tracking to untracked stock. Send at least one of `newLotNo`, `newSerialNo`, `newPackageNo` (each up to 50 characters) or `newExpirationDate` (`YYYY-MM-DD`), plus `quantityBasis` (`failed` or `passed`) and `confirm=true`. Optional `quantity` (a positive base quantity) changes less than the basis quantity. Optional exact `sourceLocationCode` (10 characters) and `sourceBinCode` (20) constrain the standard source selection; filter syntax is refused. `postImmediately` defaults to false (prepare only).
+Identify the exact inspection, including its re-inspection, with `inspectionSystemId`. The inspection must name a lot, serial or package number; this type does not add tracking to untracked stock. Send at least one of `newLotNo`, `newSerialNo`, `newPackageNo` (each up to 50 characters) or `newExpirationDate` (`YYYY-MM-DD`), plus `quantityBasis` (`failed` or `passed`) and `confirm=true`. Optional `quantity` (a positive base quantity) replaces the basis quantity; see Quantity limit. Optional exact `sourceLocationCode` (10 characters) and `sourceBinCode` (20) constrain the standard source selection; filter syntax is refused. `postImmediately` defaults to false (prepare only).
 
 ```json
 {"type":"Quality.Disposition.ChangeItemTracking","data":{"inspectionSystemId":"<inspection-SystemId>","quantityBasis":"failed","newLotNo":"LOT-QA-01","confirm":true,"expectedCount":1}}
@@ -10,7 +10,15 @@ Identify the exact inspection, including its re-inspection, with `inspectionSyst
 
 The response states `posted` and lists what this call created: `journalLines` (with the current and new lot, serial, package number and new expiration date), `warehouseJournalLines`, and after posting `ledgerEntries` (the outbound and inbound transfer entries) and `warehouseEntries`.
 
-Refusals before any change return typed errors with `parameter`, `expected` and `nextStep`: no new value, a value over 50 characters, a malformed date, a missing or malformed `inspectionSystemId`, `confirm` not true, unknown keys, filter syntax, an unknown inspection, an untracked inspection and a zero quantity. Microsoft refusals (missing reclassification batch, insufficient stock, or a new expiration date for only part of a lot: Microsoft changes the date of a lot only for its whole remaining quantity) and any late failure leave neither lines nor entries.
+**Quantity limit.** A quantity above a limit is refused with `PreconditionFailed` and `parameter` = `quantity`; `expected` names the highest accepted quantity. Nothing is written.
+
+- The quantity, sent or taken from `quantityBasis`, cannot be larger than the stock on hand.
+- The inspected quantity is not a limit: Microsoft changes the expiration date of a lot only for its whole remaining quantity, which can be more than was inspected.
+- Stock on hand is the base quantity of the item, variant and lot, serial or package number at the location and bin. Reservations, picks and waiting journal lines are not subtracted. When the stock is in several bins, the limit is their sum without receive bins and the adjustment bin.
+- The rule is the same with `postImmediately` true and false. A line can no longer be prepared before the goods are in stock. This type does not check again when a prepared line is posted later, and several prepared lines together can exceed the stock.
+- When neither the request nor the inspection has a location and the stock is in several bins, Business Central can refuse with its own message instead. Nothing is written then either.
+
+Refusals before any change return typed errors with `parameter`, `expected` and `nextStep`: no new value, a value over 50 characters, a malformed date, a missing or malformed `inspectionSystemId`, `confirm` not true, unknown keys, filter syntax, an unknown inspection, an untracked inspection, a zero quantity and a quantity above the stock. Microsoft refusals (missing reclassification batch, or a new expiration date for only part of a lot: Microsoft changes the date of a lot only for its whole remaining quantity) and any late failure leave neither lines nor entries.
 
 The caller needs `BIFROST QM Full ori` and the standard Microsoft item journal, item tracking and posting permissions; no Microsoft permission is elevated. The Read and base roles are refused.
 

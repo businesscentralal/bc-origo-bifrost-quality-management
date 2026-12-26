@@ -445,6 +445,12 @@ codeunit 97280 "Quality Track Tst ori"
             if Scenario in ['noValue', 'longLot', 'longPackage', 'badDate', 'localeDate', 'missingId', 'malformedId', 'notFound', 'confirm', 'unknown', 'filter', 'zero', 'untracked', 'permission', 'readRole'] then
                 VerifyTyped(Response, Scenario, LanguageId);
             case Scenario of
+                'insufficient':
+                    begin
+                        Assert.AreEqual('PreconditionFailed', ReadText(Response, 'code'), 'Insufficient stock must be a coded refusal.');
+                        Assert.AreEqual('quantity', ReadText(Response, 'parameter'), 'Identify the quantity.');
+                        Assert.AreEqual('at most 0', ReadText(Response, 'expected'), 'Name the available stock.');
+                    end;
                 'late':
                     Assert.IsTrue(ResponseText.Contains('Q17 late failure'), 'The fault must occur after real line creation.');
                 'latePost':
@@ -655,6 +661,7 @@ codeunit 97280 "Quality Track Tst ori"
         Item."No." := FixtureCode;
         Item.Description := FixtureCode;
         Item."Base Unit of Measure" := FixtureCode;
+        Item."Prevent Negative Inventory" := Item."Prevent Negative Inventory"::No;
         Item."Item Tracking Code" := FixtureCode;
         Item.Insert(false);
         ItemUnit."Item No." := FixtureCode;

@@ -1443,12 +1443,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=gæði, ráðstöfun, afskrifa, förgun, farga, neikvæð leiðrétting, birgðaleiðrétting, fallið magn</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Neg Adj Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 4055261118 - Method 3650283039 - NamedType 2938128749" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Not idempotent: posted entries change inventory and a repeated call can write off more stock. There is no delete type and no reverse type. Posting is atomic; a refusal rolls back journal creation and posting. Locations with directed put-away and pick use the warehouse journal of Microsoft setup; only preparing is supported there. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction.</source>
-          <target>Ekki ídempótent: bókaðar færslur breyta birgðum og endurtekið kall getur afskrifað meira magn. Engin eyðingar- eða bakfærslugerð er til. Bókun er ein heild; höfnun bakfærir stofnun færslubókar og bókun. Staðsetningar með stýrða vörslu og tínslu nota vöruhúsafærslubók úr uppsetningu Microsoft; þar er aðeins stutt að undirbúa. Venjuleg heppnuð keyrsla staðfestir einangraða færslu; með Omit Commit ber kallandi ábyrgð á færslunni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ekki ídempótent: bókaðar færslur breyta birgðum og endurtekið kall getur afskrifað meira magn. Engin eyðingar- eða bakfærslugerð er til. Bókun er ein heild; höfnun bakfærir stofnun færslubókar og bókun. Staðsetningar með stýrða vörslu og tínslu nota vöruhúsafærslubók úr uppsetningu Microsoft; þar er aðeins stutt að undirbúa. Venjuleg heppnuð keyrsla staðfestir einangraða færslu; með Omit Commit ber kallandi ábyrgð á færslunni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Neg Adj Impl ori - Method GetNotes - NamedType HelpLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 4055261118 - Method 2340569551 - NamedType 2938128749" size-unit="char" translate="yes" xml:space="preserve">
           <source>Writes off the failed or passed quantity of one quality inspection with a negative inventory adjustment through standard Microsoft disposition. With postImmediately=false (default) the lines stay in the journal batch named in Quality Management Setup; with postImmediately=true they are posted and stock is reduced. confirm=true is required. expectedCount counts the one quality inspection named by inspectionSystemId (1 per call), not the journal lines or inventory entries the call creates. Omitting expectedCount reads that count and changes nothing only when Require Confirmation for Irreversible Messages is enabled in Bifrost Setup (on by default). When that setup is disabled, omitting expectedCount can execute the write-off.</source>
           <target>Afskrifar fallið eða staðist magn einnar gæðaskoðunar með neikvæðri birgðaleiðréttingu í gegnum staðlaða ráðstöfun Microsoft. Með postImmediately=false (sjálfgefið) eru línurnar skildar eftir í færslubókarbunkanum sem uppsetning gæðastjórnunar tilgreinir; með postImmediately=true eru þær bókaðar og birgðir lækka. confirm=true er nauðsynlegt. expectedCount telur eina gæðaskoðun sem inspectionSystemId nefnir (1 fyrir hvert kall), ekki færslubókarlínurnar eða birgðafærslurnar sem kallið stofnar. Að sleppa expectedCount les þann fjölda og breytir engu aðeins þegar Krefjast staðfestingar fyrir óafturkræf skilaboð er virkt í Uppsetningu Bifröst (virkt sjálfgefið). Þegar sú uppsetning er óvirk getur það að sleppa expectedCount keyrt afskriftina.</target>
@@ -2000,6 +1994,36 @@
           <target>[{"source":"data.inspectionSystemId","form":"GUID","description":"Ein gæðaskoðun."}]</target>
           <note from="Developer" annotates="general" priority="2">is-IS=[{"source":"data.inspectionSystemId","form":"GUID","description":"Ein gæðaskoðun."}]</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - Method GetTarget - NamedType ChapterLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2204474649 - NamedType 3974018598" size-unit="char" translate="yes" xml:space="preserve">
+          <source>at most %1</source>
+          <target>að hámarki %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = highest accepted base quantity|is-IS=að hámarki %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Quantity Limit ori - NamedType AtMostLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2204474649 - NamedType 2400584894" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The quantity %1 is larger than the inspected quantity, %2.</source>
+          <target>Magnið %1 er meira en skoðað magn, %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = requested base quantity, %2 = inspected base quantity|is-IS=Magnið %1 er meira en skoðað magn, %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Quantity Limit ori - NamedType InspectedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2204474649 - NamedType 2909012500" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a quantity no larger than the inspected quantity, or omit quantity to use the inspection quantity. Nothing was changed.</source>
+          <target>Sendu magn sem er ekki meira en skoðað magn eða slepptu quantity til að nota magn skoðunar. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu magn sem er ekki meira en skoðað magn eða slepptu quantity til að nota magn skoðunar. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Quantity Limit ori - NamedType InspectedNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2204474649 - NamedType 1122067359" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The quantity %1 is larger than the stock on hand, %2.</source>
+          <target>Magnið %1 er meira en birgðirnar, %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = requested base quantity, %2 = stock on hand|is-IS=Magnið %1 er meira en birgðirnar, %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Quantity Limit ori - NamedType StockErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2204474649 - NamedType 3583173545" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the stock of the item, variant and tracking number at the location and bin. Send a quantity within the limit, or bring the goods into stock first. Nothing was changed.</source>
+          <target>Athugaðu birgðir vörunnar, afbrigðisins og rakningarnúmersins á staðsetningunni og í hólfinu. Sendu magn innan markanna eða komdu vörunum fyrst í birgðir. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu birgðir vörunnar, afbrigðisins og rakningarnúmersins á staðsetningunni og í hólfinu. Sendu magn innan markanna eða komdu vörunum fyrst í birgðir. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Quantity Limit ori - NamedType StockNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1542610788 - NamedType 1477048533" size-unit="char" translate="yes" xml:space="preserve">
           <source>an existing inspection SystemId</source>
@@ -2888,12 +2912,6 @@
           <target>gæði, ráðstöfun, vörurakning, lotunúmer, raðnúmer, pakkanúmer, fyrningardagsetning, endurflokkun</target>
           <note from="Developer" annotates="general" priority="2">is-IS=gæði, ráðstöfun, vörurakning, lotunúmer, raðnúmer, pakkanúmer, fyrningardagsetning, endurflokkun</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Track Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3074379298 - Method 3650283039 - NamedType 2938128749" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Not idempotent: posted entries change the identity of stock and cannot be undone by repeating the call; a repeated call creates another change. There is no delete type and no undo type. Tracking is not added to untracked stock. Microsoft changes the expiration date of a lot only for its whole remaining quantity. Posting is atomic; a refusal rolls back journal creation and posting. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction.</source>
-          <target>Ekki ídempótent: bókaðar færslur breyta auðkenni birgða og endurtekið kall afturkallar þær ekki; endurtekið kall stofnar aðra breytingu. Engin eyðingartegund og engin afturköllunartegund er til. Rakningu er ekki bætt við birgðir án rakningar. Microsoft breytir fyrningardagsetningu lotu aðeins fyrir allt eftirstandandi magn hennar. Bókun er ein heild; höfnun bakfærir stofnun færslubókar og bókun. Venjuleg heppnuð keyrsla staðfestir einangraða færslu; með Omit Commit ber kallandi ábyrgð á færslunni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ekki ídempótent: bókaðar færslur breyta auðkenni birgða og endurtekið kall afturkallar þær ekki; endurtekið kall stofnar aðra breytingu. Engin eyðingartegund og engin afturköllunartegund er til. Rakningu er ekki bætt við birgðir án rakningar. Microsoft breytir fyrningardagsetningu lotu aðeins fyrir allt eftirstandandi magn hennar. Bókun er ein heild; höfnun bakfærir stofnun færslubókar og bókun. Venjuleg heppnuð keyrsla staðfestir einangraða færslu; með Omit Commit ber kallandi ábyrgð á færslunni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Track Impl ori - Method GetNotes - NamedType HelpLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3074379298 - Method 2340569551 - NamedType 2938128749" size-unit="char" translate="yes" xml:space="preserve">
           <source>Changes the lot, serial or package number or the expiration date of the failed or passed quantity of one quality inspection through standard Microsoft disposition, using an item or warehouse reclassification journal. With postImmediately=false (default) the lines stay in the reclassification batch named in Quality Management Setup; with postImmediately=true they are posted. confirm=true and at least one new value are required. expectedCount counts the one quality inspection named by inspectionSystemId (1 per call), not the journal lines or entries the call creates. Omitting expectedCount reads that count and changes nothing only when Require Confirmation for Irreversible Messages is enabled in Bifrost Setup (on by default). When that setup is disabled, omitting expectedCount can execute the change.</source>
