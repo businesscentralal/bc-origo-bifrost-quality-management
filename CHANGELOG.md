@@ -1,5 +1,11 @@
 # Changelog
 
+## [29.0.2.0] - Unreleased
+
+### Changed
+
+- [#79](https://github.com/businesscentralal/bc-origo-bifrost-quality-management/issues/79): Quality Management registers that it does not need outbound HTTP, so Foundation shows "Not needed" / "Ekki þörf" and does not block the setup wizard's Next action for this app. Foundation minimum is 28.0.26.0. Updated registration codeunit 10035235 and registry tests 97200, including English/Icelandic restricted-role checks; no new object IDs. `.AL-Go/settings.json` probes the latest build of Foundation `main` (`release_status: latestBuild`, `branch: main`) until Foundation 28.0.26 is published; the release of this app goes back to the published version. No docs impact.
+
 ## [29.0.1.0] - Unreleased
 
 ### Changed

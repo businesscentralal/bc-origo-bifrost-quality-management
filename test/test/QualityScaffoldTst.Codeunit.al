@@ -40,6 +40,7 @@ codeunit 97200 "Quality Scaffold Tst ori"
         Assert.IsTrue(TempApps.Get(AppUnderTestId), 'Bifrost Quality Management should register itself with the Bifrost application registry.');
         Assert.AreEqual(AppNameTok, TempApps."App Name", 'The registry should carry the app display name.');
         Assert.AreEqual(0, TempApps."Setup Page Id", 'This app has no setup page of its own.');
+        Assert.IsFalse(TempApps."Http Required", 'Quality Management makes no own outbound HTTP calls.');
     end;
 
     /// <summary>Rebuilding the registry retains exactly one entry for this app.</summary>
@@ -61,6 +62,7 @@ codeunit 97200 "Quality Scaffold Tst ori"
         Assert.AreEqual(1, TempApps.Count(), 'Repeated discovery must not duplicate the application.');
         TempApps.FindFirst();
         Assert.AreEqual(0, TempApps."Setup Page Id", 'The scaffold has no setup page.');
+        Assert.IsFalse(TempApps."Http Required", 'Repeated discovery must preserve that HTTP is not required.');
     end;
 
     /// <summary>Exercises licence-administrator setup access in English.</summary>
@@ -92,6 +94,7 @@ codeunit 97200 "Quality Scaffold Tst ori"
         IsEditable: Boolean;
         CanWriteSetup: Boolean;
         IsRegistered: Boolean;
+        HttpRequired: Boolean;
     begin
         // [GIVEN] An installed app and an initialized setup, with permission mocking active.
         Assert.IsTrue(PermissionsMock.IsStarted(), 'The test runner must enable permission mocking.');
@@ -113,11 +116,13 @@ codeunit 97200 "Quality Scaffold Tst ori"
         SetupPage.Close();
         AppRegistry.GetApps(TempApps);
         IsRegistered := TempApps.Get(AppId);
+        HttpRequired := TempApps."Http Required";
         LowerPermissions.SetOutsideO365Scope();
         GlobalLanguage(PreviousLanguage);
 
         // [THEN] Registration succeeds while the administrator boundary remains intact.
         Assert.IsTrue(IsRegistered, 'Quality Management must be registered for the licence administrator.');
+        Assert.IsFalse(HttpRequired, 'Quality Management must not require HTTP in either language under the restricted role.');
         Assert.IsFalse(IsEditable, 'A licence administrator must not edit Bifrost Setup.');
         Assert.IsFalse(CanWriteSetup, 'Opening setup must not grant direct setup-write permission.');
     end;

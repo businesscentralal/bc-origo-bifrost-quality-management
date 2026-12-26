@@ -19,6 +19,7 @@ codeunit 10035235 "Quality Registration ori"
         AppInfo: ModuleInfo;
     begin
         NavApp.GetCurrentModuleInfo(AppInfo);
-        AppRegistry.AddApp(Apps, AppInfo.Id(), CopyStr(AppInfo.Name(), 1, 250), 0);
+        // No HttpClient in app/src or test/ (git grep HttpClient/HttpRequestMessage); Microsoft Quality Management and Foundation licensing calls are not own calls.
+        AppRegistry.AddApp(Apps, AppInfo.Id(), CopyStr(AppInfo.Name(), 1, 250), 0, false);
     end;
 }
