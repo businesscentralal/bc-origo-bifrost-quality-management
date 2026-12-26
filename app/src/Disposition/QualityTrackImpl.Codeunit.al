@@ -82,6 +82,7 @@ codeunit 10035311 "Quality Track Impl ori" implements "Msg Interface ori", "Msg 
         Ledger: Record "Item Ledger Entry";
         WarehouseEntry: Record "Warehouse Entry";
         AtomicPosting: Codeunit "Quality Move Posting ori";
+        QuantityLimit: Codeunit "Quality Quantity Limit ori";
         Disposition: Interface "Qlty. Disposition";
         Request: JsonObject;
         Response: JsonObject;
@@ -134,6 +135,8 @@ codeunit 10035311 "Quality Track Impl ori" implements "Msg Interface ori", "Msg 
             Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, NotFoundErr, 'inspectionSystemId', Format(InspectionId, 0, 4), ExistingInspectionLbl, FindInspectionLbl);
         if (Inspection."Source Lot No." = '') and (Inspection."Source Serial No." = '') and (Inspection."Source Package No." = '') then
             Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, NotTrackedErr, 'inspectionSystemId', Inspection."No.", ExpectedTrackedLbl, TrackedNextStepLbl);
+        // No inspected-quantity limit: Microsoft changes the expiration date only for the whole remaining lot, which can be more than was inspected.
+        QuantityLimit.CheckRequest(Inspection, TempInstruction, false, true);
         // Remember where the journals and ledgers ended so the response lists only what this call created.
         StartedAt := CurrentDateTime();
         Setup.Get();
@@ -154,8 +157,10 @@ codeunit 10035311 "Quality Track Impl ori" implements "Msg Interface ori", "Msg 
         Disposition := TempInstruction."Disposition Action";
         // Bind standard posting with suppressed commits so a late refusal rolls back lines and entries together.
         BindSubscription(AtomicPosting);
+        BindSubscription(QuantityLimit);
         if not Disposition.PerformDisposition(Inspection, TempInstruction) then
             Error(ErrorInfo.Create(NothingChangedErr));
+        UnbindSubscription(QuantityLimit);
         UnbindSubscription(AtomicPosting);
         Response.Add('status', 'Success');
         Response.Add('inspectionSystemId', Format(Inspection.SystemId, 0, 4));
@@ -481,7 +486,7 @@ codeunit 10035311 "Quality Track Impl ori" implements "Msg Interface ori", "Msg 
         AllowedValues.ReadFrom('["failed","passed"]');
         Parameter.Add('allowed', AllowedValues);
         Parameters.Add(Parameter);
-        Parameter := ContractMgt.Parameter('quantity', 'number', false, 'Optional base quantity to change instead of the whole basis quantity. Must be greater than zero.');
+        Parameter := ContractMgt.Parameter('quantity', 'number', false, 'Optional base quantity to change instead of the whole basis quantity. Must be greater than zero. It can be larger than the failed, passed or inspected quantity, but never larger than the stock on hand. The stock limit also applies when quantity is omitted.');
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('sourceLocationCode', 'string', false, 'Exact source location, up to 10 characters. No filter syntax. Omitted: Microsoft selects available inventory.');
         Parameters.Add(Parameter);
@@ -509,7 +514,7 @@ codeunit 10035311 "Quality Track Impl ori" implements "Msg Interface ori", "Msg 
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"code":"InvalidParameter","when":"confirm is not true, or a value is malformed, too long, a filter, not a YYYY-MM-DD date or not positive.","fix":"Correct the parameter named in the error."},{"code":"RecordNotFound","when":"The inspection does not exist.","fix":"Read the inspection SystemId with Data.Records.Get."},{"code":"PreconditionFailed","when":"The inspection names no lot, serial or package number.","fix":"Choose an inspection of tracked stock."},{"code":"PermissionDenied","when":"The caller lacks BIFROST QM Full ori.","fix":"Assign the BIFROST QM Full ori permission set."},{"error":"Business Central refusal","when":"Microsoft refuses: missing reclassification batch, item not tracked, insufficient stock, or posting fails.","fix":"Correct the setup, stock or permissions and retry. No lines or entries from the failed call remain."}]');
+        Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"code":"InvalidParameter","when":"confirm is not true, or a value is malformed, too long, a filter, not a YYYY-MM-DD date or not positive.","fix":"Correct the parameter named in the error."},{"code":"RecordNotFound","when":"The inspection does not exist.","fix":"Read the inspection SystemId with Data.Records.Get."},{"code":"PreconditionFailed","when":"The inspection names no lot, serial or package number.","fix":"Choose an inspection of tracked stock."},{"code":"PreconditionFailed","when":"The quantity, sent or taken from quantityBasis, is larger than the stock on hand. parameter is quantity and expected names the highest accepted quantity.","fix":"Send a quantity within the limit in expected, or bring the goods into stock first."},{"code":"PermissionDenied","when":"The caller lacks BIFROST QM Full ori.","fix":"Assign the BIFROST QM Full ori permission set."},{"error":"Business Central refusal","when":"Microsoft refuses: missing reclassification batch, item not tracked, or posting fails.","fix":"Correct the setup, stock or permissions and retry. No lines or entries from the failed call remain."}]');
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, NoChangeErr, ChangeNextStepLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, StrSubstNo(InvalidKeyErr, 'inspectionSystemId'), FindInspectionLbl));
         exit(true);
@@ -518,7 +523,7 @@ codeunit 10035311 "Quality Track Impl ori" implements "Msg Interface ori", "Msg 
     /// <summary>Returns the effect contract chapter.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
-        Effect.ReadFrom('{"effect":"irreversible","changes":"Creates item reclassification lines (or warehouse reclassification lines at locations with directed put-away and pick) through the standard Qlty. Disp. Change Tracking implementation in the batch named in Quality Management Setup, carrying the new lot, serial, package number or expiration date. With postImmediately=true the lines are posted and the stock identity changes; posted entries cannot be undone by this type and a repeated call changes stock again. Standard posting is bound with SetSuppressCommit(true) and explicit commits are prohibited, so a refusal rolls back lines and entries together. Success commits once through the isolated wrapper; Omit Commit leaves the transaction to the caller. The expectedCount unit is the one quality inspection named by inspectionSystemId (1 per call), not the journal lines or entries the call creates. Foundation appends how to read it without a side effect.","idempotent":false,"permissionSet":"BIFROST QM Full ori","preconditions":["confirm=true.","At least one new tracking value.","The inspection names a lot, serial or package number of tracked stock.","Caller has Microsoft item journal, item tracking and posting permissions.","Positive inspection Pass Quantity or Fail Quantity and sufficient stock.","The reclassification batch (or warehouse reclassification batch) is set in Quality Management Setup."]}');
+        Effect.ReadFrom('{"effect":"irreversible","changes":"Creates item reclassification lines (or warehouse reclassification lines at locations with directed put-away and pick) through the standard Qlty. Disp. Change Tracking implementation in the batch named in Quality Management Setup, carrying the new lot, serial, package number or expiration date. With postImmediately=true the lines are posted and the stock identity changes; posted entries cannot be undone by this type and a repeated call changes stock again. Standard posting is bound with SetSuppressCommit(true) and explicit commits are prohibited, so a refusal rolls back lines and entries together. Success commits once through the isolated wrapper; Omit Commit leaves the transaction to the caller. The expectedCount unit is the one quality inspection named by inspectionSystemId (1 per call), not the journal lines or entries the call creates. Foundation appends how to read it without a side effect.","idempotent":false,"permissionSet":"BIFROST QM Full ori","preconditions":["confirm=true.","At least one new tracking value.","The inspection names a lot, serial or package number of tracked stock.","Caller has Microsoft item journal, item tracking and posting permissions.","Positive inspection Pass Quantity or Fail Quantity, or a positive quantity.","The quantity is not larger than the stock on hand. Stock on hand counts the base quantity of the item, variant and lot, serial or package number at the location and bin; reservations, picks and waiting journal lines are not subtracted.","The reclassification batch (or warehouse reclassification batch) is set in Quality Management Setup."]}');
         exit(true);
     end;
 
@@ -556,10 +561,10 @@ codeunit 10035311 "Quality Track Impl ori" implements "Msg Interface ori", "Msg 
         exit(true);
     end;
 
-    /// <summary>Returns the translated notes help chapter.</summary>
+    /// <summary>Returns the notes help chapter.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        HelpLbl: Label 'Not idempotent: posted entries change the identity of stock and cannot be undone by repeating the call; a repeated call creates another change. There is no delete type and no undo type. Tracking is not added to untracked stock. Microsoft changes the expiration date of a lot only for its whole remaining quantity. Posting is atomic; a refusal rolls back journal creation and posting. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction.', Comment = 'is-IS=Ekki ídempótent: bókaðar færslur breyta auðkenni birgða og endurtekið kall afturkallar þær ekki; endurtekið kall stofnar aðra breytingu. Engin eyðingartegund og engin afturköllunartegund er til. Rakningu er ekki bætt við birgðir án rakningar. Microsoft breytir fyrningardagsetningu lotu aðeins fyrir allt eftirstandandi magn hennar. Bókun er ein heild; höfnun bakfærir stofnun færslubókar og bókun. Venjuleg heppnuð keyrsla staðfestir einangraða færslu; með Omit Commit ber kallandi ábyrgð á færslunni.';
+        HelpLbl: Label 'Not idempotent: posted entries change the identity of stock and cannot be undone by repeating the call; a repeated call creates another change. There is no delete type and no undo type. Tracking is not added to untracked stock. Microsoft changes the expiration date of a lot only for its whole remaining quantity. Posting is atomic; a refusal rolls back journal creation and posting. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction. Quantity limit: the quantity is refused above the stock on hand. Stock on hand counts the base quantity of the item, variant and lot, serial or package number at the location and bin; reservations, picks and waiting journal lines are not subtracted. The same limit applies with postImmediately true and false, so a line can no longer be prepared before the goods are in stock. This type does not check again when a prepared line is posted later, and several prepared lines together can exceed the stock. When neither the request nor the inspection has a location and the stock is in several bins, Business Central can refuse with its own message instead; nothing is written then either.', Locked = true;
     begin
         Notes := HelpLbl;
         exit(true);

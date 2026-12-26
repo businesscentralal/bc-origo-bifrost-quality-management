@@ -45,6 +45,7 @@ permissionset 10035237 "BIFROST QM Full ori"
         table "Quality Move Access ori" = X,
         tabledata "Quality Move Access ori" = RIMD,
         codeunit "Quality Neg Adj Impl ori" = X,
+        codeunit "Quality Quantity Limit ori" = X,
         table "Quality Neg Adj Access ori" = X,
         tabledata "Quality Neg Adj Access ori" = RIMD,
         codeunit "Quality Track Impl ori" = X,

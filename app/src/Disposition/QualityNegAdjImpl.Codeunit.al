@@ -68,6 +68,7 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
         TempInstruction: Record "Qlty. Disposition Buffer" temporary;
         JournalLine: Record "Item Journal Line";
         Ledger: Record "Item Ledger Entry";
+        QuantityLimit: Codeunit "Quality Quantity Limit ori";
         Disposition: Interface "Qlty. Disposition";
         Request: JsonObject;
         Response: JsonObject;
@@ -117,6 +118,7 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
         Inspection.ReadIsolation := IsolationLevel::UpdLock;
         if not Inspection.GetBySystemId(InspectionId) then
             Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, NotFoundErr, 'inspectionSystemId', Format(InspectionId, 0, 4), ExistingInspectionLbl, FindInspectionLbl);
+        QuantityLimit.CheckRequest(Inspection, TempInstruction, true, true);
         // Remember where the journal and ledger ended so the response lists only what this call created.
         Setup.Get();
         TemplateName := Setup.GetInventoryAdjustmentJournalTemplate();
@@ -132,8 +134,11 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
             LastEntryNo := Ledger."Entry No.";
         TempInstruction."Disposition Action" := TempInstruction."Disposition Action"::"Dispose with Negative Inventory Adjustment";
         Disposition := TempInstruction."Disposition Action";
+        // Bound here, the limit also covers the location and bin Microsoft picks, before any line is created.
+        BindSubscription(QuantityLimit);
         if not Disposition.PerformDisposition(Inspection, TempInstruction) then
             Error(ErrorInfo.Create(NothingAdjustedErr));
+        UnbindSubscription(QuantityLimit);
         JournalLine.SetFilter("Line No.", '>%1', LastLineNo);
         JournalLine.SetFilter("Item No.", '<>%1', '');
         if JournalLine.FindSet() then
@@ -328,7 +333,7 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
         AllowedValues.ReadFrom('["failed","passed"]');
         Parameter.Add('allowed', AllowedValues);
         Parameters.Add(Parameter);
-        Parameter := ContractMgt.Parameter('quantity', 'number', false, 'Optional base quantity to write off instead of the whole basis quantity. Must be greater than zero.');
+        Parameter := ContractMgt.Parameter('quantity', 'number', false, 'Optional base quantity to write off instead of the whole basis quantity. Must be greater than zero. quantityBasis does not limit an explicit quantity: it can be larger than the failed or passed quantity, but not larger than the inspected quantity (Source Quantity (Base) of the inspection, when it is not zero) and never larger than the stock on hand. The stock limit also applies when quantity is omitted.');
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('sourceLocationCode', 'string', false, 'Exact source location, up to 10 characters. No filter syntax. Omitted: Microsoft selects available inventory.');
         Parameters.Add(Parameter);
@@ -358,7 +363,7 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"code":"InvalidParameter","when":"confirm is not true, or a value is malformed, too long, a filter or not positive.","fix":"Correct the parameter named in the error."},{"code":"RecordNotFound","when":"The inspection does not exist.","fix":"Read the inspection SystemId with Data.Records.Get."},{"error":"Business Central refusal","when":"The adjustment batch is missing, the template forces a posting report, stock is insufficient or standard validation fails.","fix":"Correct the setup, stock or request and retry. No line or entry from the failed call remains."}]');
+        Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"code":"InvalidParameter","when":"confirm is not true, or a value is malformed, too long, a filter or not positive.","fix":"Correct the parameter named in the error."},{"code":"RecordNotFound","when":"The inspection does not exist.","fix":"Read the inspection SystemId with Data.Records.Get."},{"code":"PreconditionFailed","when":"The quantity, sent or taken from quantityBasis, is larger than the stock on hand, or an explicit quantity is larger than the inspected quantity. parameter is quantity and expected names the highest accepted quantity (the lower limit when both are exceeded).","fix":"Send a quantity within the limit in expected, or bring the goods into stock first."},{"error":"Business Central refusal","when":"The adjustment batch is missing, the template forces a posting report or standard validation fails.","fix":"Correct the setup, stock or request and retry. No line or entry from the failed call remains."}]');
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, StrSubstNo(InvalidKeyErr, 'inspectionSystemId'), FindInspectionLbl));
         exit(true);
     end;
@@ -366,7 +371,7 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Returns the effect contract chapter.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
-        Effect.ReadFrom('{"effect":"irreversible","changes":"Creates negative item adjustment journal lines through the standard Qlty. Disp. Neg. Adjust Inv. implementation in the adjustment batch named in Quality Management Setup. With postImmediately=true the lines are posted and item ledger entries reduce stock; posted entries cannot be undone by this type and a repeated call can write off more stock. Standard posting suppresses commits and explicit commits are prohibited, so a late refusal rolls back lines and posting together. Success commits once through the isolated wrapper. Omit Commit leaves the transaction to the caller. The expectedCount unit is the one quality inspection named by inspectionSystemId (1 per call), not the journal lines or inventory entries the call creates.","idempotent":false,"permissionSet":"BIFROST QM Full ori","preconditions":["confirm=true.","Caller has Microsoft item journal and inventory posting permissions.","Positive inspection Pass Quantity or Fail Quantity (or a positive quantity) and sufficient visible inventory.","Quality Management Setup names an item journal batch whose template does not force a posting report."]}');
+        Effect.ReadFrom('{"effect":"irreversible","changes":"Creates negative item adjustment journal lines through the standard Qlty. Disp. Neg. Adjust Inv. implementation in the adjustment batch named in Quality Management Setup. With postImmediately=true the lines are posted and item ledger entries reduce stock; posted entries cannot be undone by this type and a repeated call can write off more stock. Standard posting suppresses commits and explicit commits are prohibited, so a late refusal rolls back lines and posting together. Success commits once through the isolated wrapper. Omit Commit leaves the transaction to the caller. The expectedCount unit is the one quality inspection named by inspectionSystemId (1 per call), not the journal lines or inventory entries the call creates.","idempotent":false,"permissionSet":"BIFROST QM Full ori","preconditions":["confirm=true.","Caller has Microsoft item journal and inventory posting permissions.","Positive inspection Pass Quantity or Fail Quantity (or a positive quantity).","The quantity is not larger than the stock on hand. Stock on hand counts the base quantity of the item, variant and lot, serial or package number at the location and bin; reservations, picks and waiting journal lines are not subtracted.","An explicit quantity is not larger than the inspected quantity.","Quality Management Setup names an item journal batch whose template does not force a posting report."]}');
         exit(true);
     end;
 
@@ -404,10 +409,10 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
         exit(true);
     end;
 
-    /// <summary>Returns the translated notes help chapter.</summary>
+    /// <summary>Returns the notes help chapter.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        HelpLbl: Label 'Not idempotent: posted entries change inventory and a repeated call can write off more stock. There is no delete type and no reverse type. Posting is atomic; a refusal rolls back journal creation and posting. Locations with directed put-away and pick use the warehouse journal of Microsoft setup; only preparing is supported there. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction.', Comment = 'is-IS=Ekki ídempótent: bókaðar færslur breyta birgðum og endurtekið kall getur afskrifað meira magn. Engin eyðingar- eða bakfærslugerð er til. Bókun er ein heild; höfnun bakfærir stofnun færslubókar og bókun. Staðsetningar með stýrða vörslu og tínslu nota vöruhúsafærslubók úr uppsetningu Microsoft; þar er aðeins stutt að undirbúa. Venjuleg heppnuð keyrsla staðfestir einangraða færslu; með Omit Commit ber kallandi ábyrgð á færslunni.';
+        HelpLbl: Label 'Not idempotent: posted entries change inventory and a repeated call can write off more stock. There is no delete type and no reverse type. Posting is atomic; a refusal rolls back journal creation and posting. Locations with directed put-away and pick use the warehouse journal of Microsoft setup; only preparing is supported there. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction. Quantity limits: the quantity is refused above the stock on hand. Stock on hand counts the base quantity of the item, variant and lot, serial or package number at the location and bin; reservations, picks and waiting journal lines are not subtracted. The same limit applies with postImmediately true and false, so a line can no longer be prepared before the goods are in stock. This type does not check again when a prepared line is posted later, and several prepared lines together can exceed the stock. When neither the request nor the inspection has a location and the stock is in several bins, Business Central can refuse with its own message instead; nothing is written then either.', Locked = true;
     begin
         Notes := HelpLbl;
         exit(true);

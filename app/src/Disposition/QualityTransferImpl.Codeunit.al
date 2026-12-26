@@ -64,6 +64,7 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
         Inspection: Record "Qlty. Inspection Header";
         TempInstruction: Record "Qlty. Disposition Buffer" temporary;
         Capture: Codeunit "Quality Transfer Capture ori";
+        QuantityLimit: Codeunit "Quality Quantity Limit ori";
         Disposition: Interface "Qlty. Disposition";
         Request: JsonObject;
         Response: JsonObject;
@@ -110,6 +111,8 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
         if not HasQuantity then
             if ((Basis = 'failed') and (Inspection."Fail Quantity" <= 0)) or ((Basis = 'passed') and (Inspection."Pass Quantity" <= 0)) then
                 Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, QuantityErr, 'quantityBasis', Basis, QuantityExpectedLbl, InspectionQuantityNextLbl);
+        // Only the inspected quantity: an unposted transfer order may be made before the goods are in stock.
+        QuantityLimit.CheckRequest(Inspection, TempInstruction, true, false);
         Capture.Initialize(Inspection.SystemId);
         BindSubscription(Capture);
         Disposition := TempInstruction."Disposition Action";
@@ -303,7 +306,7 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
         AllowedValues.ReadFrom('["failed","passed"]');
         Parameter.Add('allowed', AllowedValues);
         Parameters.Add(Parameter);
-        Parameter := ContractMgt.Parameter('quantity', 'number', false, 'Specific quantity in the base unit of measure; must be greater than zero. Omitted: the failed or passed quantity of the inspection.');
+        Parameter := ContractMgt.Parameter('quantity', 'number', false, 'Specific quantity in the base unit of measure; must be greater than zero. quantityBasis does not limit an explicit quantity: it can be larger than the failed or passed quantity, but not larger than the inspected quantity (Source Quantity (Base) of the inspection, when it is not zero). Omitted: the failed or passed quantity of the inspection.');
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('sourceLocationCode', 'string', false, 'Exact source location, up to 10 characters. No filter syntax. Omitted: Microsoft selects the stock of the inspection.');
         Parameters.Add(Parameter);
@@ -334,7 +337,7 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"error":"Business Central refusal","when":"Setup, locations, bins, stock, permissions or the inspection quantity are invalid; standard validation fails.","fix":"Correct the request, setup or permissions and retry. No transfer order from the failed call remains."}]');
+        Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"code":"PreconditionFailed","when":"An explicit quantity is larger than the inspected quantity. parameter is quantity and expected names the highest accepted quantity.","fix":"Send a quantity within the limit in expected."},{"error":"Business Central refusal","when":"Setup, locations, bins, stock, permissions or the inspection quantity are invalid; standard validation fails.","fix":"Correct the request, setup or permissions and retry. No transfer order from the failed call remains."}]');
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, 'inspectionSystemId'), FindInspectionLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, 'destinationLocationCode'), DestinationNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, ConfirmErr, ConfirmNextLbl));
@@ -344,7 +347,7 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
     /// <summary>Returns the effect contract chapter.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
-        Effect.ReadFrom('{"effect":"irreversible","changes":"Creates one or more unposted transfer orders (header and line, with outbound item tracking reservations when the item is tracked) through the standard Qlty. Disposition implementation Create Transfer Order. Nothing is shipped, received or posted. A refusal or late failure rolls back everything the call did. Omit Commit leaves the transaction to the caller. The expectedCount unit is the one quality inspection named by inspectionSystemId (1 per call), not the transfer orders created. Foundation appends how to read it without a side effect. No delete or cancel message type exists; remove an unwanted transfer order in Business Central.","idempotent":false,"permissionSet":"BIFROST QM Full ori","preconditions":["confirm=true.","Caller has Microsoft transfer order permissions.","Positive inspection Pass Quantity or Fail Quantity, or an explicit quantity, and stock at the source.","The destination location exists; transfer routes or an in-transit location are set up when the transfer is not direct."]}');
+        Effect.ReadFrom('{"effect":"irreversible","changes":"Creates one or more unposted transfer orders (header and line, with outbound item tracking reservations when the item is tracked) through the standard Qlty. Disposition implementation Create Transfer Order. Nothing is shipped, received or posted. A refusal or late failure rolls back everything the call did. Omit Commit leaves the transaction to the caller. The expectedCount unit is the one quality inspection named by inspectionSystemId (1 per call), not the transfer orders created. Foundation appends how to read it without a side effect. No delete or cancel message type exists; remove an unwanted transfer order in Business Central.","idempotent":false,"permissionSet":"BIFROST QM Full ori","preconditions":["confirm=true.","Caller has Microsoft transfer order permissions.","Positive inspection Pass Quantity or Fail Quantity, or an explicit quantity.","An explicit quantity is not larger than the inspected quantity.","When the stock is in several bins, Business Central refuses a quantity larger than those bins hold when the order is created. Otherwise this type does not compare the quantity with the stock.","The destination location exists; transfer routes or an in-transit location are set up when the transfer is not direct."]}');
         exit(true);
     end;
 
