@@ -347,6 +347,13 @@ codeunit 97240 "Quality Create Tst ori"
         VerifyScenario('numberSeries', 1039);
     end;
 
+    /// <summary>Preserves the native late refusal and recovery guidance in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Issue83_LateNative1039()
+    begin
+        VerifyScenario('late', 1039);
+    end;
+
     local procedure VerifyScenario(Scenario: Text; LanguageId: Integer)
     var
         Item: Record Item;
@@ -444,8 +451,10 @@ codeunit 97240 "Quality Create Tst ori"
             Assert.AreEqual('Error', ReadText(Response, 'status'), 'Expected refusal.');
             Assert.IsTrue(Inspection.IsEmpty(), 'A refusal must leave no inspection.');
             AssertRefusalCode(Scenario, Response);
-            if Scenario = 'noRule' then
+            if Scenario = 'noRule' then begin
                 AssertNative(Response, 'PreconditionFailed', 'templateCode', LanguageId);
+                Assert.IsTrue(ReadText(Response, 'error').Contains(Item."No."), 'Retain the native source record identifier.');
+            end;
             if Scenario in ['numberSeries', 'late'] then
                 AssertNative(Response, 'BusinessCentralError', '', LanguageId);
             case Scenario of

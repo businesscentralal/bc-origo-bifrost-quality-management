@@ -159,7 +159,10 @@ codeunit 97220 "Quality Reopen Tst ori"
         Assert.AreEqual('PreconditionFailed', Response.GetText('code'), Serialize(Response));
         Assert.AreEqual('inspectionSystemId', Response.GetText('parameter'), Serialize(Response));
         Assert.IsTrue(Response.GetText('expected') <> '', Serialize(Response));
-        Assert.IsTrue(Response.GetText('error') <> '', Serialize(Response));
+        if LanguageId = 1039 then
+            Assert.IsTrue(Response.GetText('error').Contains('nýrra endureftirlit'), Serialize(Response))
+        else
+            Assert.IsTrue(Response.GetText('error').Contains('more recent Re-inspection'), Serialize(Response));
         if LanguageId = 1039 then
             Assert.IsTrue(Response.GetText('nextStep').Contains('Engu var breytt'), Serialize(Response))
         else

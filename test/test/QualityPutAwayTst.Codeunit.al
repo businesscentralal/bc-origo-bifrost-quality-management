@@ -391,7 +391,26 @@ codeunit 97276 "Quality PutAway Tst ori"
         Assert.AreEqual(10035306, Enum::"Message Type ori"::"Quality.Disposition.CreatePutAway".AsInteger(), 'Published ordinal must remain stable.');
     end;
 
+    /// <summary>Retains the unrelated native internal error in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Issue83_LateInternal1039()
+    begin
+        VerifyScenarioInLanguage('late', 1039);
+    end;
+
+    /// <summary>Retains the unrelated native warehouse error in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Issue83_LateWarehouse1039()
+    begin
+        VerifyScenarioInLanguage('lateWarehouse', 1039);
+    end;
+
     local procedure VerifyScenario(Scenario: Text)
+    begin
+        VerifyScenarioInLanguage(Scenario, 1033);
+    end;
+
+    local procedure VerifyScenarioInLanguage(Scenario: Text; LanguageId: Integer)
     var
         Inspection: Record "Qlty. Inspection Header";
         Location: Record Location;
@@ -409,7 +428,6 @@ codeunit 97276 "Quality PutAway Tst ori"
         DocumentToken: JsonToken;
         ExpectedSuccess: Boolean;
         ConfirmationOn: Boolean;
-        LanguageId: Integer;
         InitialEntries: Integer;
     begin
         LowerPermissions.SetOutsideO365Scope();
@@ -422,7 +440,6 @@ codeunit 97276 "Quality PutAway Tst ori"
         Request.Add('confirm', true);
         Request.Add('expectedCount', 1);
         ExpectedSuccess := Scenario in ['internal', 'released', 'warehouse', 'passed', 'quantity', 'icelandic', 'fullRole'];
-        LanguageId := 1033;
         case Scenario of
             'released': Request.Add('releaseImmediately', true);
             'warehouse', 'lateWarehouse': Request.Replace('kind', 'warehouse');
@@ -541,10 +558,14 @@ codeunit 97276 "Quality PutAway Tst ori"
             Assert.AreEqual('Error', ReadText(Response, 'status'), Format(Response));
             Assert.IsTrue(InternalHeader.IsEmpty(), 'Refusal rolls back internal documents.');
             Assert.IsTrue(WarehouseHeader.IsEmpty(), 'Refusal rolls back warehouse documents.');
-            if Scenario.StartsWith('noPutAway') then
+            if Scenario.StartsWith('noPutAway') then begin
                 AssertNative(Response, 'PreconditionFailed', 'sourceLocationCode', LanguageId);
-            if Scenario in ['late', 'lateWarehouse'] then
+                Assert.IsTrue(ReadText(Response, 'error').Contains(Location.Code), 'Retain the native location identifier.');
+            end;
+            if Scenario in ['late', 'lateWarehouse'] then begin
+                AssertNative(Response, 'BusinessCentralError', '', LanguageId);
                 Assert.IsTrue(ReadText(Response, 'error').Contains('Q16 injected late failure'), 'Prove the native line insert was reached.');
+            end;
             if not (Scenario in ['noStock', 'noBins', 'nonWarehouse', 'late', 'lateWarehouse', 'baseRole', 'readRole', 'noNative', 'preview', 'count']) then begin
                 Assert.IsTrue(ReadText(Response, 'parameter') <> '', 'Typed parameter required.');
                 Assert.IsTrue(ReadText(Response, 'expected') <> '', 'Typed expectation required.');

@@ -208,6 +208,13 @@ codeunit 97210 "Quality Return Tst ori"
         VerifyScenario('receipt', 1039);
     end;
 
+    /// <summary>Preserves the native late refusal and recovery guidance in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Issue83_LateNative1039()
+    begin
+        VerifyScenario('late', 1039);
+    end;
+
     local procedure VerifyScenario(Scenario: Text; LanguageId: Integer)
     var
         Inspection: Record "Qlty. Inspection Header";
@@ -311,8 +318,11 @@ codeunit 97210 "Quality Return Tst ori"
             Assert.IsTrue(ReturnLine.IsEmpty(), 'Refusal must roll back every return line.');
             if (Scenario = 'missing') and (LanguageId = 1039) then
                 Assert.IsTrue(ReadText(Response, 'error').Contains('Nauðsynlega'), 'Refusal must be translated.');
-            if Scenario = 'receipt' then
+            if Scenario = 'receipt' then begin
                 AssertNative(Response, 'PreconditionFailed', 'inspectionSystemId', LanguageId);
+                Assert.IsTrue(ReadText(Response, 'error').Contains(Inspection."No."), 'Retain the native inspection identifier.');
+                Assert.IsTrue(ReadText(Response, 'error').Contains(Inspection."Source Item No."), 'Retain the native item identifier.');
+            end;
             if Scenario = 'late' then
                 AssertNative(Response, 'BusinessCentralError', '', LanguageId);
             if Scenario = 'late' then

@@ -282,6 +282,20 @@ codeunit 97272 "Quality Neg Adj Tst ori"
         VerifyScenario('noFail', 1039);
     end;
 
+    /// <summary>Preserves the native late refusal and recovery guidance in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Issue83_LateNative1039()
+    begin
+        VerifyScenario('late', 1039);
+    end;
+
+    /// <summary>Preserves the native late refusal and recovery guidance in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Issue83_LatePosting1039()
+    begin
+        VerifyScenario('latePost', 1039);
+    end;
+
     local procedure VerifyScenario(Scenario: Text; LanguageId: Integer)
     var
         Inspection: Record "Qlty. Inspection Header";
@@ -412,9 +426,11 @@ codeunit 97272 "Quality Neg Adj Tst ori"
                 Assert.AreEqual('at most 2', ReadText(Response, 'expected'), 'Name the available stock.');
                 Assert.AreEqual(2, LedgerQuantity(''), 'A refusal must preserve the stock.');
             end;
-            if Scenario = 'noFail' then
+            if Scenario = 'noFail' then begin
                 AssertNative(Response, 'PreconditionFailed', 'quantityBasis', LanguageId);
-            if Scenario in ['noBatch', 'late'] then
+                Assert.IsTrue(ReadText(Response, 'error').Contains('No samples meet the condition specified.'), 'The locked Microsoft error stays English in both locales.');
+            end;
+            if Scenario in ['noBatch', 'late', 'latePost'] then
                 AssertNative(Response, 'BusinessCentralError', '', LanguageId);
             if Scenario = 'late' then
                 Assert.IsTrue(ReadText(Response, 'error').Contains('Q15 late failure'), 'The fault must occur after real line creation.');

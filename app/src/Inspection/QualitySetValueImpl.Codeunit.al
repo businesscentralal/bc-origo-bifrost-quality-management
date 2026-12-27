@@ -78,6 +78,7 @@ codeunit 10035242 "Quality Set Value Impl ori" implements "Msg Interface ori", "
         InspectionSystemId: Guid;
         TestCode: Text;
         TestValue: Text;
+        InRange: Boolean;
     begin
         Request := Argument.GetRequestJson();
         TestCode := Request.GetText('testCode');
@@ -99,7 +100,13 @@ codeunit 10035242 "Quality Set Value Impl ori" implements "Msg Interface ori", "
                         NativeRefusal.Reclassify(Argument, "Bifrost Error Code ori"::InvalidParameter, 'value', TestValue, StrSubstNo(ValueTypeExpectedLbl, TypeName(InspectionLine."Test Value Type")), ValueTypeNextLbl);
                         exit;
                     end;
-                    if not IsInRange(InspectionLine."Test Value Type", TestValue, InspectionLine."Allowable Values") then begin
+                    // Native ranges can contain expressions that only Microsoft can resolve.
+                    // A failed read-only classification must not replace the captured native error.
+                    if not TryIsInRange(InspectionLine."Test Value Type", TestValue, InspectionLine."Allowable Values", InRange) then begin
+                        NativeRefusal.AddGeneralNextStep(Argument);
+                        exit;
+                    end;
+                    if not InRange then begin
                         NativeRefusal.Reclassify(Argument, "Bifrost Error Code ori"::InvalidParameter, 'value', TestValue, StrSubstNo(RangeExpectedLbl, InspectionLine."Allowable Values"), RangeNextLbl);
                         exit;
                     end;
@@ -132,6 +139,12 @@ codeunit 10035242 "Quality Set Value Impl ori" implements "Msg Interface ori", "
     local procedure TypeName(ValueType: Enum "Qlty. Test Value Type"): Text
     begin
         exit(Format(ValueType));
+    end;
+
+    [TryFunction]
+    local procedure TryIsInRange(ValueType: Enum "Qlty. Test Value Type"; Value: Text; AllowableValues: Text; var InRange: Boolean)
+    begin
+        InRange := IsInRange(ValueType, Value, AllowableValues);
     end;
 
     // The allowable values are a Business Central filter expression, so the platform filter answers the question.
