@@ -143,7 +143,6 @@ codeunit 97220 "Quality Reopen Tst ori"
         Later: Record "Qlty. Inspection Header";
         Response: JsonObject;
         InspectionNo: Code[20];
-        PreviousLanguage: Integer;
     begin
         // Story #5, AC04 | Time: no date-dependent inputs | Risk: owned fixture deleted before asserts
         Initialize(Inspection);
@@ -153,10 +152,7 @@ codeunit 97220 "Quality Reopen Tst ori"
         Clear(Later.SystemId);
         Later.Insert();
         Commit();
-        PreviousLanguage := GlobalLanguage();
-        GlobalLanguage(LanguageId);
-        Response := Invoke(IdRequest(Inspection.SystemId));
-        GlobalLanguage(PreviousLanguage);
+        Response := InvokeInLanguage(IdRequest(Inspection.SystemId), LanguageId);
         Inspection.Get(InspectionNo, 0);
         Cleanup(InspectionNo);
         Assert.AreEqual('Error', Response.GetText('status'), Serialize(Response));

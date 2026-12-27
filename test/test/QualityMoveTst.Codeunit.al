@@ -723,7 +723,10 @@ codeunit 97250 "Quality Move Tst ori"
         Assert.AreEqual(Parameter, ReadText(Response, 'parameter'), Format(Response));
         Assert.IsTrue(ReadText(Response, 'expected') <> '', 'Describe what was expected.');
         Assert.IsTrue(ReadText(Response, 'nextStep') <> '', 'Explain the recovery.');
-        if (LanguageId = 1039) and (Code <> 'PermissionDenied') and (Parameter <> 'inspectionSystemId') then
+        // Foundation refuses an unknown key before the handler, with its own next step.
+        if (LanguageId = 1039) and (Code = 'UnknownParameter') then
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('lykil'), 'The next step must be Icelandic.');
+        if (LanguageId = 1039) and not (Code in ['PermissionDenied', 'UnknownParameter']) and (Parameter <> 'inspectionSystemId') then
             Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Engu var breytt'), 'The next step must be Icelandic.');
     end;
 

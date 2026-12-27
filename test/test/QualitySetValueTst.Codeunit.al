@@ -485,7 +485,7 @@ codeunit 97202 "Quality Set Value Tst ori"
                 Request.Replace('value', Format(DMY2Date(1, 3, 2026), 0, 9));
             end;
             'dateTimeRange': begin
-                SetAllowable(InspectionLine, Enum::"Qlty. Test Value Type"::"Value Type DateTime", Format(CreateDateTime(DMY2Date(1, 1, 2026), 0T + 1000)) + '..' + Format(CreateDateTime(DMY2Date(31, 1, 2026), 0T + 1000)));
+                SetAllowable(InspectionLine, Enum::"Qlty. Test Value Type"::"Value Type DateTime", Format(CreateDateTime(DMY2Date(1, 1, 2026), 000001T)) + '..' + Format(CreateDateTime(DMY2Date(31, 1, 2026), 000001T)));
                 Request.Replace('value', Format(CreateDateTime(DMY2Date(1, 3, 2026), 120000T), 0, 9));
             end;
             'template': begin
@@ -519,9 +519,9 @@ codeunit 97202 "Quality Set Value Tst ori"
             'longValue', 'longCode': Assert.IsTrue(ReadText(Response, 'error').Contains('exceeds'), 'The length guard must refuse truncation.');
             'guid': Assert.IsTrue(ReadText(Response, 'error').Contains('inspectionSystemId'), 'The identifier error must name the key.');
             'finished': Assert.AreEqual('PreconditionFailed', ReadText(Response, 'code'), 'A finished inspection must be refused.');
-            'test', 'duplicate': Assert.IsTrue(ReadText(Response, 'error').Contains('matching inspection line'), 'Microsoft must reject the test selection.');
-            'invalid': Assert.IsTrue(ReadText(Response, 'error').Contains('not allowed'), 'Microsoft must reject the invalid integer.');
-            'template': Assert.IsTrue(ReadText(Response, 'error').Contains('does not exist'), 'Microsoft must reject missing setup.');
+            'test', 'duplicate': Assert.IsTrue(ReadText(Response, 'error').Contains(ReadText(Request, 'testCode')), 'Microsoft must reject the test selection.');
+            'invalid': Assert.IsTrue(ReadText(Response, 'error').Contains(ReadText(Request, 'value')), 'Microsoft must reject the invalid integer.');
+            'template': Assert.IsTrue(ReadText(Response, 'error').Contains(InspectionLine."Template Code"), 'Microsoft must reject missing setup.');
             'late': Assert.IsTrue(ReadText(Response, 'error').Contains('Injected late'), 'The failure must occur after the native line write.');
             'permission', 'permissionNoApp': Assert.AreEqual('PermissionDenied', ReadText(Response, 'code'), 'The call must be refused for missing permissions.');
             'notFound': Assert.IsTrue(ReadText(Response, 'error').Contains('inspection was not found'), 'The missing inspection must be identified.');
