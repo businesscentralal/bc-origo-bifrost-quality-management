@@ -5,7 +5,10 @@ using Microsoft.Inventory.Ledger;
 using Microsoft.Inventory.Location;
 using Microsoft.Inventory.Transfer;
 using Microsoft.Foundation.UOM;
+using Microsoft.Inventory.Tracking;
 using Microsoft.QualityManagement.Document;
+using Microsoft.Warehouse.Ledger;
+using Microsoft.Warehouse.Structure;
 using Origo.Bifrost;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
@@ -157,6 +160,367 @@ codeunit 97268 "Quality Transfer Tst ori"
         VerifyScenario('noRole', 1033);
         VerifyScenario('readRole', 1033);
         VerifyScenario('fullRole', 1033);
+    end;
+
+    /// <summary>The requested bin is on the saved line, although the item has another default bin at the destination.</summary>
+    [Test]
+    procedure Scenario_87_AC01_RequestedBin_IsOnTheLine()
+    begin
+        // Story #87, AC01 | Time: WorkDate | Risk: owned Q14 fixtures only
+        VerifyBinAccepted(1033, 'B2', 'B2');
+        VerifyBinAccepted(1039, 'B2', 'B2');
+    end;
+
+    /// <summary>An omitted or blank bin leaves the item's default bin, as before.</summary>
+    [Test]
+    procedure Scenario_87_AC01_OmittedOrBlankBin_KeepsDefaultBin()
+    begin
+        // Story #87, AC01 | Time: WorkDate | Risk: owned Q14 fixtures only
+        VerifyBinAccepted(1033, '<omit>', 'B1');
+        VerifyBinAccepted(1033, '', 'B1');
+    end;
+
+    /// <summary>A bin that is not at the destination is refused, also when another location has it.</summary>
+    [Test]
+    procedure Scenario_87_AC02_UnknownBin_Refused()
+    begin
+        // Story #87, AC02 | Time: No date dependency | Risk: owned Q14 fixtures only
+        VerifyBinRefused('unknownBin', 1033, 'B9', 'RecordNotFound');
+        VerifyBinRefused('unknownBin', 1039, 'B9', 'RecordNotFound');
+        VerifyBinRefused('otherLocationBin', 1033, 'X1', 'RecordNotFound');
+        VerifyBinRefused('otherLocationBin', 1039, 'X1', 'RecordNotFound');
+    end;
+
+    /// <summary>A destination without mandatory bins, or with directed put-away and pick, cannot take a bin.</summary>
+    [Test]
+    procedure Scenario_87_AC02_LocationCannotTakeABin_Refused()
+    begin
+        // Story #87, AC02 | Time: No date dependency | Risk: owned Q14 fixtures only
+        VerifyBinRefused('noBins', 1033, 'B2', 'PreconditionFailed');
+        VerifyBinRefused('noBins', 1039, 'B2', 'PreconditionFailed');
+        VerifyBinRefused('directed', 1033, 'B2', 'PreconditionFailed');
+        VerifyBinRefused('directed', 1039, 'B2', 'PreconditionFailed');
+        // The location setup is checked before the bin.
+        VerifyBinRefused('noBins', 1033, 'B9', 'PreconditionFailed');
+    end;
+
+    /// <summary>A malformed bin is refused as input; an unknown inspection or destination is not reported as a bin problem.</summary>
+    [Test]
+    procedure Scenario_87_AC02_InvalidAndCombinedInput_Refused()
+    begin
+        // Story #87, AC02 | Time: No date dependency | Risk: owned Q14 fixtures only
+        VerifyBinRefused('malformed', 1033, 'B*', 'InvalidParameter');
+        VerifyBinRefused('malformed', 1033, PadStr('', 21, 'B'), 'InvalidParameter');
+        VerifyBinRefused('unknownInspection', 1033, 'B9', 'RecordNotFound');
+        VerifyBinRefused('unknownDestination', 1033, 'B9', '');
+    end;
+
+    /// <summary>Stock in two source bins gives two orders, and each line carries the requested bin.</summary>
+    [Test]
+    procedure Scenario_87_AC01_TwoSourceBins_EveryLineGetsTheBin()
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        Request: JsonObject;
+        Response: JsonObject;
+        Numbers: JsonArray;
+        Token: JsonToken;
+        Number: JsonToken;
+        ResponseText: Text;
+    begin
+        // Story #87, AC01 | Time: WorkDate | Risk: owned Q14 fixtures only
+        // [GIVEN] Two source bins with two each, and three failed.
+        LowerPermissions.SetOutsideO365Scope();
+        CreateBinFixture(Inspection);
+        AddSourceBins(Inspection);
+        Request := BinRequest(Inspection, 'B2');
+        Commit();
+        // [WHEN] The failed quantity is transferred.
+        Response := Dispatch(Request, 1033);
+        // [THEN] Both orders carry the requested bin.
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Success', ReadText(Response, 'status'), ResponseText);
+        Response.Get('transferOrderNos', Token);
+        Numbers := Token.AsArray();
+        Assert.AreEqual(2, Numbers.Count(), 'One order per source bin: ' + ResponseText);
+        foreach Number in Numbers do
+            VerifyLineBin(Number.AsValue().AsText(), 'B2');
+        Cleanup(Inspection);
+    end;
+
+    /// <summary>Setting the bin leaves the tracking entries of a lot-tracked item as they are without a bin.</summary>
+    [Test]
+    procedure Scenario_87_AC01_LotTracked_TrackingUnchanged()
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        WithoutBin: Text;
+        WithBin: Text;
+    begin
+        // Story #87, AC01 | Time: WorkDate | Risk: owned Q14 fixtures only
+        // [GIVEN] A lot-tracked item and an inspection of one lot.
+        LowerPermissions.SetOutsideO365Scope();
+        CreateBinFixture(Inspection);
+        AddLotTracking(Inspection);
+        Commit();
+        // [WHEN] The same call runs without and with a bin.
+        WithoutBin := TransferAndReadTracking(Inspection, '<omit>', 'B1');
+        WithBin := TransferAndReadTracking(Inspection, 'B2', 'B2');
+        // [THEN] Every entry of the item, outbound (subtype 0) and inbound (subtype 1), is the same.
+        // Microsoft's disposition writes only the outbound entry; an inbound entry appearing with a bin would differ.
+        Assert.IsTrue(WithoutBin.Contains('|0:'), 'Outbound tracking is expected: ' + WithoutBin);
+        Assert.AreEqual(WithoutBin, WithBin, 'The bin must not change the item tracking.');
+        Cleanup(Inspection);
+    end;
+
+    /// <summary>The app role with ordinary Microsoft permissions can set the bin.</summary>
+    [Test]
+    procedure Scenario_87_AC01_FullRole_SetsBin()
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        Request: JsonObject;
+        Response: JsonObject;
+        Numbers: JsonToken;
+        Number: JsonToken;
+        ResponseText: Text;
+    begin
+        // Story #87, AC01 | Time: WorkDate | Risk: permissions restored
+        LowerPermissions.SetOutsideO365Scope();
+        CreateBinFixture(Inspection);
+        Request := BinRequest(Inspection, 'B2');
+        Commit();
+        LowerPermissions.SetExactPermissionSet('BIFROST API ori');
+        LowerPermissions.AddPermissionSet('BIFROST QM Full ori');
+        LowerPermissions.AddPermissionSet('D365 BUS FULL ACCESS');
+        LowerPermissions.AddPermissionSet('QM Transfer Test ori');
+        Response := Dispatch(Request, 1033);
+        LowerPermissions.SetOutsideO365Scope();
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Success', ReadText(Response, 'status'), ResponseText);
+        Response.Get('transferOrderNos', Numbers);
+        Numbers.AsArray().Get(0, Number);
+        VerifyLineBin(Number.AsValue().AsText(), 'B2');
+        Cleanup(Inspection);
+    end;
+
+    local procedure VerifyBinAccepted(LanguageId: Integer; SentBin: Text; ExpectedBin: Code[20])
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        Response: JsonObject;
+        Numbers: JsonToken;
+        Number: JsonToken;
+        Request: JsonObject;
+        ResponseText: Text;
+    begin
+        LowerPermissions.SetOutsideO365Scope();
+        CreateBinFixture(Inspection);
+        Request := BinRequest(Inspection, SentBin);
+        Commit();
+        Response := Dispatch(Request, LanguageId);
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Success', ReadText(Response, 'status'), ResponseText);
+        Response.Get('transferOrderNos', Numbers);
+        Assert.AreEqual(1, Numbers.AsArray().Count(), 'One order is expected.');
+        Numbers.AsArray().Get(0, Number);
+        VerifyLineBin(Number.AsValue().AsText(), ExpectedBin);
+        Cleanup(Inspection);
+    end;
+
+    local procedure VerifyBinRefused(Scenario: Text; LanguageId: Integer; SentBin: Text; ExpectedCode: Text)
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        Location: Record Location;
+        TransferHeader: Record "Transfer Header";
+        Request: JsonObject;
+        Response: JsonObject;
+        NextStep: Text;
+        ResponseText: Text;
+    begin
+        LowerPermissions.SetOutsideO365Scope();
+        CreateBinFixture(Inspection);
+        Request := BinRequest(Inspection, SentBin);
+        Location.Get('D' + CopyStr(FixtureCode, 2));
+        case Scenario of
+            'noBins':
+                begin
+                    Location."Bin Mandatory" := false;
+                    Location.Modify(false);
+                end;
+            'directed':
+                begin
+                    Location."Directed Put-away and Pick" := true;
+                    Location.Modify(false);
+                end;
+            'unknownInspection':
+                Request.Replace('inspectionSystemId', Format(CreateGuid(), 0, 4));
+            'unknownDestination':
+                Request.Replace('destinationLocationCode', 'NOSUCH');
+        end;
+        Commit();
+        Response := Dispatch(Request, LanguageId);
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Error', ReadText(Response, 'status'), ResponseText);
+        TransferHeader.SetRange("Qlty. Inspection No.", FixtureCode);
+        Assert.IsTrue(TransferHeader.IsEmpty(), 'A refusal must leave no transfer order.');
+        case Scenario of
+            'unknownDestination':
+                Assert.AreNotEqual('destinationBinCode', ReadText(Response, 'parameter'), 'The refusal is about the location: ' + ResponseText);
+            'unknownInspection':
+                VerifyTyped(Response, ExpectedCode, 'inspectionSystemId', LanguageId);
+            else begin
+                VerifyTyped(Response, ExpectedCode, 'destinationBinCode', LanguageId);
+                if Scenario <> 'malformed' then begin
+                    NextStep := ReadText(Response, 'nextStep');
+                    if LanguageId = 1039 then
+                        Assert.IsTrue(NextStep.Contains('destinationBinCode') and (NextStep.Contains('Slepptu') or NextStep.Contains('Sendu')), 'Icelandic next step: ' + NextStep)
+                    else
+                        Assert.IsTrue(NextStep.Contains('destinationBinCode') and NextStep.Contains('othing was changed'), 'English next step: ' + NextStep);
+                    Assert.AreEqual(Scenario = 'directed', NextStep.Contains('put-away') or NextStep.Contains('frágang'), 'Only the directed refusal names put-away: ' + NextStep);
+                end;
+            end;
+        end;
+        Cleanup(Inspection);
+    end;
+
+    local procedure VerifyLineBin(OrderNo: Text; ExpectedBin: Code[20])
+    var
+        TransferLine: Record "Transfer Line";
+    begin
+        TransferLine.SetRange("Document No.", OrderNo);
+        TransferLine.SetRange("Derived From Line No.", 0);
+        Assert.AreEqual(1, TransferLine.Count(), 'One line per order is expected.');
+        TransferLine.FindFirst();
+        Assert.AreEqual(ExpectedBin, TransferLine."Transfer-To Bin Code", 'The destination bin on the line.');
+    end;
+
+    local procedure BinRequest(Inspection: Record "Qlty. Inspection Header"; SentBin: Text) Request: JsonObject
+    begin
+        Request.Add('inspectionSystemId', Format(Inspection.SystemId, 0, 4));
+        Request.Add('quantityBasis', 'failed');
+        Request.Add('sourceLocationCode', FixtureCode);
+        Request.Add('destinationLocationCode', 'D' + CopyStr(FixtureCode, 2));
+        Request.Add('confirm', true);
+        Request.Add('expectedCount', 1);
+        if SentBin <> '<omit>' then
+            Request.Add('destinationBinCode', SentBin);
+    end;
+
+    /// <summary>The destination requires bins B1 and B2, B1 being the item's default bin; another location has bin X1.</summary>
+    local procedure CreateBinFixture(var Inspection: Record "Qlty. Inspection Header")
+    var
+        Setup: Record "Setup ori";
+        Location: Record Location;
+        BinContent: Record "Bin Content";
+    begin
+        CreateFixture(Inspection);
+        Setup.InsertIfNotExists();
+        Location.Get('D' + CopyStr(FixtureCode, 2));
+        Location."Bin Mandatory" := true;
+        Location.Modify(false);
+        Location.Init();
+        Location.Code := 'E' + CopyStr(FixtureCode, 2);
+        Location."Bin Mandatory" := true;
+        Location.Insert(false);
+        CreateBin('D' + CopyStr(FixtureCode, 2), 'B1');
+        CreateBin('D' + CopyStr(FixtureCode, 2), 'B2');
+        CreateBin('E' + CopyStr(FixtureCode, 2), 'X1');
+        BinContent."Location Code" := 'D' + CopyStr(FixtureCode, 2);
+        BinContent."Bin Code" := 'B1';
+        BinContent."Item No." := FixtureCode;
+        BinContent."Unit of Measure Code" := FixtureCode;
+        BinContent."Qty. per Unit of Measure" := 1;
+        BinContent.Fixed := true;
+        BinContent.Default := true;
+        BinContent.Insert(false);
+    end;
+
+    local procedure CreateBin(LocationCode: Code[10]; BinCode: Code[20])
+    var
+        Bin: Record Bin;
+    begin
+        Bin."Location Code" := LocationCode;
+        Bin.Code := BinCode;
+        Bin.Insert(false);
+    end;
+
+    /// <summary>Puts two of the item in each of two source bins; the records are inserted, nothing is posted.</summary>
+    local procedure AddSourceBins(var Inspection: Record "Qlty. Inspection Header")
+    var
+        Item: Record Item;
+        Location: Record Location;
+        BinContent: Record "Bin Content";
+        WarehouseEntry: Record "Warehouse Entry";
+        BinCode: Text;
+        EntryNo: Integer;
+    begin
+        Location.Get(FixtureCode);
+        Location."Bin Mandatory" := true;
+        Location.Modify(false);
+        if WarehouseEntry.FindLast() then
+            EntryNo := WarehouseEntry."Entry No.";
+        foreach BinCode in 'S1,S2'.Split(',') do begin
+            CreateBin(FixtureCode, CopyStr(BinCode, 1, 20));
+            BinContent.Init();
+            BinContent."Location Code" := FixtureCode;
+            BinContent."Bin Code" := CopyStr(BinCode, 1, 20);
+            BinContent."Item No." := FixtureCode;
+            BinContent."Unit of Measure Code" := FixtureCode;
+            BinContent."Qty. per Unit of Measure" := 1;
+            BinContent.Insert(false);
+            EntryNo += 1;
+            WarehouseEntry.Init();
+            WarehouseEntry."Entry No." := EntryNo;
+            WarehouseEntry."Entry Type" := WarehouseEntry."Entry Type"::"Positive Adjmt.";
+            WarehouseEntry."Location Code" := FixtureCode;
+            WarehouseEntry."Bin Code" := BinContent."Bin Code";
+            WarehouseEntry."Item No." := FixtureCode;
+            WarehouseEntry."Unit of Measure Code" := FixtureCode;
+            WarehouseEntry."Qty. per Unit of Measure" := 1;
+            WarehouseEntry.Quantity := 2;
+            WarehouseEntry."Qty. (Base)" := 2;
+            WarehouseEntry.Insert(false);
+        end;
+        Item.Get(FixtureCode);
+        Inspection."Source RecordId" := Item.RecordId();
+        Inspection.Modify(false);
+    end;
+
+    local procedure AddLotTracking(var Inspection: Record "Qlty. Inspection Header")
+    var
+        Item: Record Item;
+        ItemTrackingCode: Record "Item Tracking Code";
+    begin
+        ItemTrackingCode.Code := FixtureCode;
+        ItemTrackingCode."Lot Specific Tracking" := true;
+        ItemTrackingCode.Insert(false);
+        Item.Get(FixtureCode);
+        Item."Item Tracking Code" := FixtureCode;
+        Item.Modify(false);
+        Inspection."Source Lot No." := 'LOT87';
+        Inspection.Modify(false);
+    end;
+
+    local procedure TransferAndReadTracking(Inspection: Record "Qlty. Inspection Header"; SentBin: Text; ExpectedBin: Code[20]) Tracking: Text
+    var
+        Reservation: Record "Reservation Entry";
+        TransferHeader: Record "Transfer Header";
+        Response: JsonObject;
+        ResponseText: Text;
+    begin
+        Response := Dispatch(BinRequest(Inspection, SentBin), 1033);
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Success', ReadText(Response, 'status'), ResponseText);
+        TransferHeader.SetRange("Qlty. Inspection No.", FixtureCode);
+        TransferHeader.FindFirst();
+        VerifyLineBin(TransferHeader."No.", ExpectedBin);
+        Reservation.SetCurrentKey("Entry No.", Positive);
+        Reservation.SetRange("Item No.", FixtureCode);
+        if Reservation.FindSet() then
+            repeat
+                Tracking += StrSubstNo('|%1:%2:%3:%4:%5:%6', Reservation."Source Subtype", Reservation."Location Code", Reservation."Quantity (Base)", Reservation."Lot No.", Reservation."Reservation Status", Reservation."Source Ref. No.");
+            until Reservation.Next() = 0;
+        // Tracking is removed first, so deleting the order does not ask about reservations.
+        Reservation.DeleteAll(false);
+        TransferHeader.DeleteAll(true);
+        Commit();
     end;
 
     local procedure VerifyScenario(Scenario: Text; LanguageId: Integer)
@@ -439,6 +803,31 @@ codeunit 97268 "Quality Transfer Tst ori"
         exit(Token.AsValue().AsText());
     end;
 
+    local procedure RemoveBinFixture()
+    var
+        Location: Record Location;
+        Bin: Record Bin;
+        BinContent: Record "Bin Content";
+        WarehouseEntry: Record "Warehouse Entry";
+        ReservationEntry: Record "Reservation Entry";
+        ItemTrackingCode: Record "Item Tracking Code";
+        LocationFilter: Text;
+    begin
+        LocationFilter := StrSubstNo('%1|D%2|E%2', FixtureCode, CopyStr(FixtureCode, 2));
+        BinContent.SetFilter("Location Code", LocationFilter);
+        BinContent.DeleteAll(false);
+        Bin.SetFilter("Location Code", LocationFilter);
+        Bin.DeleteAll(false);
+        WarehouseEntry.SetRange("Item No.", FixtureCode);
+        WarehouseEntry.DeleteAll(false);
+        ReservationEntry.SetRange("Item No.", FixtureCode);
+        ReservationEntry.DeleteAll(false);
+        if ItemTrackingCode.Get(FixtureCode) then
+            ItemTrackingCode.Delete(false);
+        if Location.Get('E' + CopyStr(FixtureCode, 2)) then
+            Location.Delete(false);
+    end;
+
     local procedure Cleanup(Inspection: Record "Qlty. Inspection Header")
     var
         Item: Record Item;
@@ -451,6 +840,7 @@ codeunit 97268 "Quality Transfer Tst ori"
             Error('Only owned Q14 fixtures may be removed.');
         TransferHeader.SetRange("Qlty. Inspection No.", FixtureCode);
         TransferHeader.DeleteAll(true);
+        RemoveBinFixture();
         Inspection.Delete(false);
         ItemUnit.SetRange("Item No.", FixtureCode);
         ItemUnit.DeleteAll(false);
