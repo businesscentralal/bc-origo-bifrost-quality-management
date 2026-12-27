@@ -319,6 +319,34 @@ codeunit 97240 "Quality Create Tst ori"
         Assert.IsTrue(Contract.Contains('overview'), 'Help must be available.');
     end;
 
+    [Test]
+    procedure Scenario_Issue83_NoRule_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('noRule', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NoRule_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('noRule', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NumberSeries_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('numberSeries', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NumberSeries_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('numberSeries', 1039);
+    end;
+
     local procedure VerifyScenario(Scenario: Text; LanguageId: Integer)
     var
         Item: Record Item;
@@ -416,6 +444,10 @@ codeunit 97240 "Quality Create Tst ori"
             Assert.AreEqual('Error', ReadText(Response, 'status'), 'Expected refusal.');
             Assert.IsTrue(Inspection.IsEmpty(), 'A refusal must leave no inspection.');
             AssertRefusalCode(Scenario, Response);
+            if Scenario = 'noRule' then
+                AssertNative(Response, 'PreconditionFailed', 'templateCode', LanguageId);
+            if Scenario in ['numberSeries', 'late'] then
+                AssertNative(Response, 'BusinessCentralError', '', LanguageId);
             case Scenario of
                 'late': Assert.IsTrue(ReadText(Response, 'error').Contains('Injected late'), 'Error must occur after native insertion.');
                 'read', 'noApp': Assert.IsTrue(LowerCase(ReadText(Response, 'error')).Contains('permission'), 'Missing app permission must be refused.');
@@ -721,6 +753,20 @@ codeunit 97240 "Quality Create Tst ori"
     procedure InspectionPageHandler(var InspectionPage: TestPage "Qlty. Inspection")
     begin
         InspectionPage.Close();
+    end;
+
+    local procedure AssertNative(Response: JsonObject; Code: Text; Parameter: Text; LanguageId: Integer)
+    begin
+        Assert.AreEqual(Code, ReadText(Response, 'code'), Format(Response));
+        if Parameter <> '' then begin
+            Assert.AreEqual(Parameter, ReadText(Response, 'parameter'), Format(Response));
+            Assert.IsTrue(ReadText(Response, 'expected') <> '', 'Describe what was expected.');
+        end else
+            Assert.IsFalse(Response.Contains('parameter'), 'An unknown condition names no parameter.');
+        if LanguageId = 1039 then
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Engu var breytt'), 'The next step must be Icelandic.')
+        else
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Nothing was changed'), 'The next step must be English.');
     end;
 
     local procedure Dispatch(Request: JsonObject; LanguageId: Integer) Response: JsonObject

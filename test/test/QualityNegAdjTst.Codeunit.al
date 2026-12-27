@@ -268,6 +268,20 @@ codeunit 97272 "Quality Neg Adj Tst ori"
         VerifyScenario('invalidText', 1039);
     end;
 
+    [Test]
+    procedure Scenario_Issue83_ZeroBasis_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('noFail', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_ZeroBasis_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('noFail', 1039);
+    end;
+
     local procedure VerifyScenario(Scenario: Text; LanguageId: Integer)
     var
         Inspection: Record "Qlty. Inspection Header";
@@ -398,6 +412,10 @@ codeunit 97272 "Quality Neg Adj Tst ori"
                 Assert.AreEqual('at most 2', ReadText(Response, 'expected'), 'Name the available stock.');
                 Assert.AreEqual(2, LedgerQuantity(''), 'A refusal must preserve the stock.');
             end;
+            if Scenario = 'noFail' then
+                AssertNative(Response, 'PreconditionFailed', 'quantityBasis', LanguageId);
+            if Scenario in ['noBatch', 'late'] then
+                AssertNative(Response, 'BusinessCentralError', '', LanguageId);
             if Scenario = 'late' then
                 Assert.IsTrue(ReadText(Response, 'error').Contains('Q15 late failure'), 'The fault must occur after real line creation.');
             if Scenario = 'latePost' then begin
@@ -452,6 +470,20 @@ codeunit 97272 "Quality Neg Adj Tst ori"
                 Assert.AreEqual('a JSON string', ReadText(Response, 'expected'), 'Expected value type must be English.');
         if (LanguageId = 1039) and (Scenario = 'missingId') then
             Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Lestu'), 'Recovery guidance must be Icelandic.');
+    end;
+
+    local procedure AssertNative(Response: JsonObject; Code: Text; Parameter: Text; LanguageId: Integer)
+    begin
+        Assert.AreEqual(Code, ReadText(Response, 'code'), Format(Response));
+        if Parameter <> '' then begin
+            Assert.AreEqual(Parameter, ReadText(Response, 'parameter'), Format(Response));
+            Assert.IsTrue(ReadText(Response, 'expected') <> '', 'Describe what was expected.');
+        end else
+            Assert.IsFalse(Response.Contains('parameter'), 'An unknown condition names no parameter.');
+        if LanguageId = 1039 then
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Engu var breytt'), 'The next step must be Icelandic.')
+        else
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Nothing was changed'), 'The next step must be English.');
     end;
 
     local procedure Initialize()

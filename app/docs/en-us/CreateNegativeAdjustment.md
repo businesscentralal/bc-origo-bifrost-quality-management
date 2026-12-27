@@ -29,3 +29,5 @@ Microsoft's standard posting runs with commits suppressed and explicit commits p
 Foundation also applies its standard irreversible-operation preview: send `expectedCount=1` for the single inspection. A count other than 1 is refused before any change. This does not replace `confirm=true`.
 
 Every refusal before a line is created by the standard disposition is typed with `parameter`, `expected` and `nextStep`: missing or malformed `inspectionSystemId`, `confirm` not true, unknown keys, filter syntax, unknown inspection, zero quantity, a quantity above a limit and a reason code longer than 10 characters.
+
+When `quantity` is not sent and the failed or passed quantity named by `quantityBasis` is zero or less, the answer is `PreconditionFailed` with `parameter` = `quantityBasis`. The Business Central text stays in `error`. A refusal that matches no known condition keeps `BusinessCentralError` and has a `nextStep`.

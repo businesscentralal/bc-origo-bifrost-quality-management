@@ -58,6 +58,24 @@ codeunit 10035305 "Quality Quantity Limit ori"
                     RefuseStock(StockLimit);
     end;
 
+    /// <summary>Reads the stock a movement can take from. Changes nothing.</summary>
+    /// <returns>False when no location is known and no stock is found.</returns>
+    procedure FindStock(Inspection: Record "Qlty. Inspection Header"; var TempInstruction: Record "Qlty. Disposition Buffer" temporary; var StockLimit: Decimal; var BinCount: Integer): Boolean
+    begin
+        BinCount := SumEligibleBins(Inspection, TempInstruction, StockLimit);
+        if BinCount > 0 then
+            exit(true);
+        exit(FindStockAtSource(Inspection, TempInstruction, StockLimit));
+    end;
+
+    /// <summary>The "at most" wording of a quantity, in the number format of the stock refusals.</summary>
+    procedure AtMost(Quantity: Decimal): Text
+    begin
+        if Quantity < 0 then
+            Quantity := 0;
+        exit(StrSubstNo(AtMostLbl, FormatQuantity(Quantity)));
+    end;
+
     [EventSubscriber(ObjectType::Codeunit, Codeunit::"Qlty. Inventory Availability", OnAfterPopulateBinContentBuffer, '', false, false)]
     local procedure CheckStockOnAfterPopulateBinContentBuffer(var QltyInspectionHeader: Record "Qlty. Inspection Header"; var TempInstructionQltyDispositionBuffer: Record "Qlty. Disposition Buffer" temporary; var TempQuantityQltyDispositionBuffer: Record "Qlty. Disposition Buffer" temporary)
     var

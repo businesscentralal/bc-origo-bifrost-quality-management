@@ -1,6 +1,10 @@
 namespace Origo.Bifrost.QualityManagement;
 
+using Microsoft.Inventory.Journal;
+using Microsoft.QualityManagement.Configuration.Template.Test;
+using Microsoft.QualityManagement.Dispositions;
 using Microsoft.QualityManagement.Document;
+using System.Threading;
 using Origo.Bifrost;
 
 /// <summary>Runs Microsoft's test-value validation and inspection-result recalculation atomically.</summary>
@@ -18,7 +22,7 @@ codeunit 10035242 "Quality Set Value Impl ori" implements "Msg Interface ori", "
         NotFoundErr: Label 'The quality inspection was not found.', Comment = 'is-IS=Gæðaskoðunin fannst ekki.';
         ExpectedIdLbl: Label 'a non-empty SystemId GUID of an existing quality inspection', Comment = 'is-IS=SystemId GUID skoðunar sem er til og er ekki tómt';
         FindInspectionLbl: Label 'Read the inspection SystemId using Data.Records.Get and supply inspectionSystemId.', Comment = 'is-IS=Lestu SystemId skoðunar með Data.Records.Get og sendu inspectionSystemId.';
-        InvalidWhenLbl: Label 'inspectionSystemId is not a valid GUID, or testCode or value is not text or is longer than its field allows.', Comment = 'is-IS=inspectionSystemId er ekki gilt GUID, eða testCode eða value er ekki texti eða er lengra en reiturinn leyfir.';
+        InvalidWhenLbl: Label 'inspectionSystemId is not a valid GUID, or testCode or value is not text or is longer than its field allows.', Locked = true;
         TextExpectedLbl: Label 'a text value', Comment = 'is-IS=textagildi';
         NonEmptyTextLbl: Label 'a non-empty text value', Comment = 'is-IS=textagildi sem er ekki tómt';
         FixParameterLbl: Label 'Correct the named request parameter and retry.', Comment = 'is-IS=Leiðréttu tilgreinda færibreytu beiðninnar og reyndu aftur.';
@@ -27,10 +31,20 @@ codeunit 10035242 "Quality Set Value Impl ori" implements "Msg Interface ori", "
         StatusErr: Label 'The quality inspection Status must be Open.', Comment = 'is-IS=Staða gæðaskoðunar verður að vera Opin.';
         OpenExpectedLbl: Label 'an open quality inspection', Comment = 'is-IS=opin gæðaskoðun';
         OpenNextLbl: Label 'Select an open inspection before setting a test value; nothing was changed.', Comment = 'is-IS=Veldu opna skoðun áður en prófunargildi er skráð; engu var breytt.';
-        NativeRefusalLbl: Label 'Microsoft validation refused the test value, test selection or setup.', Comment = 'is-IS=Staðfesting Microsoft hafnaði prófunargildi, vali á prófun eða uppsetningu.';
-        NativeNextLbl: Label 'Correct the inspection test, value or setup and retry.', Comment = 'is-IS=Leiðréttu skoðunarprófun, gildi eða uppsetningu og reyndu aftur.';
+        NativeRefusalLbl: Label 'Microsoft validation refused the test value, test selection or setup.', Locked = true;
+        NativeNextLbl: Label 'Correct the inspection test, value or setup and retry.', Locked = true;
         OverviewLbl: Label 'Validates the value of exactly one inspection test through Microsoft SetTestValue, then recalculates and saves the header result through UpdateResultFromLines.', Comment = 'is-IS=Staðfestir gildi nákvæmlega einnar prófunar í skoðun með SetTestValue frá Microsoft og endurreiknar og vistar niðurstöðu hauss með UpdateResultFromLines.';
         NotesLbl: Label 'Identify the exact inspection, including its re-inspection, by inspectionSystemId. testCode is the test code, not its caption. value is text (maximum 250 characters); an empty string clears it if Microsoft permits. Unknown keys, missing keys, non-text values and overlong values are refused. The inspection must be open and have exactly one matching test line. Microsoft validation and result rules apply. The standard path has no explicit Commit; explicit commits from subscribers are prohibited. Normal execution uses a separate transaction, so a business refusal rolls back all writes. With Omit Commit, the caller owns rollback. Repeating the same value is not guaranteed idempotent because Microsoft validation can update related expressions and invoke subscribers. No external provider is called.', Comment = 'is-IS=Auðkenndu tiltekna skoðun, ásamt endurskoðun hennar, með inspectionSystemId. testCode er prófunarkóði, ekki heiti. value er texti (hámark 250 stafir); tómur strengur hreinsar gildið ef Microsoft leyfir. Óþekktum lyklum, lyklum sem vantar, öðrum gildum en texta og of löngum gildum er hafnað. Skoðunin verður að vera opin og hafa nákvæmlega eina samsvarandi prófunarlínu. Staðfestingar og niðurstöðureglur Microsoft gilda. Staðlaða leiðin inniheldur ekkert beint Commit; beinar staðfestingar frá áskrifendum eru bannaðar. Venjuleg keyrsla notar sérstaka færslu svo höfnun bakfærir allar breytingar. Með Omit Commit ber kallandi ábyrgð á bakfærslu. Endurtekning sama gildis tryggir ekki óbreytt ástand því staðfesting Microsoft getur uppfært tengdar segðir og kallað á áskrifendur. Engin ytri þjónusta er kölluð.';
+
+        OneLineExpectedLbl: Label 'a test code with exactly one line on the inspection', Comment = 'is-IS=prófunarkóði með nákvæmlega eina línu í skoðuninni';
+        OneLineNextLbl: Label 'Read the inspection lines with Data.Records.Get and send the testCode of one line. Nothing was changed.', Comment = 'is-IS=Lestu línur skoðunarinnar með Data.Records.Get og sendu testCode einnar línu. Engu var breytt.';
+        ValueTypeExpectedLbl: Label 'a value of type %1', Comment = '%1 = test value type|is-IS=gildi af tegundinni %1';
+        ValueTypeNextLbl: Label 'Send value in the type of the test. Nothing was changed.', Comment = 'is-IS=Sendu value af sömu tegund og prófunin. Engu var breytt.';
+        RangeExpectedLbl: Label 'a value in %1', Comment = '%1 = allowable values of the test line|is-IS=gildi innan %1';
+        RangeNextLbl: Label 'Send a value within the allowable values of the test. Nothing was changed.', Comment = 'is-IS=Sendu gildi innan leyfilegra gilda prófunarinnar. Engu var breytt.';
+
+        NativeValueWhenLbl: Label 'testCode matches no line or several lines (parameter testCode), or value is not of the test type or is outside the allowable values of a Decimal, Integer, Date or DateTime test (parameter value). error holds the Business Central text.', Locked = true;
+        NativeValueFixLbl: Label 'Use the parameter and expected of the answer to correct the request.', Locked = true;
 
     trigger OnRun()
     begin
@@ -39,6 +53,8 @@ codeunit 10035242 "Quality Set Value Impl ori" implements "Msg Interface ori", "
 
     /// <summary>Validates the envelope and translates transaction failures into refusals.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
+    var
+        NativeRefusal: Codeunit "Quality Native Refusal ori";
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
@@ -46,8 +62,111 @@ codeunit 10035242 "Quality Set Value Impl ori" implements "Msg Interface ori", "
             PerformWrite(Argument);
             exit;
         end;
-        if not Codeunit.Run(Codeunit::"Quality Set Value Impl ori", Argument) then
+        if not Codeunit.Run(Codeunit::"Quality Set Value Impl ori", Argument) then begin
             Argument.RespondWithLastError();
+            if NativeRefusal.IsUncoded(Argument) then
+                ExplainNativeRefusal(Argument, NativeRefusal);
+        end;
+    end;
+
+    // Read-only. Runs after the rollback, only for a request that passed the checks of PerformWrite.
+    local procedure ExplainNativeRefusal(var Argument: Record "Message Argument ori"; var NativeRefusal: Codeunit "Quality Native Refusal ori")
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        InspectionLine: Record "Qlty. Inspection Line";
+        Request: JsonObject;
+        InspectionSystemId: Guid;
+        TestCode: Text;
+        TestValue: Text;
+    begin
+        Request := Argument.GetRequestJson();
+        TestCode := Request.GetText('testCode');
+        TestValue := Request.GetText('value');
+        Evaluate(InspectionSystemId, Request.GetText('inspectionSystemId'));
+        if Inspection.ReadPermission() and InspectionLine.ReadPermission() then
+            if Inspection.GetBySystemId(InspectionSystemId) then begin
+                InspectionLine.SetRange("Inspection No.", Inspection."No.");
+                InspectionLine.SetRange("Re-inspection No.", Inspection."Re-inspection No.");
+                InspectionLine.SetRange("Test Code", CopyStr(TestCode, 1, MaxStrLen(InspectionLine."Test Code")));
+                if InspectionLine.Count() <> 1 then begin
+                    NativeRefusal.Reclassify(Argument, "Bifrost Error Code ori"::InvalidParameter, 'testCode', TestCode, OneLineExpectedLbl, OneLineNextLbl);
+                    exit;
+                end;
+                InspectionLine.FindFirst();
+                InspectionLine.CalcFields("Test Value Type");
+                if TestValue <> '' then begin
+                    if not IsOfType(InspectionLine."Test Value Type", TestValue) then begin
+                        NativeRefusal.Reclassify(Argument, "Bifrost Error Code ori"::InvalidParameter, 'value', TestValue, StrSubstNo(ValueTypeExpectedLbl, TypeName(InspectionLine."Test Value Type")), ValueTypeNextLbl);
+                        exit;
+                    end;
+                    if not IsInRange(InspectionLine."Test Value Type", TestValue, InspectionLine."Allowable Values") then begin
+                        NativeRefusal.Reclassify(Argument, "Bifrost Error Code ori"::InvalidParameter, 'value', TestValue, StrSubstNo(RangeExpectedLbl, InspectionLine."Allowable Values"), RangeNextLbl);
+                        exit;
+                    end;
+                end;
+            end;
+        NativeRefusal.AddGeneralNextStep(Argument);
+    end;
+
+    local procedure IsOfType(ValueType: Enum "Qlty. Test Value Type"; Value: Text): Boolean
+    var
+        DecimalValue: Decimal;
+        IntegerValue: Integer;
+        DateValue: Date;
+        DateTimeValue: DateTime;
+    begin
+        case ValueType of
+            ValueType::"Value Type Decimal":
+                exit(Evaluate(DecimalValue, Value));
+            ValueType::"Value Type Integer":
+                exit(Evaluate(IntegerValue, Value));
+            ValueType::"Value Type Date":
+                exit(Evaluate(DateValue, Value));
+            ValueType::"Value Type DateTime":
+                exit(Evaluate(DateTimeValue, Value));
+        end;
+        // Text, option and lookup values are left to Business Central.
+        exit(true);
+    end;
+
+    local procedure TypeName(ValueType: Enum "Qlty. Test Value Type"): Text
+    begin
+        exit(Format(ValueType));
+    end;
+
+    // The allowable values are a Business Central filter expression, so the platform filter answers the question.
+    local procedure IsInRange(ValueType: Enum "Qlty. Test Value Type"; Value: Text; AllowableValues: Text): Boolean
+    var
+        TempNumber: Record "Qlty. Disposition Buffer" temporary;
+        TempDate: Record "Item Journal Line" temporary;
+        TempDateTime: Record "Job Queue Entry" temporary;
+    begin
+        if AllowableValues = '' then
+            exit(true);
+        case ValueType of
+            ValueType::"Value Type Decimal", ValueType::"Value Type Integer":
+                begin
+                    Evaluate(TempNumber."Qty. To Handle (Base)", Value);
+                    TempNumber.Insert(false);
+                    TempNumber.SetFilter("Qty. To Handle (Base)", AllowableValues);
+                    exit(not TempNumber.IsEmpty());
+                end;
+            ValueType::"Value Type Date":
+                begin
+                    Evaluate(TempDate."Posting Date", Value);
+                    TempDate.Insert(false);
+                    TempDate.SetFilter("Posting Date", AllowableValues);
+                    exit(not TempDate.IsEmpty());
+                end;
+            ValueType::"Value Type DateTime":
+                begin
+                    Evaluate(TempDateTime."Earliest Start Date/Time", Value);
+                    TempDateTime.Insert(false);
+                    TempDateTime.SetFilter("Earliest Start Date/Time", AllowableValues);
+                    exit(not TempDateTime.IsEmpty());
+                end;
+        end;
+        exit(true);
     end;
 
     [CommitBehavior(CommitBehavior::Error)]
@@ -230,6 +349,7 @@ codeunit 10035242 "Quality Set Value Impl ori" implements "Msg Interface ori", "
         Clear(Errors);
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, 'inspectionSystemId / testCode / value'), FixParameterLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, InvalidWhenLbl, FixParameterLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, NativeValueWhenLbl, NativeValueFixLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, StrSubstNo(UnknownKeyErr, 'data'), FixParameterLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErr, PermissionNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundErr, FindInspectionLbl));

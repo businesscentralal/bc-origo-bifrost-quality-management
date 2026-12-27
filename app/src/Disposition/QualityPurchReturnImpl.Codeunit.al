@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.QualityManagement;
 
 using Microsoft.Purchases.Document;
+using Microsoft.Purchases.History;
 using Microsoft.QualityManagement.Dispositions;
 using Microsoft.QualityManagement.Dispositions.Purchase;
 using Microsoft.QualityManagement.Document;
@@ -30,9 +31,9 @@ codeunit 10035245 "Quality Purch Return Impl ori" implements "Msg Interface ori"
         CreditDescriptionLbl: Label 'Vendor credit memo number, maximum 35 characters.', Comment = 'is-IS=Kreditreikningsnúmer lánardrottins, að hámarki 35 stafir.';
         SuccessDescriptionLbl: Label 'Success.', Comment = 'is-IS=Tókst.';
         ReturnDescriptionLbl: Label 'Created unposted purchase return order number.', Comment = 'is-IS=Númer stofnaðrar óbókaðrar innkaupaskilapöntunar.';
-        BusinessRefusalLbl: Label 'Business Central refusal', Comment = 'is-IS=Höfnun frá Business Central';
-        ErrorWhenLbl: Label 'Invalid input, nonpurchase source, nonpositive failed quantity, unavailable receipt, setup or permission refusal.', Comment = 'is-IS=Ógilt inntak, uppruni er ekki innkaup, fallið magn er ekki jákvætt, móttöku vantar eða uppsetning eða heimildir hafna aðgerð.';
-        ErrorFixLbl: Label 'Correct the request, inspection, purchase setup or permissions.', Comment = 'is-IS=Leiðréttu beiðni, skoðun, innkaupauppsetningu eða heimildir.';
+        BusinessRefusalLbl: Label 'Business Central refusal', Locked = true;
+        ErrorWhenLbl: Label 'Invalid input, nonpurchase source, nonpositive failed quantity, unavailable receipt, setup or permission refusal.', Locked = true;
+        ErrorFixLbl: Label 'Correct the request, inspection, purchase setup or permissions.', Locked = true;
         ChangesLbl: Label 'Creates an unposted purchase return header and lines through Microsoft disposition. Does not post a credit memo. No explicit Commit on the standard path; explicit subscriber commits prohibited.', Comment = 'is-IS=Stofnar óbókaðan innkaupaskilahaus og línur með stöðluðum aðgerðum Microsoft. Bókar ekki kreditreikning. Staðlaða leiðin inniheldur ekkert beint Commit; beinar staðfestingar frá áskrifendum eru bannaðar.';
         SourcePreconditionLbl: Label 'Inspection with Purchase Line source and positive failed quantity.', Comment = 'is-IS=Skoðun með innkaupalínu sem uppruna og jákvætt fallið magn.';
         SetupPreconditionLbl: Label 'Received quantity sufficient for the return and valid Microsoft purchase setup.', Comment = 'is-IS=Nægilegt móttekið magn fyrir skil og gild innkaupauppsetning Microsoft.';
@@ -48,6 +49,12 @@ codeunit 10035245 "Quality Purch Return Impl ori" implements "Msg Interface ori"
         ReturnNextLbl: Label 'Check the inspection, purchase setup and disposition subscribers before retrying; nothing was changed.', Comment = 'is-IS=Athugaðu skoðunina, innkaupauppsetningu og áskrifendur ráðstöfunar áður en þú reynir aftur; engu var breytt.';
         ExampleTitleLbl: Label 'Return the failed quantity', Comment = 'is-IS=Skila föllnu magni';
 
+        ReceiptExpectedLbl: Label 'a posted purchase receipt line for the purchase order line of the inspection', Comment = 'is-IS=bókuð móttökulína fyrir innkaupapöntunarlínu skoðunarinnar';
+        ReceiptNextLbl: Label 'Post the receipt of the purchase order line, then send the request again. Nothing was changed.', Comment = 'is-IS=Bókaðu móttöku innkaupapöntunarlínunnar og sendu beiðnina aftur. Engu var breytt.';
+
+        NoReceiptWhenLbl: Label 'No posted receipt line exists for the purchase order line of the inspection. parameter is inspectionSystemId; error holds the Business Central text.', Locked = true;
+        NoReceiptFixLbl: Label 'Post the receipt of the purchase order line.', Locked = true;
+
     trigger OnRun()
     begin
         PerformWrite(Rec);
@@ -55,6 +62,8 @@ codeunit 10035245 "Quality Purch Return Impl ori" implements "Msg Interface ori"
 
     /// <summary>Validates the envelope and translates transaction failures into refusals.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
+    var
+        NativeRefusal: Codeunit "Quality Native Refusal ori";
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
@@ -62,8 +71,31 @@ codeunit 10035245 "Quality Purch Return Impl ori" implements "Msg Interface ori"
             PerformWrite(Argument);
             exit;
         end;
-        if not Codeunit.Run(Codeunit::"Quality Purch Return Impl ori", Argument) then
+        if not Codeunit.Run(Codeunit::"Quality Purch Return Impl ori", Argument) then begin
             Argument.RespondWithLastError();
+            if NativeRefusal.IsUncoded(Argument) then
+                ExplainNativeRefusal(Argument, NativeRefusal);
+        end;
+    end;
+
+    // Read-only. Runs after the rollback. A receipt with too little left is not looked up: that is Microsoft's logic.
+    local procedure ExplainNativeRefusal(var Argument: Record "Message Argument ori"; var NativeRefusal: Codeunit "Quality Native Refusal ori")
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        ReceiptLine: Record "Purch. Rcpt. Line";
+        InspectionSystemId: Guid;
+    begin
+        Evaluate(InspectionSystemId, Argument.GetRequestJson().GetText('inspectionSystemId'));
+        if Inspection.ReadPermission() and ReceiptLine.ReadPermission() then
+            if Inspection.GetBySystemId(InspectionSystemId) then begin
+                ReceiptLine.SetRange("Order No.", Inspection."Source Document No.");
+                ReceiptLine.SetRange("Order Line No.", Inspection."Source Document Line No.");
+                if ReceiptLine.IsEmpty() then begin
+                    NativeRefusal.Reclassify(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'inspectionSystemId', Format(InspectionSystemId, 0, 4), ReceiptExpectedLbl, ReceiptNextLbl);
+                    exit;
+                end;
+            end;
+        NativeRefusal.AddGeneralNextStep(Argument);
     end;
 
     [CommitBehavior(CommitBehavior::Error)]
@@ -276,6 +308,7 @@ codeunit 10035245 "Quality Purch Return Impl ori" implements "Msg Interface ori"
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundErr, FindInspectionLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErr, PermissionNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, ErrorWhenLbl, ReturnNextLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, NoReceiptWhenLbl, NoReceiptFixLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, BusinessRefusalLbl, ErrorFixLbl));
         exit(true);
     end;

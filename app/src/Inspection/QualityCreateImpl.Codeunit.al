@@ -32,8 +32,14 @@ codeunit 10035250 "Quality Create Impl ori" implements "Msg Interface ori", "Msg
         PermissionNextLbl: Label 'Ask an administrator for BIFROST QM Full ori.', Comment = 'is-IS=Biddu stjórnanda um BIFROST QM Full ori.';
         NotCreatedNextLbl: Label 'Check Quality Management setup, source mappings and generation rules before retrying; nothing was changed.', Comment = 'is-IS=Athugaðu uppsetningu gæðastjórnunar, upprunavarpanir og stofnunarreglur áður en þú reynir aftur; engu var breytt.';
         NotCreatedExpectedLbl: Label 'a created or resolved quality inspection for the source record', Comment = 'is-IS=stofnuð eða fundin gæðaskoðun fyrir upprunafærsluna';
-        BusinessRefusalLbl: Label 'Business Central refusal', Comment = 'is-IS=Höfnun frá Business Central';
+        BusinessRefusalLbl: Label 'Business Central refusal', Locked = true;
         TemplateLbl: Label 'Optional template code, at most 20 characters. Omit to use generation rules.', Comment = 'is-IS=Valfrjáls sniðmátskóði, mest 20 stafir. Slepptu til að nota stofnunarreglur.';
+
+        NoRuleExpectedLbl: Label 'a generation rule that matches the source record, or templateCode', Comment = 'is-IS=stofnunarregla sem passar við upprunafærsluna, eða templateCode';
+        NoRuleNextLbl: Label 'Send templateCode, or add a quality inspection generation rule that matches the source record. Nothing was changed.', Comment = 'is-IS=Sendu templateCode eða bættu við stofnunarreglu gæðaskoðunar sem passar við upprunafærsluna. Engu var breytt.';
+
+        NoRuleWhenLbl: Label 'No generation rule matches the source record and templateCode was not sent. parameter is templateCode; error holds the Business Central text.', Locked = true;
+        NoRuleFixLbl: Label 'Send templateCode, or add a generation rule that matches the source record.', Locked = true;
 
     trigger OnRun()
     begin
@@ -42,6 +48,8 @@ codeunit 10035250 "Quality Create Impl ori" implements "Msg Interface ori", "Msg
 
     /// <summary>Validates the envelope and translates transaction failures into refusals.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
+    var
+        NativeRefusal: Codeunit "Quality Native Refusal ori";
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
@@ -49,8 +57,19 @@ codeunit 10035250 "Quality Create Impl ori" implements "Msg Interface ori", "Msg
             PerformWrite(Argument);
             exit;
         end;
-        if not Codeunit.Run(Codeunit::"Quality Create Impl ori", Argument) then
-            Argument.RespondWithLastError();
+        // Bound outside the transaction, so what it saw survives the rollback.
+        BindSubscription(NativeRefusal);
+        if Codeunit.Run(Codeunit::"Quality Create Impl ori", Argument) then begin
+            UnbindSubscription(NativeRefusal);
+            exit;
+        end;
+        UnbindSubscription(NativeRefusal);
+        Argument.RespondWithLastError();
+        if NativeRefusal.IsUncoded(Argument) then
+            if NativeRefusal.NoInspectionStarted() and not Argument.GetRequestJson().Contains('templateCode') then
+                NativeRefusal.Reclassify(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'templateCode', '', NoRuleExpectedLbl, NoRuleNextLbl)
+            else
+                NativeRefusal.AddGeneralNextStep(Argument);
     end;
 
     [CommitBehavior(CommitBehavior::Error)]
@@ -247,6 +266,7 @@ codeunit 10035250 "Quality Create Impl ori" implements "Msg Interface ori", "Msg
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, NotFoundErr, FindSourceLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErr, PermissionNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, NotCreatedErr, NotCreatedNextLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, NoRuleWhenLbl, NoRuleFixLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, BusinessRefusalLbl, NotCreatedNextLbl));
         exit(true);
     end;

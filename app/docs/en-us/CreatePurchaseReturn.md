@@ -19,3 +19,5 @@ Creates an **unposted purchase return order** for the inspection’s failed quan
 | `PreconditionFailed` | `inspectionSystemId` | Select a purchase inspection and check disposition setup/subscribers. |
 
 Each app-owned refusal includes `parameter`, `expected` and `nextStep`. Native Business Central validations keep their standard error classification. A post-write refusal rolls back the return.
+
+When no posted receipt line exists for the purchase order line of the inspection, the answer is `PreconditionFailed` with `parameter` = `inspectionSystemId`. The Business Central text stays in `error`. A refusal that matches no known condition keeps `BusinessCentralError` and has a `nextStep`.

@@ -813,12 +813,6 @@
           <note from="Developer" annotates="general" priority="2">%1 = parameter name, is-IS=Óþekkt færibreyta %1. Engu var breytt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Copy Impl ori - NamedType UnknownKeyErr</note>
         </trans-unit>
-        <trans-unit id="Codeunit 2755627535 - NamedType 132850674" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Business Central refusal</source>
-          <target>Höfnun frá Business Central</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Höfnun frá Business Central</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Create Impl ori - NamedType BusinessRefusalLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 2755627535 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates or resolves a quality inspection for one source record through Microsoft generation rules.</source>
           <target>Stofnar eða finnur gæðaskoðun fyrir eina upprunafærslu með stofnunarreglum Microsoft.</target>
@@ -866,6 +860,18 @@
           <target>Nauðsynlega færibreytu '%1' vantar eða hún er ógild.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter name|is-IS=Nauðsynlega færibreytu '%1' vantar eða hún er ógild.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Create Impl ori - NamedType MissingKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2755627535 - NamedType 2728166581" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a generation rule that matches the source record, or templateCode</source>
+          <target>stofnunarregla sem passar við upprunafærsluna, eða templateCode</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=stofnunarregla sem passar við upprunafærsluna, eða templateCode</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Create Impl ori - NamedType NoRuleExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2755627535 - NamedType 2179534246" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send templateCode, or add a quality inspection generation rule that matches the source record. Nothing was changed.</source>
+          <target>Sendu templateCode eða bættu við stofnunarreglu gæðaskoðunar sem passar við upprunafærsluna. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu templateCode eða bættu við stofnunarreglu gæðaskoðunar sem passar við upprunafærsluna. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Create Impl ori - NamedType NoRuleNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2755627535 - NamedType 662785972" size-unit="char" translate="yes" xml:space="preserve">
           <source>Business Central could not create or resolve an inspection. Check Quality Management setup and generation rules.</source>
@@ -1185,6 +1191,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Stilltu confirm á true til að heimila þennan birgðaflutning.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ConfirmErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 2139487833" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send confirm=true after the user has approved the movement. Nothing was changed.</source>
+          <target>Sendu confirm=true eftir að notandinn hefur samþykkt flutninginn. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu confirm=true eftir að notandinn hefur samþykkt flutninginn. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ConfirmNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1955794892 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Moves failed or passed inspection inventory using standard quality disposition and optional posting.</source>
           <target>Flytur birgðir sem standast eða falla í gæðaskoðun með staðlaðri ráðstöfun og valfrjálsri bókun.</target>
@@ -1197,17 +1209,83 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu destinationLocationCode eða destinationBinCode.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType DestinationErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 1909209066" size-unit="char" translate="yes" xml:space="preserve">
+          <source>failed or passed</source>
+          <target>failed eða passed</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=failed eða passed</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ExpectedBasisLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 3412509508" size-unit="char" translate="yes" xml:space="preserve">
+          <source>true or false</source>
+          <target>true eða false</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=true eða false</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ExpectedBooleanLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 1872587371" size-unit="char" translate="yes" xml:space="preserve">
+          <source>an exact code without filter syntax</source>
+          <target>nákvæmur kóði án síusetningar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=nákvæmur kóði án síusetningar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ExpectedCodeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 450656348" size-unit="char" translate="yes" xml:space="preserve">
+          <source>destinationLocationCode or destinationBinCode</source>
+          <target>destinationLocationCode eða destinationBinCode</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=destinationLocationCode eða destinationBinCode</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ExpectedDestinationLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1955794892 - NamedType 938906475" size-unit="char" translate="yes" xml:space="preserve">
           <source>a non-empty quality inspection SystemId GUID</source>
           <target>SystemId GUID gæðaskoðunar sem er ekki tómt</target>
           <note from="Developer" annotates="general" priority="2">is-IS=SystemId GUID gæðaskoðunar sem er ekki tómt</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ExpectedIdLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 926790188" size-unit="char" translate="yes" xml:space="preserve">
+          <source>only declared parameters</source>
+          <target>aðeins tilgreindar færibreytur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=aðeins tilgreindar færibreytur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ExpectedKeysLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 2615093092" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a value within the stated maximum length</source>
+          <target>gildi innan tilgreindrar hámarkslengdar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=gildi innan tilgreindrar hámarkslengdar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ExpectedLengthLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 326261" size-unit="char" translate="yes" xml:space="preserve">
+          <source>automatic, itemReclassification, warehouseReclassification, movementWorksheet or internalMovement</source>
+          <target>automatic, itemReclassification, warehouseReclassification, movementWorksheet eða internalMovement</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=automatic, itemReclassification, warehouseReclassification, movementWorksheet eða internalMovement</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ExpectedMethodLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 3776731241" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a created or posted inventory movement</source>
+          <target>stofnaður eða bókaður birgðaflutningur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=stofnaður eða bókaður birgðaflutningur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ExpectedMovementLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 3501123091" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a text value</source>
+          <target>textagildi</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=textagildi</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ExpectedTextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1955794892 - NamedType 1884902963" size-unit="char" translate="yes" xml:space="preserve">
           <source>Read the inspection SystemId using Data.Records.Get and supply inspectionSystemId.</source>
           <target>Lestu SystemId skoðunar með Data.Records.Get og sendu inspectionSystemId.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Lestu SystemId skoðunar með Data.Records.Get og sendu inspectionSystemId.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType FindInspectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 4195077024" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the named request parameter and send the request again. Nothing was changed.</source>
+          <target>Leiðréttu tilgreinda færibreytu beiðninnar og sendu beiðnina aftur. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu tilgreinda færibreytu beiðninnar og sendu beiðnina aftur. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType FixParameterLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 157136155" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove the parameter; only the declared parameters are accepted. Nothing was changed.</source>
+          <target>Fjarlægðu færibreytuna; aðeins tilgreindar færibreytur eru samþykktar. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu færibreytuna; aðeins tilgreindar færibreytur eru samþykktar. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType KeysNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1955794892 - NamedType 1575191754" size-unit="char" translate="yes" xml:space="preserve">
           <source>The required parameter %1 is missing or invalid.</source>
@@ -1227,11 +1305,35 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Business Central stofnaði ekki eða bókaði birgðaflutning. Athugaðu magn skoðunar og uppsetningu flutnings.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType NothingMovedErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 4253387055" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Check the inspection quantity and the movement setup. Nothing was changed.</source>
+          <target>Athugaðu magn skoðunar og uppsetningu flutnings. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Athugaðu magn skoðunar og uppsetningu flutnings. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType NothingMovedNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1955794892 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
           <source>The BIFROST QM Full ori permission set is required.</source>
           <target>Heimildasafnið BIFROST QM Full ori er nauðsynlegt.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Heimildasafnið BIFROST QM Full ori er nauðsynlegt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType PermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 3932376842" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator for BIFROST QM Full ori.</source>
+          <target>Biddu stjórnanda um BIFROST QM Full ori.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um BIFROST QM Full ori.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType PermissionNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 119272777" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a quantity greater than zero for the chosen quantityBasis</source>
+          <target>magn hærra en núll fyrir valið quantityBasis</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=magn hærra en núll fyrir valið quantityBasis</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType PositiveExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 2502996407" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose a source with enough stock in sourceLocationCode or sourceBinCode, or correct the stock. Nothing was changed.</source>
+          <target>Veldu uppruna með nægum birgðum í sourceLocationCode eða sourceBinCode eða leiðréttu birgðirnar. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu uppruna með nægum birgðum í sourceLocationCode eða sourceBinCode eða leiðréttu birgðirnar. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType StockNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1955794892 - NamedType 3255873965" size-unit="char" translate="yes" xml:space="preserve">
           <source>Parameter %1 exceeds %2 characters.</source>
@@ -1250,6 +1352,12 @@
           <target>Vinnublað flutnings og innri flutningur undirbúa flutninga; ekki er hægt að bóka þá strax.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Vinnublað flutnings og innri flutningur undirbúa flutninga; ekki er hægt að bóka þá strax.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType WorksheetPostErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1955794892 - NamedType 1413102384" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose the quantityBasis that has a quantity. Nothing was changed.</source>
+          <target>Veldu það quantityBasis sem hefur magn. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu það quantityBasis sem hefur magn. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Impl ori - NamedType ZeroQuantityNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1955794892 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>quality, disposition, move inventory, quarantine, failed quantity, passed quantity, reclassification</source>
@@ -1280,6 +1388,12 @@
           <target>Gæðabókun tilgreindi ekki færslubókarlínu. Hætt var við birgðaflutning.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Gæðabókun tilgreindi ekki færslubókarlínu. Hætt var við birgðaflutning.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Move Posting ori - NamedType MissingFilterErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4030618270 - NamedType 2877258827" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the Business Central condition named in error, then send the request again. Nothing was changed.</source>
+          <target>Leiðréttu Business Central skilyrðið sem er nefnt í error og sendu beiðnina aftur. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu Business Central skilyrðið sem er nefnt í error og sendu beiðnina aftur. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Native Refusal ori - NamedType GeneralNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4055261118 - NamedType 3182862839" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send quantityBasis as failed or passed.</source>
@@ -1419,6 +1533,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Úthlutaðu heimildasafninu BIFROST QM Full ori.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Neg Adj Impl ori - NamedType PermissionNextStepLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4055261118 - NamedType 119272777" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a quantity greater than zero for the chosen quantityBasis</source>
+          <target>magn hærra en núll fyrir valið quantityBasis</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=magn hærra en núll fyrir valið quantityBasis</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Neg Adj Impl ori - NamedType PositiveExpectedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4055261118 - NamedType 2759986912" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send quantity as a positive number, or omit it to use the inspection quantity.</source>
           <target>Sendu quantity sem jákvæða tölu eða slepptu því til að nota magn skoðunar.</target>
@@ -1436,6 +1556,12 @@
           <target>Óþekkt færibreyta %1.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter name|is-IS=Óþekkt færibreyta %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Neg Adj Impl ori - NamedType UnknownKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4055261118 - NamedType 1413102384" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose the quantityBasis that has a quantity, or send quantity. Nothing was changed.</source>
+          <target>Veldu það quantityBasis sem hefur magn eða sendu quantity. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu það quantityBasis sem hefur magn eða sendu quantity. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Neg Adj Impl ori - NamedType ZeroQuantityNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 4055261118 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>quality, disposition, write off, scrap, dispose, negative adjustment, inventory adjustment, failed quantity</source>
@@ -1629,12 +1755,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=textagildi sem er ekki tómt</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Picture Proc ori - NamedType TextExpectedLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3642161633 - NamedType 132850674" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Business Central refusal</source>
-          <target>Höfnun frá Business Central</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Höfnun frá Business Central</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Purch Return Impl ori - NamedType BusinessRefusalLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3642161633 - NamedType 1449450473" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates an unposted purchase return header and lines through Microsoft disposition. Does not post a credit memo. No explicit Commit on the standard path; explicit subscriber commits prohibited.</source>
           <target>Stofnar óbókaðan innkaupaskilahaus og línur með stöðluðum aðgerðum Microsoft. Bókar ekki kreditreikning. Staðlaða leiðin inniheldur ekkert beint Commit; beinar staðfestingar frá áskrifendum eru bannaðar.</target>
@@ -1652,18 +1772,6 @@
           <target>Stofnar innkaupaskilapöntun fyrir fallið magn í innkaupaskoðun.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Stofnar innkaupaskilapöntun fyrir fallið magn í innkaupaskoðun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Purch Return Impl ori - NamedType DescriptionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3642161633 - NamedType 149864479" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Correct the request, inspection, purchase setup or permissions.</source>
-          <target>Leiðréttu beiðni, skoðun, innkaupauppsetningu eða heimildir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðni, skoðun, innkaupauppsetningu eða heimildir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Purch Return Impl ori - NamedType ErrorFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3642161633 - NamedType 3506241634" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Invalid input, nonpurchase source, nonpositive failed quantity, unavailable receipt, setup or permission refusal.</source>
-          <target>Ógilt inntak, uppruni er ekki innkaup, fallið magn er ekki jákvætt, móttöku vantar eða uppsetning eða heimildir hafna aðgerð.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ógilt inntak, uppruni er ekki innkaup, fallið magn er ekki jákvætt, móttöku vantar eða uppsetning eða heimildir hafna aðgerð.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Purch Return Impl ori - NamedType ErrorWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3642161633 - NamedType 4182270406" size-unit="char" translate="yes" xml:space="preserve">
           <source>Return the failed quantity</source>
@@ -1760,6 +1868,18 @@
           <target>Skilaástæðukóði, að hámarki 10 stafir.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Skilaástæðukóði, að hámarki 10 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Purch Return Impl ori - NamedType ReasonDescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3642161633 - NamedType 4048886588" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a posted purchase receipt line for the purchase order line of the inspection</source>
+          <target>bókuð móttökulína fyrir innkaupapöntunarlínu skoðunarinnar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=bókuð móttökulína fyrir innkaupapöntunarlínu skoðunarinnar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Purch Return Impl ori - NamedType ReceiptExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3642161633 - NamedType 787052907" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Post the receipt of the purchase order line, then send the request again. Nothing was changed.</source>
+          <target>Bókaðu móttöku innkaupapöntunarlínunnar og sendu beiðnina aftur. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bókaðu móttöku innkaupapöntunarlínunnar og sendu beiðnina aftur. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Purch Return Impl ori - NamedType ReceiptNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3642161633 - NamedType 3751273338" size-unit="char" translate="yes" xml:space="preserve">
           <source>Created unposted purchase return order number.</source>
@@ -1881,6 +2001,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Heimildasafnið BIFROST QM Full ori er nauðsynlegt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - NamedType PermissionErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 105748962 - NamedType 2490117882" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a location with Require Put-away</source>
+          <target>staðsetning með Krefjast frágangs</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=staðsetning með Krefjast frágangs</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - NamedType PutAwayLocationExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 105748962 - NamedType 1691135657" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Name a location with Require Put-away in sourceLocationCode, or set up the location for put-away. Nothing was changed.</source>
+          <target>Tilgreindu staðsetningu með Krefjast frágangs í sourceLocationCode eða settu staðsetninguna upp fyrir frágang. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu staðsetningu með Krefjast frágangs í sourceLocationCode eða settu staðsetninguna upp fyrir frágang. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - NamedType PutAwayLocationNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 105748962 - NamedType 2174691427" size-unit="char" translate="yes" xml:space="preserve">
           <source>a positive quantity within the selected inspection quantity</source>
           <target>jákvætt magn innan valins magns skoðunar</target>
@@ -1898,12 +2030,6 @@
           <target>{"subject":{"use":"notUsed"},"dataRequired":true,"version":"1.0","contentType":"application/json"}</target>
           <note from="Developer" annotates="general" priority="2">is-IS={"subject":{"use":"notUsed"},"dataRequired":true,"version":"1.0","contentType":"application/json"}</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - Method GetEnvelope - NamedType ChapterLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 105748962 - Method 1158096087 - NamedType 116212053" size-unit="char" translate="yes" xml:space="preserve">
-          <source>[{"code":"InvalidParameter","when":"Invalid input; no changes.","fix":"Use parameter, expected and nextStep to correct the request."},{"error":"Business Central refusal","when":"Native setup, permissions or stock are invalid; any late failure rolls back the entire call.","fix":"Correct warehouse setup, stock or native caller permissions."}]</source>
-          <target>[{"code":"InvalidParameter","when":"Ógilt inntak; engar breytingar.","fix":"Notaðu parameter, expected og nextStep til að leiðrétta beiðnina."},{"error":"Business Central refusal","when":"Ógild uppsetning, heimildir eða birgðir; sein villa afturkallar allt kallið.","fix":"Leiðréttu uppsetningu vöruhúss, birgðir eða innbyggðar heimildir kallanda."}]</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=[{"code":"InvalidParameter","when":"Ógilt inntak; engar breytingar.","fix":"Notaðu parameter, expected og nextStep til að leiðrétta beiðnina."},{"error":"Business Central refusal","when":"Ógild uppsetning, heimildir eða birgðir; sein villa afturkallar allt kallið.","fix":"Leiðréttu uppsetningu vöruhúss, birgðir eða innbyggðar heimildir kallanda."}]</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - Method GetErrors - NamedType ChapterLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 105748962 - Method 3255554567 - NamedType 116212053" size-unit="char" translate="yes" xml:space="preserve">
           <source>[{"title":"Create an open internal put-away","request":{"type":"Quality.Disposition.CreatePutAway","data":{"inspectionSystemId":"00000000-0000-0000-0000-000000000001","kind":"internal","quantityBasis":"failed","confirm":true,"expectedCount":1}},"response":{"status":"Success","documentNumbers":["IP00001"],"registered":false}}]</source>
@@ -2108,6 +2234,18 @@
           <target>inspectionSystemId verður að vera GUID sem er ekki tómt.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=inspectionSystemId verður að vera GUID sem er ekki tómt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Reopen Impl ori - NamedType InvalidIdErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2772215590 - NamedType 3799454639" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the most recent re-inspection of the inspection</source>
+          <target>nýjasta endurskoðun skoðunarinnar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=nýjasta endurskoðun skoðunarinnar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Reopen Impl ori - NamedType LatestExpectedTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2772215590 - NamedType 2946374544" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the most recent re-inspection with Data.Records.Get and use its SystemId. Nothing was changed.</source>
+          <target>Lestu nýjustu endurskoðunina með Data.Records.Get og notaðu SystemId hennar. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu nýjustu endurskoðunina með Data.Records.Get og notaðu SystemId hennar. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Reopen Impl ori - NamedType LatestNextTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 2772215590 - NamedType 823878488" size-unit="char" translate="yes" xml:space="preserve">
           <source>inspectionSystemId is required and must identify an existing inspection.</source>
@@ -2589,12 +2727,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu tilgreinda færibreytu beiðninnar og reyndu aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType FixParameterLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 1135174596 - NamedType 4026014561" size-unit="char" translate="yes" xml:space="preserve">
-          <source>inspectionSystemId is not a valid GUID, or testCode or value is not text or is longer than its field allows.</source>
-          <target>inspectionSystemId er ekki gilt GUID, eða testCode eða value er ekki texti eða er lengra en reiturinn leyfir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=inspectionSystemId er ekki gilt GUID, eða testCode eða value er ekki texti eða er lengra en reiturinn leyfir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType InvalidWhenLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 1135174596 - NamedType 2052369097" size-unit="char" translate="yes" xml:space="preserve">
           <source>text with at most %1 characters</source>
           <target>texti með að hámarki %1 stöfum</target>
@@ -2606,18 +2738,6 @@
           <target>Nauðsynlega færibreytu '%1' vantar eða hún er ógild.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter name|is-IS=Nauðsynlega færibreytu '%1' vantar eða hún er ógild.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType MissingKeyErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1135174596 - NamedType 2612954968" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Correct the inspection test, value or setup and retry.</source>
-          <target>Leiðréttu skoðunarprófun, gildi eða uppsetningu og reyndu aftur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu skoðunarprófun, gildi eða uppsetningu og reyndu aftur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType NativeNextLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 1135174596 - NamedType 2645344923" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Microsoft validation refused the test value, test selection or setup.</source>
-          <target>Staðfesting Microsoft hafnaði prófunargildi, vali á prófun eða uppsetningu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Staðfesting Microsoft hafnaði prófunargildi, vali á prófun eða uppsetningu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType NativeRefusalLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1135174596 - NamedType 963943359" size-unit="char" translate="yes" xml:space="preserve">
           <source>a non-empty text value</source>
@@ -2636,6 +2756,18 @@
           <target>Gæðaskoðunin fannst ekki.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Gæðaskoðunin fannst ekki.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType NotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1135174596 - NamedType 923297834" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a test code with exactly one line on the inspection</source>
+          <target>prófunarkóði með nákvæmlega eina línu í skoðuninni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=prófunarkóði með nákvæmlega eina línu í skoðuninni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType OneLineExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1135174596 - NamedType 2014290297" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the inspection lines with Data.Records.Get and send the testCode of one line. Nothing was changed.</source>
+          <target>Lestu línur skoðunarinnar með Data.Records.Get og sendu testCode einnar línu. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu línur skoðunarinnar með Data.Records.Get og sendu testCode einnar línu. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType OneLineNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1135174596 - NamedType 3543965372" size-unit="char" translate="yes" xml:space="preserve">
           <source>an open quality inspection</source>
@@ -2667,6 +2799,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um BIFROST QM Full ori og staðlaðar gæðastjórnunarheimildir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType PermissionNextLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1135174596 - NamedType 198866909" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a value in %1</source>
+          <target>gildi innan %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = allowable values of the test line|is-IS=gildi innan %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType RangeExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1135174596 - NamedType 3059948670" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a value within the allowable values of the test. Nothing was changed.</source>
+          <target>Sendu gildi innan leyfilegra gilda prófunarinnar. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu gildi innan leyfilegra gilda prófunarinnar. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType RangeNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1135174596 - NamedType 3152294443" size-unit="char" translate="yes" xml:space="preserve">
           <source>The quality inspection Status must be Open.</source>
           <target>Staða gæðaskoðunar verður að vera Opin.</target>
@@ -2690,6 +2834,18 @@
           <target>Óþekkt færibreyta '%1'.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter name|is-IS=Óþekkt færibreyta '%1'.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType UnknownKeyErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1135174596 - NamedType 673224993" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a value of type %1</source>
+          <target>gildi af tegundinni %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = test value type|is-IS=gildi af tegundinni %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType ValueTypeExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1135174596 - NamedType 1194561010" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send value in the type of the test. Nothing was changed.</source>
+          <target>Sendu value af sömu tegund og prófunin. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu value af sömu tegund og prófunin. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Set Value Impl ori - NamedType ValueTypeNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1135174596 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>Quality.Inspection.SetTestValue, quality, inspection, test value, measurement, result</source>

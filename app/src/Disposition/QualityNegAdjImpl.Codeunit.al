@@ -41,6 +41,9 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
         ExpectedTextLbl: Label 'a JSON string', Comment = 'is-IS=JSON textastrengur';
         ExistingInspectionLbl: Label 'the SystemId of an existing inspection', Comment = 'is-IS=SystemId núverandi skoðunar';
 
+        PositiveExpectedLbl: Label 'a quantity greater than zero for the chosen quantityBasis', Comment = 'is-IS=magn hærra en núll fyrir valið quantityBasis';
+        ZeroQuantityNextLbl: Label 'Choose the quantityBasis that has a quantity, or send quantity. Nothing was changed.', Comment = 'is-IS=Veldu það quantityBasis sem hefur magn eða sendu quantity. Engu var breytt.';
+
     trigger OnRun()
     begin
         PerformAdjustment(Rec);
@@ -48,6 +51,8 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
 
     /// <summary>Runs the disposition in an isolated transaction; standard business errors become refusals.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
+    var
+        NativeRefusal: Codeunit "Quality Native Refusal ori";
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
@@ -55,8 +60,38 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
             PerformAdjustment(Argument);
             exit;
         end;
-        if not Codeunit.Run(Codeunit::"Quality Neg Adj Impl ori", Argument) then
+        if not Codeunit.Run(Codeunit::"Quality Neg Adj Impl ori", Argument) then begin
             Argument.RespondWithLastError();
+            if NativeRefusal.IsUncoded(Argument) then
+                ExplainNativeRefusal(Argument, NativeRefusal);
+        end;
+    end;
+
+    // Read-only. Runs after the rollback, only for a request that passed the checks of PerformAdjustment.
+    local procedure ExplainNativeRefusal(var Argument: Record "Message Argument ori"; var NativeRefusal: Codeunit "Quality Native Refusal ori")
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        Request: JsonObject;
+        InspectionId: Guid;
+        Basis: Text;
+        Quantity: Decimal;
+    begin
+        Request := Argument.GetRequestJson();
+        Basis := Request.GetText('quantityBasis');
+        Evaluate(InspectionId, Request.GetText('inspectionSystemId'));
+        if not Request.Contains('quantity') then
+            if Inspection.ReadPermission() then
+                if Inspection.GetBySystemId(InspectionId) then begin
+                    if Basis = 'failed' then
+                        Quantity := Inspection."Fail Quantity"
+                    else
+                        Quantity := Inspection."Pass Quantity";
+                    if Quantity <= 0 then begin
+                        NativeRefusal.Reclassify(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'quantityBasis', Basis, PositiveExpectedLbl, ZeroQuantityNextLbl);
+                        exit;
+                    end;
+                end;
+        NativeRefusal.AddGeneralNextStep(Argument);
     end;
 
     [CommitBehavior(CommitBehavior::Error)]
@@ -363,7 +398,7 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"code":"InvalidParameter","when":"confirm is not true, or a value is malformed, too long, a filter or not positive.","fix":"Correct the parameter named in the error."},{"code":"RecordNotFound","when":"The inspection does not exist.","fix":"Read the inspection SystemId with Data.Records.Get."},{"code":"PreconditionFailed","when":"The quantity, sent or taken from quantityBasis, is larger than the stock on hand, or an explicit quantity is larger than the inspected quantity. parameter is quantity and expected names the highest accepted quantity (the lower limit when both are exceeded).","fix":"Send a quantity within the limit in expected, or bring the goods into stock first."},{"error":"Business Central refusal","when":"The adjustment batch is missing, the template forces a posting report or standard validation fails.","fix":"Correct the setup, stock or request and retry. No line or entry from the failed call remains."}]');
+        Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"code":"InvalidParameter","when":"confirm is not true, or a value is malformed, too long, a filter or not positive.","fix":"Correct the parameter named in the error."},{"code":"PreconditionFailed","when":"quantity is not sent and the failed or passed quantity named by quantityBasis is zero or less. parameter is quantityBasis.","fix":"Choose the quantityBasis that has a quantity, or send quantity."},{"code":"RecordNotFound","when":"The inspection does not exist.","fix":"Read the inspection SystemId with Data.Records.Get."},{"code":"PreconditionFailed","when":"The quantity, sent or taken from quantityBasis, is larger than the stock on hand, or an explicit quantity is larger than the inspected quantity. parameter is quantity and expected names the highest accepted quantity (the lower limit when both are exceeded).","fix":"Send a quantity within the limit in expected, or bring the goods into stock first."},{"code":"BusinessCentralError","when":"The adjustment batch is missing, the template forces a posting report or standard validation fails.","fix":"Correct the setup, stock or request and retry. No line or entry from the failed call remains."}]');
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, StrSubstNo(InvalidKeyErr, 'inspectionSystemId'), FindInspectionLbl));
         exit(true);
     end;

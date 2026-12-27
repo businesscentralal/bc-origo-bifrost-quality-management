@@ -22,3 +22,5 @@ Effect: a finished inspection becomes open. On this Business Central version `Re
 Assign `BIFROST QM Full ori` with a Foundation processing role. The Read and base sets cannot execute this operation. Microsoft still checks that Quality Admin & Supervisor, or SUPER, is assigned to the user. No external provider is called.
 
 Use Foundation `Data.Records.Get` for ordinary reads. A direct `Data.Records.Set` of Status is not this operation.
+
+A later re-inspection answers `PreconditionFailed` with `parameter` = `inspectionSystemId`; use the most recent re-inspection. The Business Central text stays in `error`. A refusal that matches no known condition keeps `BusinessCentralError` and has a `nextStep`.

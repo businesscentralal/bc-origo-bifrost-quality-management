@@ -24,3 +24,5 @@ Success returns `status`, `inspectionSystemId`, `inspectionNo`, `reinspectionNo`
 Use Foundation `Data.Records.Get` for ordinary reads. A direct `Data.Records.Set` is not equivalent to this operation's validation and result recalculation.
 
 Own input, access, not-found and status checks return `MissingParameter`, `InvalidParameter`, `UnknownParameter`, `PermissionDenied`, `RecordNotFound` or `PreconditionFailed`. The response includes `parameter`, `expected` and `nextStep`, plus `received` when available. Codes and parameter names are language-neutral; guidance is translated. Native Microsoft validation can return `BusinessCentralError`.
+
+A `testCode` that matches no line or several lines answers `InvalidParameter` with `parameter` = `testCode`. A value of the wrong type, or outside the allowable values, of a Decimal, Integer, Date or DateTime test answers `InvalidParameter` with `parameter` = `value`. The Business Central text stays in `error`. A refusal that matches no known condition keeps `BusinessCentralError` and has a `nextStep`.

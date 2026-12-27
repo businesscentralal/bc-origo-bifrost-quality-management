@@ -20,3 +20,5 @@ Aðgerðin kallar á Create Inspection API frá Microsoft og `Qlty. Inspection -
 Svarið inniheldur `status`, `inspectionSystemId`, `inspectionNo`, `reinspectionNo` og `templateCode`. Stofnun er **ekki endurtekningarörugg**: endurtekin köll fylgja uppsetningu Microsoft sem getur endurnýtt skoðun eða stofnað nýja. Venjuleg færsla bakfærir allar breytingar við höfnun, einnig eftir innsetningu. Staðlaða leiðin inniheldur ekkert beint Commit; beinar staðfestingar frá áskrifendum eru bannaðar. Með Omit Commit ber kallandi ábyrgð á bakfærslu.
 
 Settu upp gæðastjórnun, númeraraðir og upprunavarpanir fyrir notkun. Stofnunarreglur eru nauðsynlegar þegar templateCode er sleppt. Upprunafærsla sem vantar, ógilt sniðmát, uppsetning sem vantar eða ónógar heimildir skila skipulegri höfnun. Hjálp er aðgengileg í skilaboðaskrá og samnings-API Foundation.
+
+Finni Business Central hvorki sniðmát né stofnunarreglu fyrir færsluna og `templateCode` var ekki sent er svarið `PreconditionFailed` með `parameter` = `templateCode`. Texti Business Central er áfram í `error`. Höfnun sem passar við ekkert þekkt skilyrði heldur `BusinessCentralError` og hefur `nextStep`.

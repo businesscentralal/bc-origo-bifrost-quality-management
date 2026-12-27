@@ -127,11 +127,23 @@ codeunit 97220 "Quality Reopen Tst ori"
     /// <summary>Microsoft refuses a reopen when a later re-inspection exists, and the finished row stays finished.</summary>
     [Test]
     procedure Scenario_AC04_LaterReinspection_RefusesWithoutChanges()
+    begin
+        VerifyLaterReinspection(1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_LaterReinspection_Coded1039()
+    begin
+        VerifyLaterReinspection(1039);
+    end;
+
+    local procedure VerifyLaterReinspection(LanguageId: Integer)
     var
         Inspection: Record "Qlty. Inspection Header";
         Later: Record "Qlty. Inspection Header";
         Response: JsonObject;
         InspectionNo: Code[20];
+        PreviousLanguage: Integer;
     begin
         // Story #5, AC04 | Time: no date-dependent inputs | Risk: owned fixture deleted before asserts
         Initialize(Inspection);
@@ -141,11 +153,21 @@ codeunit 97220 "Quality Reopen Tst ori"
         Clear(Later.SystemId);
         Later.Insert();
         Commit();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
         Response := Invoke(IdRequest(Inspection.SystemId));
+        GlobalLanguage(PreviousLanguage);
         Inspection.Get(InspectionNo, 0);
         Cleanup(InspectionNo);
         Assert.AreEqual('Error', Response.GetText('status'), Serialize(Response));
-        Assert.AreEqual('BusinessCentralError', Response.GetText('code'), Serialize(Response));
+        Assert.AreEqual('PreconditionFailed', Response.GetText('code'), Serialize(Response));
+        Assert.AreEqual('inspectionSystemId', Response.GetText('parameter'), Serialize(Response));
+        Assert.IsTrue(Response.GetText('expected') <> '', Serialize(Response));
+        Assert.IsTrue(Response.GetText('error') <> '', Serialize(Response));
+        if LanguageId = 1039 then
+            Assert.IsTrue(Response.GetText('nextStep').Contains('Engu var breytt'), Serialize(Response))
+        else
+            Assert.IsTrue(Response.GetText('nextStep').Contains('Nothing was changed'), Serialize(Response));
         Assert.AreEqual(Inspection.Status::Finished, Inspection.Status, 'A native refusal must leave the inspection finished.');
         Assert.AreEqual(4, Inspection."Pass Quantity", 'A native refusal must leave the pass quantity.');
         Assert.AreEqual(1, Inspection."Fail Quantity", 'A native refusal must leave the fail quantity.');
