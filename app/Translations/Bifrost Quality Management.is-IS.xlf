@@ -2981,8 +2981,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 603376422 - NamedType 2674759208" size-unit="char" translate="yes" xml:space="preserve">
           <source>The destination location %1 uses directed put-away and pick, so the transfer line cannot take a bin.</source>
-          <target>Áfangastaðurinn %1 notar stýrða frágang og tínslu og því getur millifærslulínan ekki tekið við hólfi.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = location code|is-IS=Áfangastaðurinn %1 notar stýrða frágang og tínslu og því getur millifærslulínan ekki tekið við hólfi.</note>
+          <target>Áfangastaðurinn %1 notar stýrðan frágang og stýrða tínslu og því getur línan á millilagerfærslunni ekki tekið við hólfi.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location code|is-IS=Áfangastaðurinn %1 notar stýrðan frágang og stýrða tínslu og því getur línan á millilagerfærslunni ekki tekið við hólfi.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType DirectedBinErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 603376422 - NamedType 4207865744" size-unit="char" translate="yes" xml:space="preserve">
@@ -3053,8 +3053,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 603376422 - NamedType 3961887462" size-unit="char" translate="yes" xml:space="preserve">
           <source>The destination location %1 has no mandatory bins, so the transfer line cannot take a bin.</source>
-          <target>Áfangastaðurinn %1 krefst ekki hólfa og því getur millifærslulínan ekki tekið við hólfi.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = location code|is-IS=Áfangastaðurinn %1 krefst ekki hólfa og því getur millifærslulínan ekki tekið við hólfi.</note>
+          <target>Áfangastaðurinn %1 krefst ekki hólfa og því getur línan á millilagerfærslunni ekki tekið við hólfi.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = location code|is-IS=Áfangastaðurinn %1 krefst ekki hólfa og því getur línan á millilagerfærslunni ekki tekið við hólfi.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - NamedType NoBinsErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 603376422 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">

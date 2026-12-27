@@ -40,8 +40,8 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
         PermissionNextLbl: Label 'Ask an administrator for BIFROST QM Full ori and the native transfer order permissions.', Comment = 'is-IS=Biddu stjórnanda um BIFROST QM Full ori og staðlaðar heimildir fyrir millilagerfærslur.';
         NothingCreatedExpectedLbl: Label 'a created transfer order for this inspection', Comment = 'is-IS=stofnuð millilagerfærsla fyrir þessa skoðun';
         NothingCreatedNextLbl: Label 'Check the inspection, the stock at the source location and the transfer setup before retrying; nothing was changed.', Comment = 'is-IS=Athugaðu skoðunina, birgðir á uppruna og uppsetningu millilagerfærslu áður en þú reynir aftur; engu var breytt.';
-        DirectedBinErr: Label 'The destination location %1 uses directed put-away and pick, so the transfer line cannot take a bin.', Comment = '%1 = location code|is-IS=Áfangastaðurinn %1 notar stýrða frágang og tínslu og því getur millifærslulínan ekki tekið við hólfi.';
-        NoBinsErr: Label 'The destination location %1 has no mandatory bins, so the transfer line cannot take a bin.', Comment = '%1 = location code|is-IS=Áfangastaðurinn %1 krefst ekki hólfa og því getur millifærslulínan ekki tekið við hólfi.';
+        DirectedBinErr: Label 'The destination location %1 uses directed put-away and pick, so the transfer line cannot take a bin.', Comment = '%1 = location code|is-IS=Áfangastaðurinn %1 notar stýrðan frágang og stýrða tínslu og því getur línan á millilagerfærslunni ekki tekið við hólfi.';
+        NoBinsErr: Label 'The destination location %1 has no mandatory bins, so the transfer line cannot take a bin.', Comment = '%1 = location code|is-IS=Áfangastaðurinn %1 krefst ekki hólfa og því getur línan á millilagerfærslunni ekki tekið við hólfi.';
         NoBinExpectedLbl: Label 'no destinationBinCode for this destination location', Comment = 'is-IS=ekkert destinationBinCode fyrir þennan áfangastað';
         NoBinNextLbl: Label 'Leave out destinationBinCode and retry; nothing was changed.', Comment = 'is-IS=Slepptu destinationBinCode og reyndu aftur; engu var breytt.';
         DirectedBinNextLbl: Label 'Leave out destinationBinCode and retry; the bin is chosen at put-away. Nothing was changed.', Comment = 'is-IS=Slepptu destinationBinCode og reyndu aftur; hólfið er valið við frágang. Engu var breytt.';
@@ -147,7 +147,7 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
     end;
 
     /// <summary>Refuses a destination bin that the transfer line cannot take. Reads only, so it is safe before any write.</summary>
-    local procedure CheckDestinationBin(var Argument: Record "Message Argument ori"; LocationCode: Code[10]; BinCode: Code[20]; Received: Text)
+    internal procedure CheckDestinationBin(var Argument: Record "Message Argument ori"; LocationCode: Code[10]; BinCode: Code[20]; Received: Text)
     var
         Location: Record Location;
         Bin: Record Bin;
