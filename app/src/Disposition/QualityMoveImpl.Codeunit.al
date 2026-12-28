@@ -48,7 +48,9 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
         AccessCapability: Record "Quality Move Access ori";
         Inspection: Record "Qlty. Inspection Header";
         TempInstruction: Record "Qlty. Disposition Buffer" temporary;
+        DispositionLog: Record "Quality Dispo Log ori";
         AtomicPosting: Codeunit "Quality Move Posting ori";
+        DispositionLogMgt: Codeunit "Quality Dispo Log Mgt ori";
         Disposition: Interface "Qlty. Disposition";
         Request: JsonObject;
         Response: JsonObject;
@@ -98,11 +100,18 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
         Inspection.ReadIsolation := IsolationLevel::UpdLock;
         if not Inspection.GetBySystemId(InspectionId) then
             Error(ErrorInfo.Create(NotFoundErr));
+        if PostImmediately then begin
+            DispositionLogMgt.Describe(DispositionLog, Inspection, TempInstruction, ReadText(Request, 'quantityBasis', true, 10), Method);
+            DispositionLog."Message Type" := DispositionLog."Message Type"::"Quality.Disposition.MoveInventory";
+            DispositionLogMgt.AssertNotPosted(Argument, Inspection, DispositionLog);
+        end;
         Disposition := TempInstruction."Disposition Action";
         BindSubscription(AtomicPosting);
         if not Disposition.PerformDisposition(Inspection, TempInstruction) then
             Error(ErrorInfo.Create(NothingMovedErr));
         UnbindSubscription(AtomicPosting);
+        if PostImmediately then
+            DispositionLogMgt.RecordPosted(DispositionLog);
         Response.Add('status', 'Success');
         Response.Add('inspectionSystemId', Format(Inspection.SystemId, 0, 4));
         Response.Add('inspectionNo', Inspection."No.");
@@ -286,16 +295,18 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
         Contract: Codeunit "Msg Contract Mgt ori";
+        DispositionLogMgt: Codeunit "Quality Dispo Log Mgt ori";
     begin
         Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"error":"Business Central refusal","when":"Input, confirmation, permissions, stock, bin, inspection quantity or movement setup are invalid; standard validation or posting fails.","fix":"Correct the request, setup or permissions and retry. No movement from the failed call remains."}]');
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, 'inspectionSystemId'), FindInspectionLbl));
+        DispositionLogMgt.AddRepeatError(Errors);
         exit(true);
     end;
 
     /// <summary>Returns the effect contract chapter.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
-        Effect.ReadFrom('{"effect":"irreversible","changes":"Creates item reclassification lines, warehouse reclassification lines, internal movement documents or movement worksheet lines through the standard Qlty. Disposition implementation. Optional immediate posting creates inventory or warehouse entries. Standard Quality Management posting normally commits before each line; this wrapper binds standard posting with SetSuppressCommit(true), runs without a Boolean return and prohibits explicit commits for atomic rollback. Success commits once through the isolated wrapper. Omit Commit leaves the transaction to the caller. The expectedCount unit is the one quality inspection named by inspectionSystemId (1 per call), not the movement lines, movement documents or inventory entries the call creates. Foundation appends how to read it without a side effect.","idempotent":false,"permissionSet":"BIFROST QM Full ori","preconditions":["confirm=true.","Caller has Microsoft movement and inventory posting permissions.","Positive inspection Pass Quantity or Fail Quantity and sufficient visible inventory.","Microsoft movement journal batches, locations and bins are configured."]}');
+        Effect.ReadFrom('{"effect":"irreversible","changes":"Creates item reclassification lines, warehouse reclassification lines, internal movement documents or movement worksheet lines through the standard Qlty. Disposition implementation. Optional immediate posting creates inventory or warehouse entries. A repeated posted call is refused and changes nothing. Standard Quality Management posting normally commits before each line; this wrapper binds standard posting with SetSuppressCommit(true), runs without a Boolean return and prohibits explicit commits for atomic rollback. Success commits once through the isolated wrapper. Omit Commit leaves the transaction to the caller. The expectedCount unit is the one quality inspection named by inspectionSystemId (1 per call), not the movement lines, movement documents or inventory entries the call creates. Foundation appends how to read it without a side effect.","idempotent":false,"permissionSet":"BIFROST QM Full ori","preconditions":["confirm=true.","Caller has Microsoft movement and inventory posting permissions.","Positive inspection Pass Quantity or Fail Quantity and sufficient visible inventory.","Microsoft movement journal batches, locations and bins are configured."]}');
         exit(true);
     end;
 
@@ -336,7 +347,7 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Returns the translated notes help chapter.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        HelpLbl: Label 'Not idempotent: repeating a successful call can create another movement. No direct business-field writes bypass Microsoft validation. Immediate posting is atomic across all selected lines; a refusal rolls back journal creation and posting. Internal movement and worksheet prepare only. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction.', Comment = 'is-IS=Ekki ídempótent: endurtekið heppnað kall getur stofnað annan flutning. Engin bein skrif í viðskiptareiti fara fram hjá staðfestingu Microsoft. Tafarlaus bókun er ein heild yfir allar valdar línur; höfnun bakfærir stofnun færslubókar og bókun. Innri flutningur og vinnublað undirbúa eingöngu. Venjuleg heppnuð keyrsla staðfestir einangraða færslu; með Omit Commit ber kallandi ábyrgð á færslunni.';
+        HelpLbl: Label 'Not idempotent: repeating a successful call that only prepares lines adds lines again. A posted call (postImmediately true) is recorded, and the same call sent again is refused with PreconditionFailed and changes nothing; a call with another source, destination, quantity basis, quantity or method is posted. Postings made before this version are not recorded, so a repeat of one of them is not refused. No direct business-field writes bypass Microsoft validation. Immediate posting is atomic across all selected lines; a refusal rolls back journal creation and posting. Internal movement and worksheet prepare only. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction.', Locked = true;
     begin
         Notes := HelpLbl;
         exit(true);

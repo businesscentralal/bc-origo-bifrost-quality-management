@@ -22,7 +22,9 @@ Höfnun áður en nokkru er breytt skilar villum af tiltekinni gerð með `param
 
 Kallandi þarf `BIFROST QM Full ori` og staðlaðar heimildir Microsoft fyrir vörubók, vörurakningu og bókun; engar heimildir Microsoft eru auknar. Les- og grunnhlutverkum er hafnað.
 
-Þetta er **ekki ídempótent**. Bókaðar færslur breyta auðkenni birgða og endurtekin beiðni afturkallar þær ekki; endurtekin beiðni breytir birgðum aftur. Engin eyðingartegund og engin afturköllunartegund er til.
+Þetta er **ekki ídempótent**. Endurtekin beiðni sem aðeins undirbýr línur bætir línum við aftur. Bókaðar færslur breyta auðkenni birgða og kallið afturkallar þær ekki. Engin eyðingartegund og engin afturköllunartegund er til.
+
+**Bókað kall er ekki bókað tvisvar.** Með `postImmediately: true` skráir appið bókunina. Sama kalli fyrir sömu skoðun (sami magngrunnur og magn, uppruni, nýtt lotu-, rað- og pakkanúmer og ný fyrningardagsetning) er hafnað með `PreconditionFailed` á `inspectionSystemId`; skeytið segir hvenær það var bókað og ekkert breytist, svo kallandi sem missti svarið getur sent kallið aftur. `confirm` og `expectedCount` teljast ekki með. Kall með öðrum uppruna, magni eða nýju númeri er bókað. Til að gera sömu breytingu aftur skal bóka hana í endurflokkunarbók birgða í Business Central. Bókanir sem voru gerðar fyrir þessa útgáfu eru ekki skráðar.
 
 Venjuleg gæðabókun Microsoft staðfestir á undan einstökum línum. Umbúðirnar binda staðlaða bókun með bælingu staðfestinga og banna beinar staðfestingar, svo höfnun bakfærir stofnun lína og bókun saman. Með `Omit Commit` ber kallandi viðbót ábyrgð á færslunni. Engu prufu-, leyfis-, samþykkis- eða ytri þjónustuástandi er breytt.
 

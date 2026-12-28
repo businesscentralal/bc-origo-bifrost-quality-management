@@ -10,7 +10,9 @@ Identify the exact inspection, including its re-inspection, with `inspectionSyst
 
 The caller needs `BIFROST QM Full ori` and the standard Microsoft permissions for the selected inventory operation. The Full role includes Microsoft's `QltyMgmt - Inspector` permissions; no other inventory permissions are elevated. Microsoft validates inventory, locations, bins and movement setup. The inspection's Pass Quantity or Fail Quantity must be positive. Use the help contract for the exact response fields.
 
-This is **not idempotent**. A repeated successful request may create another movement. Do not automatically retry a successful request. Posted entries affect inventory and cannot be undone by repeating the request.
+This is **not idempotent**. A repeated request that only prepares lines adds another movement. Posted entries affect inventory and cannot be undone by the call.
+
+**A posted call is not posted twice.** With `postImmediately: true` the app records the posting. The same call for the same inspection (same quantity basis and quantity, method, source and destination) is refused with `PreconditionFailed` on `inspectionSystemId`; the message says when it was posted and nothing changes, so a caller who lost the answer can send the call again. `confirm` and `expectedCount` do not count. A call with another source, destination, quantity or method is posted. To move the same quantity the same way once more, post it in the item reclassification journal in Business Central. Postings made before this version are not recorded.
 
 Microsoft's ordinary quality posting commits before individual lines. The wrapper binds standard item/warehouse posting with commit suppression and prohibits explicit commits during the disposition. A business refusal rolls back line creation and posting together. Normal success commits once through the isolated wrapper. With `Omit Commit`, the calling extension owns the transaction and rollback. No trial, licence, consent or external-provider state is changed.
 

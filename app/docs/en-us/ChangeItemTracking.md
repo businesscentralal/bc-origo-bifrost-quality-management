@@ -22,7 +22,9 @@ Refusals before any change return typed errors with `parameter`, `expected` and 
 
 The caller needs `BIFROST QM Full ori` and the standard Microsoft item journal, item tracking and posting permissions; no Microsoft permission is elevated. The Read and base roles are refused.
 
-This is **not idempotent**. Posted entries change the identity of stock and cannot be undone by repeating the request; a repeated request changes stock again. There is no delete type and no undo type.
+This is **not idempotent**. A repeated request that only prepares lines adds lines again. Posted entries change the identity of stock and cannot be undone by the call. There is no delete type and no undo type.
+
+**A posted call is not posted twice.** With `postImmediately: true` the app records the posting. The same call for the same inspection (same quantity basis and quantity, source, new lot, serial and package number and new expiration date) is refused with `PreconditionFailed` on `inspectionSystemId`; the message says when it was posted and nothing changes, so a caller who lost the answer can send the call again. `confirm` and `expectedCount` do not count. A call with another source, quantity or new number is posted. To make the same change once more, post it in the item reclassification journal in Business Central. Postings made before this version are not recorded.
 
 Microsoft's ordinary quality posting commits before individual lines. The wrapper binds standard posting with commit suppression and prohibits explicit commits, so a refusal rolls back line creation and posting together. With `Omit Commit`, the calling extension owns the transaction. No trial, licence, consent or external-provider state is changed.
 

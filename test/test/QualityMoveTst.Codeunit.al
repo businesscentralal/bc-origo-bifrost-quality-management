@@ -14,6 +14,7 @@ using Microsoft.Inventory.Tracking;
 using Microsoft.QualityManagement.Document;
 using Microsoft.QualityManagement.Setup;
 using Origo.Bifrost;
+using Origo.Bifrost.QualityManagement;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
@@ -305,6 +306,189 @@ codeunit 97250 "Quality Move Tst ori"
         // Story #12, AC02 | Time: WorkDate | Risk: owned Q12 fixtures only
         VerifyScenario('nonTextId', 1033);
         VerifyScenario('nonTextId', 1039);
+    end;
+
+    /// <summary>The same posted move sent again is refused and writes no further entry, in en-US.</summary>
+    [Test]
+    procedure Scenario_Issue90_RepeatedPost_IsRefused()
+    begin
+        // Story #90 | Time: WorkDate | Risk: owned zero-cost test inventory only
+        VerifyRepeatedPost(1033);
+    end;
+
+    /// <summary>The same posted move sent again is refused and writes no further entry, in is-IS.</summary>
+    [Test]
+    procedure Scenario_Issue90_RepeatedPostIcelandic_IsRefused()
+    begin
+        // Story #90 | Time: WorkDate | Risk: owned zero-cost test inventory only
+        VerifyRepeatedPost(1039);
+    end;
+
+    /// <summary>A posted call with another quantity or another source and destination is a new disposition.</summary>
+    [Test]
+    procedure Scenario_Issue90_OtherQuantityOrSource_IsPosted()
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        Request: JsonObject;
+    begin
+        // Story #90 | Time: WorkDate | Risk: owned zero-cost test inventory only
+        CreatePostedRequest(Inspection, Request);
+        AssertPosted(Dispatch(Request, 1033));
+        Inspection."Fail Quantity" := 2;
+        Inspection.Modify(false);
+        AssertPosted(Dispatch(Request, 1033));
+        Assert.AreEqual(5, LocationQuantity('D' + CopyStr(FixtureCode, 2)), 'Another quantity must be posted.');
+        // A second move from the quarantine location: Microsoft looks for stock at the inspection's location.
+        Inspection."Fail Quantity" := 3;
+        Inspection."Location Code" := 'D' + CopyStr(FixtureCode, 2);
+        Inspection.Modify(false);
+        Request.Replace('sourceLocationCode', 'D' + CopyStr(FixtureCode, 2));
+        Request.Replace('destinationLocationCode', FixtureCode);
+        AssertPosted(Dispatch(Request, 1033));
+        Assert.AreEqual(3, LocationQuantity(FixtureCode), 'A move back from the destination must be posted.');
+    end;
+
+    /// <summary>A posting that fails leaves no record, so the same call can be sent again.</summary>
+    [Test]
+    procedure Scenario_Issue90_FailedPosting_CanBeSentAgain()
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        DispositionLog: Record "Quality Dispo Log ori";
+        Fault: Codeunit "Quality Move Fault ori";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // Story #90 | Time: WorkDate | Risk: owned zero-cost test inventory only
+        CreatePostedRequest(Inspection, Request);
+        Fault.SetPostingFault();
+        BindSubscription(Fault);
+        Response := Dispatch(Request, 1033);
+        UnbindSubscription(Fault);
+        Assert.AreEqual('Error', ReadText(Response, 'status'), 'The faulted posting must fail.');
+        DispositionLog.SetRange("Inspection SystemId", Inspection.SystemId);
+        Assert.IsTrue(DispositionLog.IsEmpty(), 'A rolled back posting must leave no record.');
+        AssertPosted(Dispatch(Request, 1033));
+        Assert.AreEqual(1, DispositionLog.Count(), 'The successful posting must be recorded once.');
+        Assert.AreEqual(3, LocationQuantity('D' + CopyStr(FixtureCode, 2)), 'The retried call must post.');
+    end;
+
+    /// <summary>A call that only prepares lines is not recorded and can be repeated as before.</summary>
+    [Test]
+    procedure Scenario_Issue90_PrepareTwice_AddsLines()
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        DispositionLog: Record "Quality Dispo Log ori";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // Story #90 | Time: WorkDate | Risk: owned zero-cost test inventory only
+        CreatePostedRequest(Inspection, Request);
+        Request.Remove('postImmediately');
+        Response := Dispatch(Request, 1033);
+        Assert.AreEqual('Success', ReadText(Response, 'status'), 'The first preparation must succeed.');
+        Response := Dispatch(Request, 1033);
+        Assert.AreEqual('Success', ReadText(Response, 'status'), 'A repeated preparation must succeed.');
+        DispositionLog.SetRange("Inspection SystemId", Inspection.SystemId);
+        Assert.IsTrue(DispositionLog.IsEmpty(), 'Preparation posts nothing and records nothing.');
+    end;
+
+    /// <summary>The full quality role posts once and is refused the second time without super permissions.</summary>
+    [Test]
+    procedure Scenario_Issue90_FullRole_RepeatedPostIsRefused()
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // Story #90 | Time: WorkDate | Risk: owned zero-cost test inventory only
+        CreatePostedRequest(Inspection, Request);
+        LowerPermissions.SetExactPermissionSet('BIFROST API ori');
+        LowerPermissions.AddPermissionSet('QM Move Test ori');
+        LowerPermissions.AddPermissionSet('BIFROST QM Full ori');
+        LowerPermissions.AddPermissionSet('D365 BUS FULL ACCESS');
+        AssertPosted(Dispatch(Request, 1033));
+        Response := Dispatch(Request, 1033);
+        LowerPermissions.SetOutsideO365Scope();
+        Assert.AreEqual('PreconditionFailed', ReadText(Response, 'code'), 'The restricted role must get the repeat refusal.');
+    end;
+
+    /// <summary>The record of posted dispositions is closed for generic writes.</summary>
+    [Test]
+    procedure Scenario_Issue90_DispositionLog_ClosedForGenericWrites()
+    var
+        TempArgument: Record "Message Argument ori";
+    begin
+        // Story #90 | Time: none | Risk: read only
+        Initialize();
+        Assert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(Database::"Quality Dispo Log ori", false), 'Data.Records.Set must not write the record of posted dispositions.');
+        Assert.IsTrue(TempArgument.IsTableWriteRestrictedForDataRecords(Database::"Quality Dispo Log ori", true), 'force must not open the record of posted dispositions.');
+    end;
+
+    local procedure VerifyRepeatedPost(LanguageId: Integer)
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        DispositionLog: Record "Quality Dispo Log ori";
+        Ledger: Record "Item Ledger Entry";
+        Request: JsonObject;
+        Response: JsonObject;
+        EntriesAfterFirst: Integer;
+        PostedAt: Text;
+        PriorLanguage: Integer;
+    begin
+        CreatePostedRequest(Inspection, Request);
+        AssertPosted(Dispatch(Request, LanguageId));
+        Ledger.SetRange("Item No.", FixtureCode);
+        EntriesAfterFirst := Ledger.Count();
+        Response := Dispatch(Request, LanguageId);
+        Assert.AreEqual('Error', ReadText(Response, 'status'), 'The repeated posted call must be refused.');
+        Assert.AreEqual('PreconditionFailed', ReadText(Response, 'code'), 'The refusal must be coded.');
+        Assert.AreEqual('inspectionSystemId', ReadText(Response, 'parameter'), 'Name the inspection parameter.');
+        DispositionLog.SetRange("Inspection SystemId", Inspection.SystemId);
+        DispositionLog.FindFirst();
+        PriorLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        PostedAt := Format(DispositionLog."Posted At");
+        GlobalLanguage(PriorLanguage);
+        Assert.IsTrue(ReadText(Response, 'error').Contains(PostedAt), 'The refusal must say when it was posted: ' + ReadText(Response, 'error'));
+        Assert.IsTrue(ReadText(Response, 'nextStep').Contains(FixtureCode), 'The next step must name the item.');
+        if LanguageId = 1039 then begin
+            Assert.IsTrue(ReadText(Response, 'error').Contains('þegar bókuð'), 'The refusal must be Icelandic.');
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('endurflokkunarbókinni'), 'The next step must be Icelandic.');
+        end;
+        Assert.AreEqual(EntriesAfterFirst, Ledger.Count(), 'The repeat must write no entry.');
+        VerifyPostedInventory();
+    end;
+
+    local procedure CreatePostedRequest(var Inspection: Record "Qlty. Inspection Header"; var Request: JsonObject)
+    begin
+        Initialize();
+        CreateFixture(Inspection);
+        SeedStock(Inspection);
+        Request.Add('inspectionSystemId', Format(Inspection.SystemId, 0, 4));
+        Request.Add('quantityBasis', 'failed');
+        Request.Add('method', 'itemReclassification');
+        Request.Add('sourceLocationCode', FixtureCode);
+        Request.Add('destinationLocationCode', 'D' + CopyStr(FixtureCode, 2));
+        Request.Add('postImmediately', true);
+        Request.Add('confirm', true);
+        Request.Add('expectedCount', 1);
+        Commit();
+    end;
+
+    local procedure AssertPosted(Response: JsonObject)
+    begin
+        if ReadText(Response, 'status') <> 'Success' then
+            Assert.Fail(ReadText(Response, 'error'));
+    end;
+
+    local procedure LocationQuantity(LocationCode: Code[10]): Decimal
+    var
+        Ledger: Record "Item Ledger Entry";
+    begin
+        Ledger.SetRange("Item No.", FixtureCode);
+        Ledger.SetRange("Location Code", LocationCode);
+        Ledger.CalcSums(Quantity);
+        exit(Ledger.Quantity);
     end;
 
     local procedure VerifyScenario(Scenario: Text; LanguageId: Integer)
