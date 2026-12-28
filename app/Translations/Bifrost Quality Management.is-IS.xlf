@@ -2003,14 +2003,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 105748962 - NamedType 2490117882" size-unit="char" translate="yes" xml:space="preserve">
           <source>a location with Require Put-away</source>
-          <target>staðsetning með Krefjast frágangs</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=staðsetning með Krefjast frágangs</note>
+          <target>staðsetning þar sem „Þarf að ganga frá“ er valið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=staðsetning þar sem „Þarf að ganga frá“ er valið</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - NamedType PutAwayLocationExpectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 105748962 - NamedType 1691135657" size-unit="char" translate="yes" xml:space="preserve">
           <source>Name a location with Require Put-away in sourceLocationCode, or set up the location for put-away. Nothing was changed.</source>
-          <target>Tilgreindu staðsetningu með Krefjast frágangs í sourceLocationCode eða settu staðsetninguna upp fyrir frágang. Engu var breytt.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu staðsetningu með Krefjast frágangs í sourceLocationCode eða settu staðsetninguna upp fyrir frágang. Engu var breytt.</note>
+          <target>Tilgreindu staðsetningu þar sem „Þarf að ganga frá“ er valið í sourceLocationCode eða settu staðsetninguna upp fyrir frágang. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu staðsetningu þar sem „Þarf að ganga frá“ er valið í sourceLocationCode eða settu staðsetninguna upp fyrir frágang. Engu var breytt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - NamedType PutAwayLocationNextLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 105748962 - NamedType 2174691427" size-unit="char" translate="yes" xml:space="preserve">

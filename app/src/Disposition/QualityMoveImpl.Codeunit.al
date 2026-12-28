@@ -240,6 +240,18 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
             RefuseValue(Argument, ParameterName, Value, ExpectedCodeLbl);
     end;
 
+    local procedure ExpectedText(ParameterName: Text): Text
+    begin
+        case ParameterName of
+            'method':
+                exit(ExpectedMethodLbl);
+            'quantityBasis':
+                exit(ExpectedBasisLbl);
+            else
+                exit(ExpectedTextLbl);
+        end;
+    end;
+
     local procedure ReadText(Request: JsonObject; ParameterName: Text; Required: Boolean; MaximumLength: Integer; var Argument: Record "Message Argument ori") Value: Text
     var
         Token: JsonToken;
@@ -247,15 +259,15 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
     begin
         if not Request.Get(ParameterName, Token) then begin
             if Required then
-                Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, ParameterName), ParameterName, '', ExpectedTextLbl, FixParameterLbl);
+                Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, ParameterName), ParameterName, '', ExpectedText(ParameterName), FixParameterLbl);
             exit('');
         end;
         Token.WriteTo(Serialized);
         if CopyStr(Serialized, 1, 1) <> '"' then
-            RefuseValue(Argument, ParameterName, Serialized, ExpectedTextLbl);
+            RefuseValue(Argument, ParameterName, Serialized, ExpectedText(ParameterName));
         Value := Token.AsValue().AsText();
         if Required and (Value = '') then
-            Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, ParameterName), ParameterName, '', ExpectedTextLbl, FixParameterLbl);
+            Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, ParameterName), ParameterName, '', ExpectedText(ParameterName), FixParameterLbl);
         if StrLen(Value) > MaximumLength then
             Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TooLongErr, ParameterName, MaximumLength), ParameterName, Value, ExpectedLengthLbl, FixParameterLbl);
     end;

@@ -763,6 +763,12 @@ codeunit 97250 "Quality Move Tst ori"
         Assert.AreEqual(Code, ReadText(Response, 'code'), Format(Response));
         Assert.AreEqual(Parameter, ReadText(Response, 'parameter'), Format(Response));
         Assert.IsTrue(ReadText(Response, 'expected') <> '', 'Describe what was expected.');
+        case Parameter of
+            'method':
+                Assert.IsTrue(ReadText(Response, 'expected').Contains('itemReclassification'), 'Expected must name the accepted methods.');
+            'quantityBasis':
+                Assert.AreEqual('failed or passed', ReadText(Response, 'expected').Replace(' eða ', ' or '), 'Expected must name the accepted quantity bases.');
+        end;
         Assert.IsTrue(ReadText(Response, 'nextStep') <> '', 'Explain the recovery.');
         // Foundation refuses an unknown key before the handler, with its own next step.
         if (LanguageId = 1039) and (Code = 'UnknownParameter') then

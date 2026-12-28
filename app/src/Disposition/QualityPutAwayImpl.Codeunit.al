@@ -23,8 +23,8 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
         KnownKeyLbl: Label 'a declared contract parameter', Comment = 'is-IS=skilgreind færibreyta samnings';
         CountLbl: Label 'one quality inspection', Comment = 'is-IS=ein gæðaskoðun';
 
-        PutAwayLocationExpectedLbl: Label 'a location with Require Put-away', Comment = 'is-IS=staðsetning með Krefjast frágangs';
-        PutAwayLocationNextLbl: Label 'Name a location with Require Put-away in sourceLocationCode, or set up the location for put-away. Nothing was changed.', Comment = 'is-IS=Tilgreindu staðsetningu með Krefjast frágangs í sourceLocationCode eða settu staðsetninguna upp fyrir frágang. Engu var breytt.';
+        PutAwayLocationExpectedLbl: Label 'a location with Require Put-away', Comment = 'is-IS=staðsetning þar sem „Þarf að ganga frá“ er valið';
+        PutAwayLocationNextLbl: Label 'Name a location with Require Put-away in sourceLocationCode, or set up the location for put-away. Nothing was changed.', Comment = 'is-IS=Tilgreindu staðsetningu þar sem „Þarf að ganga frá“ er valið í sourceLocationCode eða settu staðsetninguna upp fyrir frágang. Engu var breytt.';
 
     trigger OnRun()
     begin

@@ -30,4 +30,4 @@ Sérhver höfnun áður en staðlaða ráðstöfunin stofnar línu er týpuð me
 
 Færslubókarlínur nota staðlað jákvætt magn með færslugerðinni Neikvæð leiðrétting. Bókaðar birgðafærslur bera neikvætt birgðamagn.
 
-Sé `quantity` ekki sent og fallna eða samþykkta magnið sem `quantityBasis` tilgreinir er núll eða minna er svarið `PreconditionFailed` með `parameter` = `quantityBasis`. Texti Business Central er áfram í `error`. Höfnun sem passar við ekkert þekkt skilyrði heldur `BusinessCentralError` og hefur `nextStep`.
+Sé `quantity` ekki sent og fallið eða staðist magn sem `quantityBasis` tilgreinir er núll eða minna er svarið `PreconditionFailed` með `parameter` = `quantityBasis`. Texti Business Central er áfram í `error`. Höfnun sem passar við ekkert þekkt skilyrði heldur `BusinessCentralError` og hefur `nextStep`.

@@ -561,6 +561,10 @@ codeunit 97276 "Quality PutAway Tst ori"
             if Scenario.StartsWith('noPutAway') then begin
                 AssertNative(Response, 'PreconditionFailed', 'sourceLocationCode', LanguageId);
                 Assert.IsTrue(ReadText(Response, 'error').Contains(Location.Code), 'Retain the native location identifier.');
+                if LanguageId = 1039 then begin
+                    Assert.IsTrue(ReadText(Response, 'expected').Contains('Þarf að ganga frá'), 'Expected must use the Icelandic caption of Require Put-away.');
+                    Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Þarf að ganga frá'), 'The next step must use the Icelandic caption of Require Put-away.');
+                end;
             end;
             if Scenario in ['late', 'lateWarehouse'] then begin
                 AssertNative(Response, 'BusinessCentralError', '', LanguageId);
