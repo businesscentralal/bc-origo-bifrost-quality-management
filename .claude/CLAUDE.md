@@ -118,6 +118,12 @@ Tests: 97200-97299
 | Test codeunit | 97298 | Quality Defaults Perm Tst ori |
 | Test codeunit | 97299 | Quality Defaults Fault ori |
 
+## Issue 85 objects
+
+| Type | ID | Name |
+| --- | --- | --- |
+| Test codeunit | 97219 | Quality Error Codes Tst ori (every `errors` entry of every Quality type has a code) |
+
 ## Issue 11 objects
 
 | Type | ID | Name |
