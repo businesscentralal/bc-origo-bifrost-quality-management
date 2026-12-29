@@ -7,7 +7,7 @@ using Microsoft.Warehouse.Structure;
 using Origo.Bifrost;
 
 /// <summary>Moves inspection inventory through Microsoft's disposition interface in one rollback transaction.</summary>
-codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori", "Msg Confirm ori", "Quality Request Check ori"
 {
     Access = Internal;
     TableNo = "Message Argument ori";
@@ -51,8 +51,6 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
 
     /// <summary>Runs the disposition in an isolated transaction; standard business errors become refusals.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
-    var
-        NativeRefusal: Codeunit "Quality Native Refusal ori";
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
@@ -60,14 +58,11 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
             PerformMove(Argument);
             exit;
         end;
-        if not Codeunit.Run(Codeunit::"Quality Move Impl ori", Argument) then begin
-            Argument.RespondWithLastError();
-            if NativeRefusal.IsUncoded(Argument) then
-                ExplainNativeRefusal(Argument, NativeRefusal);
-        end;
+        if not Codeunit.Run(Codeunit::"Quality Move Impl ori", Argument) then
+            AnswerRefusal(Argument);
     end;
 
-    // Read-only. Runs after the rollback, only for a request that passed the checks of PerformMove.
+    // Read-only. Runs after the rollback, only for a request that passed CheckBeforeExecution.
     local procedure ExplainNativeRefusal(var Argument: Record "Message Argument ori"; var NativeRefusal: Codeunit "Quality Native Refusal ori")
     var
         Inspection: Record "Qlty. Inspection Header";
@@ -114,21 +109,42 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
         NativeRefusal.AddGeneralNextStep(Argument);
     end;
 
-    [CommitBehavior(CommitBehavior::Error)]
-    local procedure PerformMove(var Argument: Record "Message Argument ori")
+    /// <summary>Counts the inspection for the confirmation question after the pre-execution checks.</summary>
+    procedure GetConfirmCount(var Argument: Record "Message Argument ori"; var Count: Integer; var Summary: Text): Boolean
     var
-        AccessCapability: Record "Quality Move Access ori";
-        Inspection: Record "Qlty. Inspection Header";
+        DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
+    begin
+        exit(DispositionConfirm.GetConfirmCount(this, Argument, Count, Summary));
+    end;
+
+    /// <summary>Runs the pre-execution checks without the disposition.</summary>
+    procedure CheckRequest(var Argument: Record "Message Argument ori"; var Inspection: Record "Qlty. Inspection Header")
+    var
         TempInstruction: Record "Qlty. Disposition Buffer" temporary;
-        AtomicPosting: Codeunit "Quality Move Posting ori";
-        Disposition: Interface "Qlty. Disposition";
-        Request: JsonObject;
-        Response: JsonObject;
-        InspectionId: Guid;
-        ParameterName: Text;
         Method: Text;
         Basis: Text;
         PostImmediately: Boolean;
+    begin
+        CheckBeforeExecution(Argument, Inspection, TempInstruction, Method, Basis, PostImmediately);
+    end;
+
+    /// <summary>Answers the last error of the isolated run and explains an uncoded Business Central refusal.</summary>
+    procedure AnswerRefusal(var Argument: Record "Message Argument ori")
+    var
+        NativeRefusal: Codeunit "Quality Native Refusal ori";
+    begin
+        Argument.RespondWithLastError();
+        if NativeRefusal.IsUncoded(Argument) then
+            ExplainNativeRefusal(Argument, NativeRefusal);
+    end;
+
+    // The pre-execution checks of the request, in their fixed order. Reads only. The confirmation question and the execution both use them.
+    local procedure CheckBeforeExecution(var Argument: Record "Message Argument ori"; var Inspection: Record "Qlty. Inspection Header"; var TempInstruction: Record "Qlty. Disposition Buffer" temporary; var Method: Text; var Basis: Text; var PostImmediately: Boolean)
+    var
+        AccessCapability: Record "Quality Move Access ori";
+        Request: JsonObject;
+        InspectionId: Guid;
+        ParameterName: Text;
     begin
         if not AccessCapability.WritePermission() then
             Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, PermissionErr, 'permissionSet', '', 'BIFROST QM Full ori', PermissionNextLbl);
@@ -174,10 +190,25 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
         Inspection.ReadIsolation := IsolationLevel::UpdLock;
         if not Inspection.GetBySystemId(InspectionId) then
             Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, NotFoundErr, 'inspectionSystemId', Format(InspectionId, 0, 4), ExpectedIdLbl, FindInspectionLbl);
+    end;
+
+    [CommitBehavior(CommitBehavior::Error)]
+    local procedure PerformMove(var Argument: Record "Message Argument ori")
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        TempInstruction: Record "Qlty. Disposition Buffer" temporary;
+        AtomicPosting: Codeunit "Quality Move Posting ori";
+        Disposition: Interface "Qlty. Disposition";
+        Response: JsonObject;
+        Method: Text;
+        Basis: Text;
+        PostImmediately: Boolean;
+    begin
+        CheckBeforeExecution(Argument, Inspection, TempInstruction, Method, Basis, PostImmediately);
         Disposition := TempInstruction."Disposition Action";
         BindSubscription(AtomicPosting);
         if not Disposition.PerformDisposition(Inspection, TempInstruction) then
-            Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, NothingMovedErr, 'inspectionSystemId', Format(InspectionId, 0, 4), ExpectedMovementLbl, NothingMovedNextLbl);
+            Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, NothingMovedErr, 'inspectionSystemId', Format(Inspection.SystemId, 0, 4), ExpectedMovementLbl, NothingMovedNextLbl);
         UnbindSubscription(AtomicPosting);
         Response.Add('status', 'Success');
         Response.Add('inspectionSystemId', Format(Inspection.SystemId, 0, 4));
@@ -343,6 +374,7 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
     procedure GetParameters(var Parameters: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
         Parameter: JsonObject;
         AllowedValues: JsonArray;
     begin
@@ -370,7 +402,7 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('confirm', 'boolean', true, 'Must be true to authorize creation or posting of inventory movements.');
         Parameters.Add(Parameter);
-        Parameter := ContractMgt.Parameter('expectedCount', 'integer', false, 'expectedCount counts the one quality inspection named by inspectionSystemId (1 per call), not the movement lines, movement documents or inventory entries the call creates. Omitting expectedCount reads that count and changes nothing only when Require Confirmation for Irreversible Messages is enabled in Bifrost Setup (on by default). When that setup is disabled, omitting expectedCount can execute the movement.');
+        Parameter := ContractMgt.Parameter('expectedCount', 'integer', false, 'expectedCount counts the one quality inspection named by inspectionSystemId (1 per call), not the movement lines, movement documents or inventory entries the call creates. Omitting expectedCount reads that count and changes nothing only when Require Confirmation for Irreversible Messages is enabled in Bifrost Setup (on by default). When that setup is disabled, omitting expectedCount can execute the movement.' + ' ' + DispositionConfirm.HelpText());
         Parameters.Add(Parameter);
         exit(true);
     end;
@@ -433,9 +465,10 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
     /// <summary>Returns the translated notes help chapter.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        HelpLbl: Label 'Not idempotent: repeating a successful call can create another movement. No direct business-field writes bypass Microsoft validation. Immediate posting is atomic across all selected lines; a refusal rolls back journal creation and posting. Internal movement and worksheet prepare only. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction.', Comment = 'is-IS=Ekki ídempótent: endurtekið heppnað kall getur stofnað annan flutning. Engin bein skrif í viðskiptareiti fara fram hjá staðfestingu Microsoft. Tafarlaus bókun er ein heild yfir allar valdar línur; höfnun bakfærir stofnun færslubókar og bókun. Innri flutningur og vinnublað undirbúa eingöngu. Venjuleg heppnuð keyrsla staðfestir einangraða færslu; með Omit Commit ber kallandi ábyrgð á færslunni.';
+        DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
+        HelpLbl: Label 'Not idempotent: repeating a successful call can create another movement. No direct business-field writes bypass Microsoft validation. Immediate posting is atomic across all selected lines; a refusal rolls back journal creation and posting. Internal movement and worksheet prepare only. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction.', Locked = true;
     begin
-        Notes := HelpLbl;
+        Notes := HelpLbl + ' ' + DispositionConfirm.HelpText();
         exit(true);
     end;
 }

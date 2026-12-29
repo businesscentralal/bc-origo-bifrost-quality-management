@@ -26,6 +26,8 @@ Tests: 97200-97299
 | Table | 10035320 | Quality Reinspect Access ori |
 | Codeunit | 10035321 | Quality Reinspect Impl ori |
 | Codeunit | 10035322 | Quality Reinspect Proc ori |
+| Codeunit | 10035326 | Quality Dispo Confirm ori (request checks before the confirmation question) |
+| Interface | - | Quality Request Check ori |
 | Enum extension | 10035323 | Quality Reinspect Types ori |
 | Test codeunit | 97207 | Quality Reinspect Tst ori |
 | Test codeunit | 97208 | Quality Action Perm Tst ori |
@@ -42,6 +44,7 @@ Tests: 97200-97299
 | Test permission set | 97204 | QM Message Test ori |
 | Test enum extension | 97205 | Quality Fixture Types ori |
 | Test codeunit | 97209 | Quality Value Errors Tst ori (issue 34 typed refusals) |
+| Test codeunit | 97222 | Quality Preview Tst ori |
 | Test codeunit | 97206 | Quality Value Fixture ori |
 | Test codeunit | 97240 | Quality Create Tst ori |
 | Test enum extension | 97211 | Quality Create Fixtures ori |

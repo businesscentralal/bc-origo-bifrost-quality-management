@@ -7,7 +7,7 @@ using Microsoft.Warehouse.Structure;
 using Origo.Bifrost;
 
 /// <summary>Creates transfer orders for one inspection's stock through Microsoft's disposition interface in one rollback transaction.</summary>
-codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori", "Msg Confirm ori", "Quality Request Check ori"
 {
     Access = Internal;
     TableNo = "Message Argument ori";
@@ -64,26 +64,41 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
             exit;
         end;
         if not Codeunit.Run(Codeunit::"Quality Transfer Impl ori", Argument) then
-            Argument.RespondWithLastError();
+            AnswerRefusal(Argument);
     end;
 
-    [CommitBehavior(CommitBehavior::Error)]
-    local procedure PerformTransfer(var Argument: Record "Message Argument ori")
+    /// <summary>Counts the inspection for the confirmation question after the pre-execution checks.</summary>
+    procedure GetConfirmCount(var Argument: Record "Message Argument ori"; var Count: Integer; var Summary: Text): Boolean
+    var
+        DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
+    begin
+        exit(DispositionConfirm.GetConfirmCount(this, Argument, Count, Summary));
+    end;
+
+    /// <summary>Runs the pre-execution checks without the disposition.</summary>
+    procedure CheckRequest(var Argument: Record "Message Argument ori"; var Inspection: Record "Qlty. Inspection Header")
+    var
+        TempInstruction: Record "Qlty. Disposition Buffer" temporary;
+        Basis: Text;
+    begin
+        CheckBeforeExecution(Argument, Inspection, TempInstruction, Basis);
+    end;
+
+    /// <summary>Answers the last error of the isolated run.</summary>
+    procedure AnswerRefusal(var Argument: Record "Message Argument ori")
+    begin
+        Argument.RespondWithLastError();
+    end;
+
+    // The pre-execution checks of the request, in their fixed order. Reads only. The confirmation question and the execution both use them.
+    local procedure CheckBeforeExecution(var Argument: Record "Message Argument ori"; var Inspection: Record "Qlty. Inspection Header"; var TempInstruction: Record "Qlty. Disposition Buffer" temporary; var Basis: Text)
     var
         AccessCapability: Record "Quality Transfer Access ori";
-        Inspection: Record "Qlty. Inspection Header";
-        TempInstruction: Record "Qlty. Disposition Buffer" temporary;
-        Capture: Codeunit "Quality Transfer Capture ori";
         QuantityLimit: Codeunit "Quality Quantity Limit ori";
-        Disposition: Interface "Qlty. Disposition";
         Request: JsonObject;
-        Response: JsonObject;
-        TransferOrderNos: JsonArray;
-        OrderNo: Code[20];
         InspectionId: Guid;
         ParameterName: Text;
         DestinationBinCode: Text;
-        Basis: Text;
         Quantity: Decimal;
         HasQuantity: Boolean;
     begin
@@ -126,16 +141,31 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
         // Only the inspected quantity: an unposted transfer order may be made before the goods are in stock.
         QuantityLimit.CheckRequest(Inspection, TempInstruction, true, false);
         CheckDestinationBin(Argument, TempInstruction."New Location Code", TempInstruction."New Bin Code", DestinationBinCode);
+    end;
+
+    [CommitBehavior(CommitBehavior::Error)]
+    local procedure PerformTransfer(var Argument: Record "Message Argument ori")
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        TempInstruction: Record "Qlty. Disposition Buffer" temporary;
+        Capture: Codeunit "Quality Transfer Capture ori";
+        Disposition: Interface "Qlty. Disposition";
+        Response: JsonObject;
+        TransferOrderNos: JsonArray;
+        OrderNo: Code[20];
+        Basis: Text;
+    begin
+        CheckBeforeExecution(Argument, Inspection, TempInstruction, Basis);
         Capture.Initialize(Inspection.SystemId, TempInstruction."New Bin Code");
         BindSubscription(Capture);
         Disposition := TempInstruction."Disposition Action";
         if not Disposition.PerformDisposition(Inspection, TempInstruction) then
-            Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, NothingCreatedErr, 'inspectionSystemId', Format(InspectionId, 0, 4), NothingCreatedExpectedLbl, NothingCreatedNextLbl);
+            Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, NothingCreatedErr, 'inspectionSystemId', Format(Inspection.SystemId, 0, 4), NothingCreatedExpectedLbl, NothingCreatedNextLbl);
         UnbindSubscription(Capture);
         foreach OrderNo in Capture.GetTransferOrderNos() do
             TransferOrderNos.Add(OrderNo);
         if TransferOrderNos.Count() = 0 then
-            Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, NothingCreatedErr, 'inspectionSystemId', Format(InspectionId, 0, 4), NothingCreatedExpectedLbl, NothingCreatedNextLbl);
+            Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, NothingCreatedErr, 'inspectionSystemId', Format(Inspection.SystemId, 0, 4), NothingCreatedExpectedLbl, NothingCreatedNextLbl);
         Response.Add('status', 'Success');
         Response.Add('inspectionSystemId', Format(Inspection.SystemId, 0, 4));
         Response.Add('inspectionNo', Inspection."No.");
@@ -330,6 +360,7 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
     procedure GetParameters(var Parameters: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
         Parameter: JsonObject;
         AllowedValues: JsonArray;
     begin
@@ -354,7 +385,7 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('confirm', 'boolean', true, 'Must be true to authorize creation of transfer orders.');
         Parameters.Add(Parameter);
-        Parameter := ContractMgt.Parameter('expectedCount', 'integer', false, 'expectedCount counts the one quality inspection named by inspectionSystemId (1 per call), not the transfer orders or lines the call creates. Omitting expectedCount reads that count and changes nothing only when Require Confirmation for Irreversible Messages is enabled in Bifrost Setup (on by default). When that setup is disabled, omitting expectedCount can create the transfer orders.');
+        Parameter := ContractMgt.Parameter('expectedCount', 'integer', false, 'expectedCount counts the one quality inspection named by inspectionSystemId (1 per call), not the transfer orders or lines the call creates. Omitting expectedCount reads that count and changes nothing only when Require Confirmation for Irreversible Messages is enabled in Bifrost Setup (on by default). When that setup is disabled, omitting expectedCount can create the transfer orders.' + ' ' + DispositionConfirm.HelpText());
         Parameters.Add(Parameter);
         exit(true);
     end;
@@ -423,9 +454,10 @@ codeunit 10035299 "Quality Transfer Impl ori" implements "Msg Interface ori", "M
     /// <summary>Returns the translated notes help chapter.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        HelpLbl: Label 'Not idempotent: repeating a successful call can create another transfer order. Nothing is shipped or posted. A refusal or late failure rolls back every transfer order the call created. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction. No delete or cancel message type exists.', Comment = 'is-IS=Ekki ídempótent: endurtekið heppnað kall getur stofnað aðra millilagerfærslu. Ekkert er sent eða bókað. Höfnun eða seinbúin villa bakfærir allar millilagerfærslur sem kallið stofnaði. Venjuleg heppnuð keyrsla staðfestir einangraða færslu; með Omit Commit ber kallandi ábyrgð á færslunni. Engin skilaboðategund til að eyða eða hætta við er til.';
+        DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
+        HelpLbl: Label 'Not idempotent: repeating a successful call can create another transfer order. Nothing is shipped or posted. A refusal or late failure rolls back every transfer order the call created. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction. No delete or cancel message type exists.', Locked = true;
     begin
-        Notes := HelpLbl;
+        Notes := HelpLbl + ' ' + DispositionConfirm.HelpText();
         exit(true);
     end;
 }
