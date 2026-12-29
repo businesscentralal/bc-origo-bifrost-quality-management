@@ -121,11 +121,12 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
     procedure CheckRequest(var Argument: Record "Message Argument ori"; var Inspection: Record "Qlty. Inspection Header")
     var
         TempInstruction: Record "Qlty. Disposition Buffer" temporary;
+        DispositionLog: Record "Quality Dispo Log ori";
         Method: Text;
         Basis: Text;
         PostImmediately: Boolean;
     begin
-        CheckBeforeExecution(Argument, Inspection, TempInstruction, Method, Basis, PostImmediately);
+        CheckBeforeExecution(Argument, Inspection, TempInstruction, DispositionLog, Method, Basis, PostImmediately);
     end;
 
     /// <summary>Answers the last error of the isolated run and explains an uncoded Business Central refusal.</summary>
@@ -139,9 +140,10 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
     end;
 
     // The pre-execution checks of the request, in their fixed order. Reads only. The confirmation question and the execution both use them.
-    local procedure CheckBeforeExecution(var Argument: Record "Message Argument ori"; var Inspection: Record "Qlty. Inspection Header"; var TempInstruction: Record "Qlty. Disposition Buffer" temporary; var Method: Text; var Basis: Text; var PostImmediately: Boolean)
+    local procedure CheckBeforeExecution(var Argument: Record "Message Argument ori"; var Inspection: Record "Qlty. Inspection Header"; var TempInstruction: Record "Qlty. Disposition Buffer" temporary; var DispositionLog: Record "Quality Dispo Log ori"; var Method: Text; var Basis: Text; var PostImmediately: Boolean)
     var
         AccessCapability: Record "Quality Move Access ori";
+        DispositionLogMgt: Codeunit "Quality Dispo Log Mgt ori";
         Request: JsonObject;
         InspectionId: Guid;
         ParameterName: Text;
@@ -190,6 +192,11 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
         Inspection.ReadIsolation := IsolationLevel::UpdLock;
         if not Inspection.GetBySystemId(InspectionId) then
             Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, NotFoundErr, 'inspectionSystemId', Format(InspectionId, 0, 4), ExpectedIdLbl, FindInspectionLbl);
+        if PostImmediately then begin
+            DispositionLogMgt.Describe(DispositionLog, Inspection, TempInstruction, Basis, Method);
+            DispositionLog."Message Type" := DispositionLog."Message Type"::"Quality.Disposition.MoveInventory";
+            DispositionLogMgt.AssertNotPosted(Argument, Inspection, DispositionLog);
+        end;
     end;
 
     [CommitBehavior(CommitBehavior::Error)]
@@ -197,19 +204,23 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
     var
         Inspection: Record "Qlty. Inspection Header";
         TempInstruction: Record "Qlty. Disposition Buffer" temporary;
+        DispositionLog: Record "Quality Dispo Log ori";
         AtomicPosting: Codeunit "Quality Move Posting ori";
+        DispositionLogMgt: Codeunit "Quality Dispo Log Mgt ori";
         Disposition: Interface "Qlty. Disposition";
         Response: JsonObject;
         Method: Text;
         Basis: Text;
         PostImmediately: Boolean;
     begin
-        CheckBeforeExecution(Argument, Inspection, TempInstruction, Method, Basis, PostImmediately);
+        CheckBeforeExecution(Argument, Inspection, TempInstruction, DispositionLog, Method, Basis, PostImmediately);
         Disposition := TempInstruction."Disposition Action";
         BindSubscription(AtomicPosting);
         if not Disposition.PerformDisposition(Inspection, TempInstruction) then
             Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, NothingMovedErr, 'inspectionSystemId', Format(Inspection.SystemId, 0, 4), ExpectedMovementLbl, NothingMovedNextLbl);
         UnbindSubscription(AtomicPosting);
+        if PostImmediately then
+            DispositionLogMgt.RecordPosted(DispositionLog);
         Response.Add('status', 'Success');
         Response.Add('inspectionSystemId', Format(Inspection.SystemId, 0, 4));
         Response.Add('inspectionNo', Inspection."No.");
@@ -416,15 +427,18 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
 
     /// <summary>Returns the errors contract chapter.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
+    var
+        DispositionLogMgt: Codeunit "Quality Dispo Log Mgt ori";
     begin
         Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"code":"MissingParameter","when":"inspectionSystemId is missing or invalid, confirm, method or quantityBasis is missing or empty, or neither destination is sent.","fix":"Send the parameter named in the answer."},{"code":"InvalidParameter","when":"A value has the wrong type, is not allowed, is too long or is a filter, confirm is false, or postImmediately is true for a worksheet or internal movement.","fix":"Correct the parameter named in the answer."},{"code":"PermissionDenied","when":"BIFROST QM Full ori is missing.","fix":"Ask an administrator for BIFROST QM Full ori."},{"code":"RecordNotFound","when":"The inspection does not exist.","fix":"Read the inspection SystemId with Data.Records.Get."},{"code":"PreconditionFailed","when":"Nothing was moved (parameter inspectionSystemId), the failed or passed quantity is zero or less, or the stock is too small when the movement is posted or taken from several bins (parameter quantityBasis; expected names the stock).","fix":"Correct the quantity, the source or the stock."},{"code":"BusinessCentralError","when":"Another Business Central check refuses the movement or its posting.","fix":"Correct the condition named in error. No movement from the failed call remains."}]');
+        DispositionLogMgt.AddRepeatError(Errors);
         exit(true);
     end;
 
     /// <summary>Returns the effect contract chapter.</summary>
     procedure GetEffect(var Effect: JsonObject): Boolean
     begin
-        Effect.ReadFrom('{"effect":"irreversible","changes":"Creates item reclassification lines, warehouse reclassification lines, internal movement documents or movement worksheet lines through the standard Qlty. Disposition implementation. Optional immediate posting creates inventory or warehouse entries. Standard Quality Management posting normally commits before each line; this wrapper binds standard posting with SetSuppressCommit(true), runs without a Boolean return and prohibits explicit commits for atomic rollback. Success commits once through the isolated wrapper. Omit Commit leaves the transaction to the caller. The expectedCount unit is the one quality inspection named by inspectionSystemId (1 per call), not the movement lines, movement documents or inventory entries the call creates. Foundation appends how to read it without a side effect.","idempotent":false,"permissionSet":"BIFROST QM Full ori","preconditions":["confirm=true.","Caller has Microsoft movement and inventory posting permissions.","Positive inspection Pass Quantity or Fail Quantity and sufficient visible inventory.","Microsoft movement journal batches, locations and bins are configured."]}');
+        Effect.ReadFrom('{"effect":"irreversible","changes":"Creates item reclassification lines, warehouse reclassification lines, internal movement documents or movement worksheet lines through the standard Qlty. Disposition implementation. Optional immediate posting creates inventory or warehouse entries. A repeated posted call is refused and changes nothing. Standard Quality Management posting normally commits before each line; this wrapper binds standard posting with SetSuppressCommit(true), runs without a Boolean return and prohibits explicit commits for atomic rollback. Success commits once through the isolated wrapper. Omit Commit leaves the transaction to the caller. The expectedCount unit is the one quality inspection named by inspectionSystemId (1 per call), not the movement lines, movement documents or inventory entries the call creates. Foundation appends how to read it without a side effect.","idempotent":false,"permissionSet":"BIFROST QM Full ori","preconditions":["confirm=true.","Caller has Microsoft movement and inventory posting permissions.","Positive inspection Pass Quantity or Fail Quantity and sufficient visible inventory.","Microsoft movement journal batches, locations and bins are configured."]}');
         exit(true);
     end;
 
@@ -466,7 +480,7 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
     procedure GetNotes(var Notes: Text): Boolean
     var
         DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
-        HelpLbl: Label 'Not idempotent: repeating a successful call can create another movement. No direct business-field writes bypass Microsoft validation. Immediate posting is atomic across all selected lines; a refusal rolls back journal creation and posting. Internal movement and worksheet prepare only. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction.', Locked = true;
+        HelpLbl: Label 'Not idempotent: repeating a successful call that only prepares lines adds lines again. A posted call (postImmediately true) is recorded, and the same call sent again is refused with PreconditionFailed and changes nothing; a call with another source, destination, quantity basis, quantity or method is posted. Postings made before this version are not recorded, so a repeat of one of them is not refused. No direct business-field writes bypass Microsoft validation. Immediate posting is atomic across all selected lines; a refusal rolls back journal creation and posting. Internal movement and worksheet prepare only. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction.', Locked = true;
     begin
         Notes := HelpLbl + ' ' + DispositionConfirm.HelpText();
         exit(true);

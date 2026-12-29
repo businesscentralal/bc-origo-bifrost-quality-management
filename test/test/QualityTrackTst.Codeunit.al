@@ -324,6 +324,67 @@ codeunit 97280 "Quality Track Tst ori"
         VerifyScenario('nativePermission', 1033);
     end;
 
+    /// <summary>The same posted tracking change sent again is refused and writes no further entry, in en-US.</summary>
+    [Test]
+    procedure Scenario_Issue90_RepeatedPost_IsRefused()
+    begin
+        // Story #90 | Time: WorkDate | Risk: owned Q17 fixtures only
+        VerifyRepeatedPost(1033);
+    end;
+
+    /// <summary>The same posted tracking change sent again is refused and writes no further entry, in is-IS.</summary>
+    [Test]
+    procedure Scenario_Issue90_RepeatedPostIcelandic_IsRefused()
+    begin
+        // Story #90 | Time: WorkDate | Risk: owned Q17 fixtures only
+        VerifyRepeatedPost(1039);
+    end;
+
+    local procedure VerifyRepeatedPost(LanguageId: Integer)
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        Request: JsonObject;
+        Response: JsonObject;
+        ResponseText: Text;
+    begin
+        Initialize();
+        CreateFixture(Inspection, false);
+        SeedStock(Inspection, false);
+        Request.Add('inspectionSystemId', Format(Inspection.SystemId, 0, 4));
+        Request.Add('quantityBasis', 'failed');
+        Request.Add('sourceLocationCode', FixtureCode);
+        Request.Add('newLotNo', NewLotTxt);
+        Request.Add('postImmediately', true);
+        Request.Add('confirm', true);
+        Request.Add('expectedCount', 1);
+        Commit();
+        Response := Dispatch(Request, LanguageId);
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Success', ReadText(Response, 'status'), ResponseText);
+        // 2 of the lot are left, less than the failed quantity: the repeat must still be answered as already posted.
+        Response := Dispatch(Request, LanguageId);
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('PreconditionFailed', ReadText(Response, 'code'), ResponseText);
+        Assert.AreEqual('inspectionSystemId', ReadText(Response, 'parameter'), ResponseText);
+        if LanguageId = 1039 then
+            Assert.IsTrue(ReadText(Response, 'error').Contains('þegar bókuð'), 'The refusal must be Icelandic.');
+        // #84: the check runs before the confirmation question, so a wrong or missing count gets the same refusal.
+        Request.Replace('expectedCount', 5);
+        Assert.AreEqual('PreconditionFailed', ReadText(Dispatch(Request, LanguageId), 'code'), 'A repeat with a wrong count must be refused as already posted.');
+        Request.Remove('expectedCount');
+        Assert.AreEqual('PreconditionFailed', ReadText(Dispatch(Request, LanguageId), 'code'), 'A repeat without a count must be refused, not asked to confirm.');
+        Assert.AreEqual(2, TransferEntryCount(), 'The repeat must write no entry.');
+        Assert.AreEqual(3, LotQuantity(NewLotTxt), 'The new lot holds the failed quantity once.');
+        // Another quantity is a new disposition.
+        Request.Add('quantity', 1);
+        Request.Add('expectedCount', 1);
+        Response := Dispatch(Request, LanguageId);
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Success', ReadText(Response, 'status'), ResponseText);
+        Assert.AreEqual(4, LotQuantity(NewLotTxt), 'Another quantity must be posted.');
+        Cleanup(Inspection);
+    end;
+
     local procedure VerifyScenario(Scenario: Text; LanguageId: Integer)
     var
         Inspection: Record "Qlty. Inspection Header";

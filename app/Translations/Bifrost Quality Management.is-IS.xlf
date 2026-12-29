@@ -39,6 +39,102 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Aðallykill</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Quality Defaults Access ori - Field Primary Key - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 2158078264 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted quality disposition</source>
+          <target>Bókuð gæðaráðstöfun</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bókuð gæðaráðstöfun</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 3071475800 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Destination bin code</source>
+          <target>Kóti móttökuhólfs</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóti móttökuhólfs</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Destination Bin Code - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 2336275952 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Destination location code</source>
+          <target>Kóti móttökubirgðageymslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóti móttökubirgðageymslu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Destination Location Code - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry No.</source>
+          <target>Færslunúmer</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færslunúmer</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Entry No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 2785254506 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inspection SystemId</source>
+          <target>SystemId skoðunar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=SystemId skoðunar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Inspection SystemId - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 3880909165 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Message type</source>
+          <target>Skeytategund</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skeytategund</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Message Type - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 4132733409 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Method</source>
+          <target>Aðferð</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðferð</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Method - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 781519797 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>New expiration date</source>
+          <target>Ný fyrningardagsetning</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ný fyrningardagsetning</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field New Expiration Date - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 891329008 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>New lot no.</source>
+          <target>Nýtt lotunúmer</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Nýtt lotunúmer</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field New Lot No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 3028104211 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>New package no.</source>
+          <target>Nýtt pakkanúmer</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Nýtt pakkanúmer</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field New Package No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 242005773 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>New serial no.</source>
+          <target>Nýtt raðnúmer</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Nýtt raðnúmer</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field New Serial No. - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 1988168528 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posted at</source>
+          <target>Bókað</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bókað</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Posted At - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 2704404533 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Quantity</source>
+          <target>Magn</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Magn</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Quantity - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 2422332235 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Quantity basis</source>
+          <target>Magngrunnur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Magngrunnur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Quantity Basis - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 4201375863 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Source bin code</source>
+          <target>Kóti upprunahólfs</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóti upprunahólfs</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Source Bin Code - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 3240224839 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Source location code</source>
+          <target>Kóti upprunabirgðageymslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kóti upprunabirgðageymslu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Source Location Code - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 2199334912 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Quality inventory movement</source>
           <target>Birgðaflutningur gæðastjórnunar</target>
@@ -1070,6 +1166,30 @@
           <target>gæðaskoðun %1, endurskoðun %2</target>
           <note from="Developer" annotates="general" priority="2">%1 = inspection number, %2 = re-inspection number|is-IS=gæðaskoðun %1, endurskoðun %2</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Dispo Confirm ori - Method GetConfirmCount - NamedType ReinspectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4012582382 - NamedType 1746037662" size-unit="char" translate="yes" xml:space="preserve">
+          <source>This disposition was already posted on %1. Nothing is posted.</source>
+          <target>Þessi ráðstöfun var þegar bókuð %1. Ekkert er bókað.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = date and time of the first posting|is-IS=Þessi ráðstöfun var þegar bókuð %1. Ekkert er bókað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Dispo Log Mgt ori - NamedType AlreadyPostedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4012582382 - NamedType 868389639" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the item ledger entries of the item. If the same quantity must really be moved or changed once more, post it in the reclassification journal in Business Central.</source>
+          <target>Lestu birgðafærslur vörunnar. Ef færa eða breyta þarf sama magni einu sinni enn skaltu bóka það í endurflokkunarbókinni í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu birgðafærslur vörunnar. Ef færa eða breyta þarf sama magni einu sinni enn skaltu bóka það í endurflokkunarbókinni í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Dispo Log Mgt ori - NamedType ContractNextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4012582382 - NamedType 202427700" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a disposition that has not been posted</source>
+          <target>ráðstöfun sem hefur ekki verið bókuð</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=ráðstöfun sem hefur ekki verið bókuð</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Dispo Log Mgt ori - NamedType ExpectedNewLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4012582382 - NamedType 680257497" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the item ledger entries of item %1. If the same quantity must really be moved or changed once more, post it in the reclassification journal in Business Central.</source>
+          <target>Lestu birgðafærslur vörunnar %1. Ef færa eða breyta þarf sama magni einu sinni enn skaltu bóka það í endurflokkunarbókinni í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number|is-IS=Lestu birgðafærslur vörunnar %1. Ef færa eða breyta þarf sama magni einu sinni enn skaltu bóka það í endurflokkunarbókinni í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Dispo Log Mgt ori - NamedType NextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044786624 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Finds quality inspections for one source record using Microsoft matching rules.</source>
