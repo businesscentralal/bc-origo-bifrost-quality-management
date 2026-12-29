@@ -22,3 +22,5 @@ Lykli sem vantar, lykli sem er ekki GUID, óþekktum lykli eða skoðun sem er e
 Úthlutaðu `BIFROST QM Full ori` með vinnsluhlutverki Foundation. Les- og grunnsöfnin geta ekki keyrt þessa aðgerð. Microsoft athugar enn að Quality Admin & Supervisor, eða SUPER, sé úthlutað á notandann. Engin ytri þjónusta er kölluð.
 
 Notaðu `Data.Records.Get` í Foundation fyrir venjulegan lestur. Beint `Data.Records.Set` á stöðu er ekki þessi aðgerð.
+
+Nýrri endurskoðun svarar `PreconditionFailed` með `parameter` = `inspectionSystemId`; notaðu nýjustu endurskoðunina. Texti Business Central er áfram í `error`. Höfnun sem passar við ekkert þekkt skilyrði heldur `BusinessCentralError` og hefur `nextStep`.

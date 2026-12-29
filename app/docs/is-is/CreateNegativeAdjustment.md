@@ -29,3 +29,5 @@ Foundation notar einnig staðlaða forskoðun óafturkræfra aðgerða: sendu `e
 Sérhver höfnun áður en staðlaða ráðstöfunin stofnar línu er týpuð með `parameter`, `expected` og `nextStep`: `inspectionSystemId` vantar eða er gallað, `confirm` er ekki true, óþekktir lyklar, síunarsetningafræði, óþekkt skoðun, núllmagn, magn yfir mörkum og ástæðukóði lengri en 10 stafir.
 
 Færslubókarlínur nota staðlað jákvætt magn með færslugerðinni Neikvæð leiðrétting. Bókaðar birgðafærslur bera neikvætt birgðamagn.
+
+Sé `quantity` ekki sent og fallið eða staðist magn sem `quantityBasis` tilgreinir er núll eða minna er svarið `PreconditionFailed` með `parameter` = `quantityBasis`. Texti Business Central er áfram í `error`. Höfnun sem passar við ekkert þekkt skilyrði heldur `BusinessCentralError` og hefur `nextStep`.

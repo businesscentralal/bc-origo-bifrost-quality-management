@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.QualityManagement;
 
 using Microsoft.QualityManagement.Dispositions;
+using Microsoft.Inventory.Location;
 using Microsoft.QualityManagement.Document;
 using Origo.Bifrost;
 
@@ -22,6 +23,9 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
         KnownKeyLbl: Label 'a declared contract parameter', Comment = 'is-IS=skilgreind færibreyta samnings';
         CountLbl: Label 'one quality inspection', Comment = 'is-IS=ein gæðaskoðun';
 
+        PutAwayLocationExpectedLbl: Label 'a location with Require Put-away', Comment = 'is-IS=staðsetning þar sem „Þarf að ganga frá“ er valið';
+        PutAwayLocationNextLbl: Label 'Name a location with Require Put-away in sourceLocationCode, or set up the location for put-away. Nothing was changed.', Comment = 'is-IS=Tilgreindu staðsetningu þar sem „Þarf að ganga frá“ er valið í sourceLocationCode eða settu staðsetninguna upp fyrir frágang. Engu var breytt.';
+
     trigger OnRun()
     begin
         PerformPutAway(Rec);
@@ -29,6 +33,8 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
 
     /// <summary>Isolates native document creation so a late refusal rolls back the complete operation.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
+    var
+        NativeRefusal: Codeunit "Quality Native Refusal ori";
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
@@ -36,8 +42,38 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
             PerformPutAway(Argument);
             exit;
         end;
-        if not Codeunit.Run(Codeunit::"Quality PutAway Impl ori", Argument) then
+        if not Codeunit.Run(Codeunit::"Quality PutAway Impl ori", Argument) then begin
             Argument.RespondWithLastError();
+            if NativeRefusal.IsUncoded(Argument) then
+                ExplainNativeRefusal(Argument, NativeRefusal);
+        end;
+    end;
+
+    // Read-only. Runs after the rollback. Both kinds validate the location of an internal put-away header first.
+    local procedure ExplainNativeRefusal(var Argument: Record "Message Argument ori"; var NativeRefusal: Codeunit "Quality Native Refusal ori")
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        Location: Record Location;
+        Request: JsonObject;
+        Token: JsonToken;
+        InspectionId: Guid;
+        LocationCode: Text;
+    begin
+        Request := Argument.GetRequestJson();
+        if Request.Get('sourceLocationCode', Token) then
+            LocationCode := Token.AsValue().AsText();
+        if Request.Get('inspectionSystemId', Token) then
+            if Evaluate(InspectionId, Token.AsValue().AsText()) then
+                if (LocationCode = '') and Inspection.ReadPermission() then
+                    if Inspection.GetBySystemId(InspectionId) then
+                        LocationCode := Inspection."Location Code";
+        if (LocationCode <> '') and Location.ReadPermission() then
+            if Location.Get(CopyStr(LocationCode, 1, MaxStrLen(Location.Code))) then
+                if not Location."Require Put-away" then begin
+                    NativeRefusal.Reclassify(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'sourceLocationCode', LocationCode, PutAwayLocationExpectedLbl, PutAwayLocationNextLbl);
+                    exit;
+                end;
+        NativeRefusal.AddGeneralNextStep(Argument);
     end;
 
     // Native release and put-away creation call Commit(); Ignore keeps the whole operation in one transaction, so any later refusal rolls back every document.
@@ -282,7 +318,7 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Returns the localized errors contract chapter.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     var
-        ChapterLbl: Label '[{"code":"InvalidParameter","when":"Invalid input; no changes.","fix":"Use parameter, expected and nextStep to correct the request."},{"error":"Business Central refusal","when":"Native setup, permissions or stock are invalid; any late failure rolls back the entire call.","fix":"Correct warehouse setup, stock or native caller permissions."}]', Comment = 'is-IS=[{"code":"InvalidParameter","when":"Ógilt inntak; engar breytingar.","fix":"Notaðu parameter, expected og nextStep til að leiðrétta beiðnina."},{"error":"Business Central refusal","when":"Ógild uppsetning, heimildir eða birgðir; sein villa afturkallar allt kallið.","fix":"Leiðréttu uppsetningu vöruhúss, birgðir eða innbyggðar heimildir kallanda."}]';
+        ChapterLbl: Label '[{"code":"InvalidParameter","when":"Invalid input; no changes.","fix":"Use parameter, expected and nextStep to correct the request."},{"code":"PreconditionFailed","when":"The source location does not have Require Put-away. parameter is sourceLocationCode; error holds the Business Central text.","fix":"Name a location with Require Put-away, or set up the location."},{"code":"BusinessCentralError","when":"Native setup, permissions or stock are invalid; any late failure rolls back the entire call.","fix":"Correct warehouse setup, stock or native caller permissions."}]', Locked = true;
     begin
         Errors.ReadFrom(ChapterLbl);
         exit(true);

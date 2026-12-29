@@ -278,6 +278,188 @@ codeunit 97202 "Quality Set Value Tst ori"
         VerifyRefusal('permissionNoApp', 1039);
     end;
 
+    [Test]
+    procedure Scenario_Issue83_UnknownTest_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('test', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_UnknownTest_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('test', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_DuplicateTest_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('duplicate', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_DuplicateTest_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('duplicate', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_InvalidInteger_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('invalid', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_InvalidInteger_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('invalid', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_IntegerRange_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('range', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_IntegerRange_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('range', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_InvalidDecimal_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('decimal', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_InvalidDecimal_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('decimal', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_DecimalRange_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('decimalRange', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_DecimalRange_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('decimalRange', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_DateRange_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('dateRange', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_DateRange_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('dateRange', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_DateTimeRange_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('dateTimeRange', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_DateTimeRange_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('dateTimeRange', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_UnrelatedRefusal_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('template', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_UnrelatedRefusal_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyRefusal('template', 1039);
+    end;
+
+    /// <summary>Preserves the refusal contract for expressionRange in 1033.</summary>
+    [Test]
+    procedure Scenario_Issue83_ExpressionRange()
+    begin
+        VerifyRefusal('expressionRange', 1033);
+    end;
+
+    /// <summary>Preserves the refusal contract for expressionRange in 1039.</summary>
+    [Test]
+    procedure Scenario_Issue83_ExpressionRange1039()
+    begin
+        VerifyRefusal('expressionRange', 1039);
+    end;
+
+    /// <summary>Preserves the refusal contract for decimalExpression in 1033.</summary>
+    [Test]
+    procedure Scenario_Issue83_DecimalExpression()
+    begin
+        VerifyRefusal('decimalExpression', 1033);
+    end;
+
+    /// <summary>Preserves the refusal contract for decimalExpression in 1039.</summary>
+    [Test]
+    procedure Scenario_Issue83_DecimalExpression1039()
+    begin
+        VerifyRefusal('decimalExpression', 1039);
+    end;
+
+    /// <summary>Preserves the refusal contract for dateExpression in 1033.</summary>
+    [Test]
+    procedure Scenario_Issue83_DateExpression()
+    begin
+        VerifyRefusal('dateExpression', 1033);
+    end;
+
+    /// <summary>Preserves the refusal contract for dateExpression in 1039.</summary>
+    [Test]
+    procedure Scenario_Issue83_DateExpression1039()
+    begin
+        VerifyRefusal('dateExpression', 1039);
+    end;
+
+    /// <summary>Preserves the refusal contract for dateTimeExpression in 1033.</summary>
+    [Test]
+    procedure Scenario_Issue83_DateTimeExpression()
+    begin
+        VerifyRefusal('dateTimeExpression', 1033);
+    end;
+
+    /// <summary>Preserves the refusal contract for dateTimeExpression in 1039.</summary>
+    [Test]
+    procedure Scenario_Issue83_DateTimeExpression1039()
+    begin
+        VerifyRefusal('dateTimeExpression', 1039);
+    end;
+
     local procedure VerifyValue(LanguageId: Integer)
     var
         Inspection: Record "Qlty. Inspection Header";
@@ -308,6 +490,13 @@ codeunit 97202 "Quality Set Value Tst ori"
         Cleanup(Inspection, InspectionLine);
     end;
 
+    /// <summary>Preserves the native late refusal and recovery guidance in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Issue83_LateNative1039()
+    begin
+        VerifyRefusal('late', 1039);
+    end;
+
     local procedure VerifyRefusal(Scenario: Text; LanguageId: Integer)
     var
         Inspection: Record "Qlty. Inspection Header";
@@ -317,6 +506,8 @@ codeunit 97202 "Quality Set Value Tst ori"
         Fault: Codeunit "Quality Value Fault ori";
         Request: JsonObject;
         Response: JsonObject;
+        ExpectedNativeError: Text;
+        PreviousLanguage: Integer;
         OriginalStatus: Enum "Qlty. Inspection Status";
     begin
         // [GIVEN] Self-created data and one deliberately invalid input or business state.
@@ -342,12 +533,55 @@ codeunit 97202 "Quality Set Value Tst ori"
                 DuplicateLine.Insert(false);
             end;
             'invalid': Request.Replace('value', 'not an integer');
+            'range': begin
+                SetAllowable(InspectionLine, Enum::"Qlty. Test Value Type"::"Value Type Integer", '0..100');
+                Request.Replace('value', '500');
+            end;
+            'expressionRange', 'decimalExpression', 'dateExpression', 'dateTimeExpression': begin
+                case Scenario of
+                    'expressionRange': SetAllowable(InspectionLine, Enum::"Qlty. Test Value Type"::"Value Type Integer", '0..[Pass Quantity]');
+                    'decimalExpression': SetAllowable(InspectionLine, Enum::"Qlty. Test Value Type"::"Value Type Decimal", '0..[Pass Quantity]');
+                    'dateExpression': SetAllowable(InspectionLine, Enum::"Qlty. Test Value Type"::"Value Type Date", '[Planned Start Date]');
+                    'dateTimeExpression': SetAllowable(InspectionLine, Enum::"Qlty. Test Value Type"::"Value Type DateTime", '[Planned Start Date]');
+                end;
+                Request.Replace('value', '500');
+                if Scenario = 'dateExpression' then
+                    Request.Replace('value', Format(DMY2Date(1, 3, 2026), 0, 9));
+                if Scenario = 'dateTimeExpression' then
+                    Request.Replace('value', Format(CreateDateTime(DMY2Date(1, 3, 2026), 120000T), 0, 9));
+            end;
+            'decimal': begin
+                SetAllowable(InspectionLine, Enum::"Qlty. Test Value Type"::"Value Type Decimal", '0..100');
+                Request.Replace('value', 'heavy');
+            end;
+            'decimalRange': begin
+                SetAllowable(InspectionLine, Enum::"Qlty. Test Value Type"::"Value Type Decimal", '0..100');
+                Request.Replace('value', '500');
+            end;
+            'dateRange': begin
+                SetAllowable(InspectionLine, Enum::"Qlty. Test Value Type"::"Value Type Date", Format(DMY2Date(1, 1, 2026)) + '..' + Format(DMY2Date(31, 1, 2026)));
+                Request.Replace('value', Format(DMY2Date(1, 3, 2026), 0, 9));
+            end;
+            'dateTimeRange': begin
+                SetAllowable(InspectionLine, Enum::"Qlty. Test Value Type"::"Value Type DateTime", Format(CreateDateTime(DMY2Date(1, 1, 2026), 000001T)) + '..' + Format(CreateDateTime(DMY2Date(31, 1, 2026), 000001T)));
+                Request.Replace('value', Format(CreateDateTime(DMY2Date(1, 3, 2026), 120000T), 0, 9));
+            end;
             'template': begin
                 InspectionTemplateLine.Get(InspectionLine."Template Code", 10000);
                 InspectionTemplateLine.Delete(false);
             end;
         end;
         OriginalStatus := Inspection.Status;
+        // The direct native refusal rolls back its transaction; retain the fixture first.
+        Commit();
+        if Scenario in ['expressionRange', 'decimalExpression', 'dateExpression', 'dateTimeExpression'] then begin
+            PreviousLanguage := GlobalLanguage();
+            GlobalLanguage(LanguageId);
+            asserterror Inspection.SetTestValue(InspectionLine."Test Code", ReadText(Request, 'value'));
+            ExpectedNativeError := GetLastErrorText();
+            ClearLastError();
+            GlobalLanguage(PreviousLanguage);
+        end;
         Commit();
         if Scenario = 'permission' then begin
             LowerPermissions.SetExactPermissionSet('BIFROST Read ori');
@@ -373,9 +607,10 @@ codeunit 97202 "Quality Set Value Tst ori"
             'longValue', 'longCode': Assert.IsTrue(ReadText(Response, 'error').Contains('exceeds'), 'The length guard must refuse truncation.');
             'guid': Assert.IsTrue(ReadText(Response, 'error').Contains('inspectionSystemId'), 'The identifier error must name the key.');
             'finished': Assert.AreEqual('PreconditionFailed', ReadText(Response, 'code'), 'A finished inspection must be refused.');
-            'test', 'duplicate': Assert.IsTrue(ReadText(Response, 'error').Contains('matching inspection line'), 'Microsoft must reject the test selection.');
-            'invalid': Assert.IsTrue(ReadText(Response, 'error').Contains('not allowed'), 'Microsoft must reject the invalid integer.');
-            'template': Assert.IsTrue(ReadText(Response, 'error').Contains('does not exist'), 'Microsoft must reject missing setup.');
+            'test', 'duplicate': Assert.IsTrue(ReadText(Response, 'error').Contains(ReadText(Request, 'testCode')), 'Microsoft must reject the test selection.');
+            'invalid', 'range', 'decimal', 'decimalRange', 'dateRange', 'dateTimeRange', 'expressionRange', 'decimalExpression':
+                Assert.IsTrue(ReadText(Response, 'error').Contains(ReadText(Request, 'value')), 'Microsoft must retain the rejected value in its error.');
+            'template': Assert.IsTrue(ReadText(Response, 'error').Contains(InspectionLine."Template Code"), 'Microsoft must reject missing setup.');
             'late': Assert.IsTrue(ReadText(Response, 'error').Contains('Injected late'), 'The failure must occur after the native line write.');
             'permission', 'permissionNoApp': Assert.AreEqual('PermissionDenied', ReadText(Response, 'code'), 'The call must be refused for missing permissions.');
             'notFound': Assert.IsTrue(ReadText(Response, 'error').Contains('inspection was not found'), 'The missing inspection must be identified.');
@@ -390,6 +625,20 @@ codeunit 97202 "Quality Set Value Tst ori"
             if LanguageId = 1039 then
                 Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Biddu') or ReadText(Response, 'nextStep').Contains('Veldu'), 'Icelandic recovery guidance');
         end;
+        case Scenario of
+            'test', 'duplicate':
+                AssertNative(Response, 'InvalidParameter', 'testCode', LanguageId);
+            'invalid', 'range', 'decimal', 'decimalRange', 'dateRange', 'dateTimeRange':
+                AssertNative(Response, 'InvalidParameter', 'value', LanguageId);
+            'template', 'late', 'expressionRange', 'decimalExpression', 'dateExpression', 'dateTimeExpression':
+                AssertNative(Response, 'BusinessCentralError', '', LanguageId);
+        end;
+        if Scenario in ['range', 'decimalRange'] then
+            Assert.IsTrue(ReadText(Response, 'error').Contains('0..100'), 'Retain the native allowable range.');
+        if Scenario in ['expressionRange', 'decimalExpression'] then
+            Assert.IsTrue(ReadText(Response, 'error').Contains('0..0'), 'Retain the resolved native expression, not a raw-filter error.');
+        if Scenario in ['expressionRange', 'decimalExpression', 'dateExpression', 'dateTimeExpression'] then
+            Assert.AreEqual(ExpectedNativeError, ReadText(Response, 'error'), 'The classifier must preserve the complete native expression refusal.');
         if (Scenario = 'missing') and (LanguageId = 1039) then
             Assert.IsTrue(ReadText(Response, 'error').Contains('Nauðsynlega'), 'The refusal must be translated.');
         InspectionLine.Get(InspectionLine."Inspection No.", 0, 10000);
@@ -399,6 +648,31 @@ codeunit 97202 "Quality Set Value Tst ori"
         Assert.AreEqual('', Inspection."Result Code", 'Refusal must preserve the previous header result.');
         Assert.AreEqual(OriginalStatus, Inspection.Status, 'Refusal must preserve status.');
         Cleanup(Inspection, InspectionLine);
+    end;
+
+    local procedure AssertNative(Response: JsonObject; Code: Text; Parameter: Text; LanguageId: Integer)
+    begin
+        Assert.AreEqual(Code, ReadText(Response, 'code'), Format(Response));
+        if Parameter <> '' then begin
+            Assert.AreEqual(Parameter, ReadText(Response, 'parameter'), Format(Response));
+            Assert.IsTrue(ReadText(Response, 'expected') <> '', 'Describe what was expected.');
+        end else
+            Assert.IsFalse(Response.Contains('parameter'), 'An unknown condition names no parameter.');
+        if LanguageId = 1039 then
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Engu var breytt'), 'The next step must be Icelandic.')
+        else
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Nothing was changed'), 'The next step must be English.');
+    end;
+
+    local procedure SetAllowable(var InspectionLine: Record "Qlty. Inspection Line"; ValueType: Enum "Qlty. Test Value Type"; AllowableValues: Text)
+    var
+        QualityTest: Record "Qlty. Test";
+    begin
+        QualityTest.Get(InspectionLine."Test Code");
+        QualityTest."Test Value Type" := ValueType;
+        QualityTest.Modify(false);
+        InspectionLine."Allowable Values" := CopyStr(AllowableValues, 1, MaxStrLen(InspectionLine."Allowable Values"));
+        InspectionLine.Modify(false);
     end;
 
     local procedure Initialize()

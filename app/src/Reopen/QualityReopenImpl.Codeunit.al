@@ -41,6 +41,8 @@ codeunit 10035256 "Quality Reopen Impl ori" implements "Msg Interface ori", "Msg
         InvalidIdErr: Label 'inspectionSystemId must be a non-empty GUID.', Comment = 'is-IS=inspectionSystemId verður að vera GUID sem er ekki tómt.';
         UnknownKeyErr: Label 'Unknown parameter %1. Nothing was changed.', Comment = '%1 = request key, is-IS=Óþekkt viðfang %1. Engu var breytt.';
         FixIdTxt: Label 'Read the inspection SystemId with Data.Records.Get.', Comment = 'is-IS=Lestu SystemId skoðunarinnar með Data.Records.Get.';
+        LatestExpectedTxt: Label 'the most recent re-inspection of the inspection', Comment = 'is-IS=nýjasta endurskoðun skoðunarinnar';
+        LatestNextTxt: Label 'Read the most recent re-inspection with Data.Records.Get and use its SystemId. Nothing was changed.', Comment = 'is-IS=Lestu nýjustu endurskoðunina með Data.Records.Get og notaðu SystemId hennar. Engu var breytt.';
         ExpectedIdTxt: Label 'an existing inspection SystemId', Comment = 'is-IS=SystemId skoðunar sem er til';
         PermissionNextTxt: Label 'Ask an administrator for the Bifrost Quality Full role. Microsoft also requires the Quality Admin & Supervisor role, or SUPER, before ReopenInspection runs.', Comment = 'is-IS=Biddu stjórnanda um hlutverkið Bifrost Quality Full. Microsoft krefst einnig hlutverksins Quality Admin & Supervisor, eða SUPER, áður en ReopenInspection keyrir.';
 
@@ -97,6 +99,7 @@ codeunit 10035256 "Quality Reopen Impl ori" implements "Msg Interface ori", "Msg
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
     var
         Inspection: Record "Qlty. Inspection Header";
+        NativeRefusal: Codeunit "Quality Native Refusal ori";
         Request: JsonObject;
         InspectionId: Guid;
     begin
@@ -116,8 +119,26 @@ codeunit 10035256 "Quality Reopen Impl ori" implements "Msg Interface ori", "Msg
         if Argument."Omit Commit" then
             Codeunit.Run(Codeunit::"Quality Reopen Impl ori", Argument)
         else
-            if not Codeunit.Run(Codeunit::"Quality Reopen Impl ori", Argument) then
+            if not Codeunit.Run(Codeunit::"Quality Reopen Impl ori", Argument) then begin
                 Argument.RespondWithLastError();
+                if NativeRefusal.IsUncoded(Argument) then
+                    if HasLaterReinspection(InspectionId) then
+                        NativeRefusal.Reclassify(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'inspectionSystemId', Format(InspectionId, 0, 4), LatestExpectedTxt, LatestNextTxt)
+                    else
+                        NativeRefusal.AddGeneralNextStep(Argument);
+            end;
+    end;
+
+    local procedure HasLaterReinspection(InspectionId: Guid): Boolean
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        Later: Record "Qlty. Inspection Header";
+    begin
+        if not Inspection.GetBySystemId(InspectionId) then
+            exit(false);
+        Later.SetRange("No.", Inspection."No.");
+        Later.SetFilter("Re-inspection No.", '>%1', Inspection."Re-inspection No.");
+        exit(not Later.IsEmpty());
     end;
 
     /// <summary>
@@ -221,7 +242,8 @@ codeunit 10035256 "Quality Reopen Impl ori" implements "Msg Interface ori", "Msg
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'An undeclared data key was supplied.', 'Remove undeclared keys.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::RecordNotFound, 'The inspection does not exist or is not visible.', 'Read the inspection with Data.Records.Get.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The app action permission is missing.', 'Ask an administrator for BIFROST QM Full ori.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Standard Quality Management refused the reopen: the user is not Quality Admin & Supervisor or SUPER, a later re-inspection exists, or another native check failed. The translated message is returned and no partial status or quantity change remains.', 'Correct the native business condition before retrying.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'A later re-inspection exists. parameter is inspectionSystemId; error holds the Business Central text.', 'Use the SystemId of the most recent re-inspection.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Standard Quality Management refused the reopen: the user is not Quality Admin & Supervisor or SUPER, or another native check failed. The translated message is returned and no partial status or quantity change remains.', 'Correct the native business condition before retrying.'));
         exit(true);
     end;
 
