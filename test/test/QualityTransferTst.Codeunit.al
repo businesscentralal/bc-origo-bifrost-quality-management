@@ -32,7 +32,7 @@ codeunit 97268 "Quality Transfer Tst ori"
         Assert.AreEqual(10035298, Enum::"Message Type ori"::"Quality.Disposition.CreateTransferOrder".AsInteger(), 'The published ordinal must never change.');
     end;
 
-    /// <summary>The contract declares the write effect, the not-idempotent warning and Icelandic help.</summary>
+    /// <summary>The contract declares the write effect, the not-idempotent warning and an Icelandic overview.</summary>
     [Test]
     procedure Scenario_AC01_Discovery_DeclaresNotIdempotentWrite()
     var
@@ -65,7 +65,7 @@ codeunit 97268 "Quality Transfer Tst ori"
         Contract.GetNotes(Notes);
         Contract.GetOverview(Overview);
         GlobalLanguage(PriorLanguage);
-        Assert.IsTrue(Notes.Contains('ídempótent'), 'The Icelandic notes must carry the warning.');
+        Assert.IsTrue(Notes.Contains('Not idempotent'), 'The notes are English only and must carry the warning.');
         Assert.IsTrue(Overview.Contains('millilagerfærslur'), 'The Icelandic overview must exist.');
     end;
 
