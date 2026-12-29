@@ -25,6 +25,7 @@ codeunit 97297 "Quality Defaults Tst ori"
     var
         Assert: Codeunit "Library Assert";
         DefaultSeriesTok: Label 'QLTYDEFAULT', Locked = true;
+        WrongSeriesTok: Label 'QltyDEFAULT', Locked = true;
 
     /// <summary>The enum value ordinal is the published contract.</summary>
     [Test]
@@ -384,6 +385,67 @@ codeunit 97297 "Quality Defaults Tst ori"
         Assert.AreEqual(SetupExisted, QualitySetup.Get(), 'The setup must be back in its state before the transaction.');
     end;
 
+    /// <summary>The two published examples run as written in a company without any Quality Management setup.</summary>
+    [Test]
+    procedure Scenario_Issue85_AC01_PublishedExamplesRunAsWritten()
+    var
+        Contract: JsonObject;
+        Examples: JsonArray;
+        PreviewAnswer: JsonObject;
+        PreviewResponse: JsonObject;
+        CreateAnswer: JsonObject;
+        CreateResponse: JsonObject;
+        Previous: Boolean;
+    begin
+        // Issue #85, AC1 | Time: no date-dependent inputs | Risk: setting restored, no commit, codeunit isolation restores defaults
+        // [GIVEN] A company without Quality Management setup, confirmation required, and the published examples.
+        EmptyDefaults(false);
+        ReadContract(Contract);
+        Examples := Contract.GetArray('examples');
+        Assert.AreEqual(2, Examples.Count(), 'The help must publish the preview and the create example.');
+        PreviewAnswer := Examples.GetObject(0).GetObject('response');
+        CreateAnswer := Examples.GetObject(1).GetObject('response');
+
+        // [WHEN] Both example requests are sent unchanged, in the published order.
+        Previous := SetRequireConfirm(true);
+        PreviewResponse := Invoke(ExampleData(Examples.GetObject(0)));
+        CreateResponse := Invoke(ExampleData(Examples.GetObject(1)));
+        SetRequireConfirm(Previous);
+
+        // [THEN] The preview answers as published.
+        Assert.AreEqual('Error', PreviewResponse.GetText('status'), Serialize(PreviewResponse));
+        Assert.AreEqual(PreviewAnswer.GetText('code'), PreviewResponse.GetText('code'), Serialize(PreviewResponse));
+        Assert.AreEqual(PreviewAnswer.GetText('parameter'), PreviewResponse.GetText('parameter'), Serialize(PreviewResponse));
+        Assert.AreEqual(PreviewAnswer.GetText('expected'), PreviewResponse.GetText('expected'), Serialize(PreviewResponse));
+
+        // [THEN] The second call creates the published number of items and the published series code.
+        Assert.AreEqual('Success', CreateResponse.GetText('status'), Serialize(CreateResponse));
+        Assert.AreEqual(CreateAnswer.GetInteger('noOfRecords'), CreateResponse.GetInteger('noOfRecords'), Serialize(CreateResponse));
+        Assert.AreEqual(CreateAnswer.GetInteger('createdCount'), CreateResponse.GetInteger('createdCount'), Serialize(CreateResponse));
+        Assert.AreEqual(CreatedSeriesCode(CreateAnswer), CreatedSeriesCode(CreateResponse), Serialize(CreateResponse));
+        Assert.AreEqual(DefaultSeriesTok, CreatedSeriesCode(CreateResponse), Serialize(CreateResponse));
+    end;
+
+    /// <summary>The help and the countUnit answer write the number series as it is stored; the comparison is case-sensitive.</summary>
+    [Test]
+    procedure Scenario_Issue85_AC02_SeriesCodeAsStored()
+    var
+        Contract: JsonObject;
+        Response: JsonObject;
+        ContractText: Text;
+    begin
+        // Issue #85, AC2 | Time: no date-dependent inputs | Risk: no commit, codeunit isolation restores defaults
+        EnsureFull();
+        ReadContract(Contract);
+        ContractText := Serialize(Contract);
+        Assert.IsTrue(ContractText.Contains(DefaultSeriesTok), 'The help must name the default number series.');
+        Assert.IsFalse(ContractText.Contains(WrongSeriesTok), 'The help must write the number series as it is stored.');
+        Response := Invoke('{"expectedCount":0}');
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Assert.IsTrue(Response.GetText('countUnit').Contains(DefaultSeriesTok), Serialize(Response));
+        Assert.IsFalse(Response.GetText('countUnit').Contains(WrongSeriesTok), Serialize(Response));
+    end;
+
     /// <summary>Removes the counted defaults. AllConfigs also removes user configurations so the drift guard sees only what Microsoft creates.</summary>
     local procedure EmptyDefaults(AllConfigs: Boolean)
     var
@@ -406,6 +468,29 @@ codeunit 97297 "Quality Defaults Tst ori"
         NoSeriesLine.DeleteAll(false);
         if NoSeries.Get(DefaultSeriesTok) then
             NoSeries.Delete(false);
+    end;
+
+    local procedure ReadContract(var Contract: JsonObject)
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+    begin
+        Assert.IsTrue(ContractMgt.GetContract(Enum::"Message Type ori"::"Quality.Setup.EnsureDefaults", Contract), 'The registered type must publish its contract.');
+    end;
+
+    local procedure ExampleData(Example: JsonObject): Text
+    begin
+        exit(Serialize(Example.GetObject('request').GetObject('data')));
+    end;
+
+    local procedure CreatedSeriesCode(Answer: JsonObject): Text
+    var
+        Created: JsonArray;
+        Position: Integer;
+    begin
+        Created := Answer.GetArray('created');
+        for Position := 0 to Created.Count() - 1 do
+            if Created.GetObject(Position).GetText('kind') = 'numberSeries' then
+                exit(Created.GetObject(Position).GetText('code'));
     end;
 
     local procedure EnsureFull()
