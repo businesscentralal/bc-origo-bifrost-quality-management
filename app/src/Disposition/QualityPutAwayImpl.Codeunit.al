@@ -6,7 +6,7 @@ using Microsoft.QualityManagement.Document;
 using Origo.Bifrost;
 
 /// <summary>Creates standard put-away documents in one rollback transaction, without registering stock.</summary>
-codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori", "Msg Confirm ori", "Quality Request Check ori"
 {
     Access = Internal;
     TableNo = "Message Argument ori";
@@ -21,7 +21,6 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
         ExactCodeLbl: Label 'an exact code without filter syntax', Comment = 'is-IS=nákvæmur kóði án síusetningar';
         IdLbl: Label 'the SystemId GUID of an existing quality inspection', Comment = 'is-IS=SystemId GUID gæðaskoðunar sem er til';
         KnownKeyLbl: Label 'a declared contract parameter', Comment = 'is-IS=skilgreind færibreyta samnings';
-        CountLbl: Label 'one quality inspection', Comment = 'is-IS=ein gæðaskoðun';
 
         PutAwayLocationExpectedLbl: Label 'a location with Require Put-away', Comment = 'is-IS=staðsetning þar sem „Þarf að ganga frá“ er valið';
         PutAwayLocationNextLbl: Label 'Name a location with Require Put-away in sourceLocationCode, or set up the location for put-away. Nothing was changed.', Comment = 'is-IS=Tilgreindu staðsetningu þar sem „Þarf að ganga frá“ er valið í sourceLocationCode eða settu staðsetninguna upp fyrir frágang. Engu var breytt.';
@@ -33,8 +32,6 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
 
     /// <summary>Isolates native document creation so a late refusal rolls back the complete operation.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
-    var
-        NativeRefusal: Codeunit "Quality Native Refusal ori";
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
@@ -42,11 +39,8 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
             PerformPutAway(Argument);
             exit;
         end;
-        if not Codeunit.Run(Codeunit::"Quality PutAway Impl ori", Argument) then begin
-            Argument.RespondWithLastError();
-            if NativeRefusal.IsUncoded(Argument) then
-                ExplainNativeRefusal(Argument, NativeRefusal);
-        end;
+        if not Codeunit.Run(Codeunit::"Quality PutAway Impl ori", Argument) then
+            AnswerRefusal(Argument);
     end;
 
     // Read-only. Runs after the rollback. Both kinds validate the location of an internal put-away header first.
@@ -76,27 +70,45 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
         NativeRefusal.AddGeneralNextStep(Argument);
     end;
 
-    // Native release and put-away creation call Commit(); Ignore keeps the whole operation in one transaction, so any later refusal rolls back every document.
-    [CommitBehavior(CommitBehavior::Ignore)]
-    local procedure PerformPutAway(var Argument: Record "Message Argument ori")
+    /// <summary>Counts the inspection for the confirmation question after the pre-execution checks.</summary>
+    procedure GetConfirmCount(var Argument: Record "Message Argument ori"; var Count: Integer; var Summary: Text): Boolean
+    var
+        DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
+    begin
+        exit(DispositionConfirm.GetConfirmCount(this, Argument, Count, Summary));
+    end;
+
+    /// <summary>Runs the pre-execution checks without the disposition.</summary>
+    procedure CheckRequest(var Argument: Record "Message Argument ori"; var Inspection: Record "Qlty. Inspection Header")
+    var
+        TempInstruction: Record "Qlty. Disposition Buffer" temporary;
+        Kind: Text;
+        ReleaseImmediately: Boolean;
+    begin
+        CheckBeforeExecution(Argument, Inspection, TempInstruction, Kind, ReleaseImmediately);
+    end;
+
+    /// <summary>Answers the last error of the isolated run and explains an uncoded Business Central refusal.</summary>
+    procedure AnswerRefusal(var Argument: Record "Message Argument ori")
+    var
+        NativeRefusal: Codeunit "Quality Native Refusal ori";
+    begin
+        Argument.RespondWithLastError();
+        if NativeRefusal.IsUncoded(Argument) then
+            ExplainNativeRefusal(Argument, NativeRefusal);
+    end;
+
+    // The pre-execution checks of the request, in their fixed order. Reads only. The confirmation question and the execution both use them.
+    local procedure CheckBeforeExecution(var Argument: Record "Message Argument ori"; var Inspection: Record "Qlty. Inspection Header"; var TempInstruction: Record "Qlty. Disposition Buffer" temporary; var Kind: Text; var ReleaseImmediately: Boolean)
     var
         Capability: Record "Quality PutAway Access ori";
-        Inspection: Record "Qlty. Inspection Header";
-        TempInstruction: Record "Qlty. Disposition Buffer" temporary;
-        Receipt: Codeunit "Quality PutAway Receipt ori";
-        ConfirmGate: Codeunit "Confirm Gate ori";
-        Disposition: Interface "Qlty. Disposition";
         Request: JsonObject;
-        Response: JsonObject;
-        Documents: JsonArray;
         Token: JsonToken;
         InspectionId: Guid;
         KeyName: Text;
-        Kind: Text;
         QuantityBasis: Text;
         Serialized: Text;
         Quantity: Decimal;
-        ReleaseImmediately: Boolean;
     begin
         if not Capability.WritePermission() then
             Error(ErrorInfo.Create(PermissionErr));
@@ -148,8 +160,22 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
                 Refuse(Argument, 'quantity', QuantityLbl);
             TempInstruction."Quantity Behavior" := TempInstruction."Quantity Behavior"::"Specific Quantity";
         end;
-        if not ConfirmGate.Confirm(Argument, 1, CountLbl) then
-            exit;
+    end;
+
+    // Native release and put-away creation call Commit(); Ignore keeps the whole operation in one transaction, so any later refusal rolls back every document.
+    [CommitBehavior(CommitBehavior::Ignore)]
+    local procedure PerformPutAway(var Argument: Record "Message Argument ori")
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        TempInstruction: Record "Qlty. Disposition Buffer" temporary;
+        Receipt: Codeunit "Quality PutAway Receipt ori";
+        Disposition: Interface "Qlty. Disposition";
+        Response: JsonObject;
+        Documents: JsonArray;
+        Kind: Text;
+        ReleaseImmediately: Boolean;
+    begin
+        CheckBeforeExecution(Argument, Inspection, TempInstruction, Kind, ReleaseImmediately);
         if ReleaseImmediately then
             TempInstruction."Entry Behavior" := TempInstruction."Entry Behavior"::Post;
         Disposition := TempInstruction."Disposition Action";
@@ -283,6 +309,7 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
     procedure GetParameters(var Parameters: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
         InspectionIdLbl: Label 'Existing inspection SystemId.', Comment = 'is-IS=SystemId gæðaskoðunar sem er til.';
         KindLbl: Label 'internal or warehouse.', Comment = 'is-IS=internal eða warehouse.';
         BasisLbl: Label 'failed or passed.', Comment = 'is-IS=failed eða passed.';
@@ -291,7 +318,7 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
         BinLbl: Label 'Exact source bin, at most 20 characters; no filters.', Comment = 'is-IS=Nákvæmt upprunahólf, mest 20 stafir; engar síur.';
         ReleaseLbl: Label 'Internal only; default false. Release the internal document without registering. Refused even when false for warehouse.', Comment = 'is-IS=Aðeins innri frágangur; sjálfgefið false. Losa innra skjal án skráningar. Hafnað jafnvel sem false fyrir warehouse.';
         ConfirmLbl: Label 'Must be true.', Comment = 'is-IS=Verður að vera true.';
-        ParamCountLbl: Label 'Counts one inspection (1), not documents or lines. Omission previews with no changes when Require Confirmation for Irreversible Messages is enabled. Always checked when supplied.', Comment = 'is-IS=Telur eina skoðun (1), ekki skjöl eða línur. Ef sleppt er forskoðað án breytinga þegar krafist er staðfestingar fyrir óafturkræf skilaboð. Alltaf athugað ef sent.';
+        ParamCountLbl: Label 'Counts one inspection (1), not documents or lines. Omission previews with no changes when Require Confirmation for Irreversible Messages is enabled. Always checked when supplied.', Locked = true;
     begin
         Clear(Parameters);
         Parameters.Add(ContractMgt.Parameter('inspectionSystemId', 'string', true, InspectionIdLbl));
@@ -302,7 +329,7 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
         Parameters.Add(ContractMgt.Parameter('sourceBinCode', 'string', false, BinLbl));
         Parameters.Add(ContractMgt.Parameter('releaseImmediately', 'boolean', false, ReleaseLbl));
         Parameters.Add(ContractMgt.Parameter('confirm', 'boolean', true, ConfirmLbl));
-        Parameters.Add(ContractMgt.Parameter('expectedCount', 'integer', false, ParamCountLbl));
+        Parameters.Add(ContractMgt.Parameter('expectedCount', 'integer', false, ParamCountLbl + ' ' + DispositionConfirm.HelpText()));
         exit(true);
     end;
 
@@ -372,9 +399,10 @@ codeunit 10035308 "Quality PutAway Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Returns localized notes help.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        HelpLbl: Label 'Not idempotent: repeating a successful call can create another put-away. No registration or posting. releaseImmediately applies only to internal put-away. A failure rolls back every document created by the call.', Comment = 'is-IS=Ekki ídempótent: endurtekið heppnað kall getur stofnað annan frágang. Engin skráning eða bókun. releaseImmediately á aðeins við innri frágang. Villa afturkallar öll skjöl sem kallið stofnaði.';
+        DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
+        HelpLbl: Label 'Not idempotent: repeating a successful call can create another put-away. No registration or posting. releaseImmediately applies only to internal put-away. A failure rolls back every document created by the call.', Locked = true;
     begin
-        Notes := HelpLbl;
+        Notes := HelpLbl + ' ' + DispositionConfirm.HelpText();
         exit(true);
     end;
 }

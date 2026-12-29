@@ -742,6 +742,11 @@ codeunit 97250 "Quality Move Tst ori"
             Assert.IsTrue(ReadText(Response, 'error').Contains('þegar bókuð'), 'The refusal must be Icelandic.');
             Assert.IsTrue(ReadText(Response, 'nextStep').Contains('endurflokkunarbókinni'), 'The next step must be Icelandic.');
         end;
+        // #84: the check runs before the confirmation question, so a wrong or missing count gets the same refusal.
+        Request.Replace('expectedCount', 5);
+        Assert.AreEqual('PreconditionFailed', ReadText(Dispatch(Request, LanguageId), 'code'), 'A repeat with a wrong count must be refused as already posted.');
+        Request.Remove('expectedCount');
+        Assert.AreEqual('PreconditionFailed', ReadText(Dispatch(Request, LanguageId), 'code'), 'A repeat without a count must be refused, not asked to confirm.');
         Assert.AreEqual(EntriesAfterFirst, Ledger.Count(), 'The repeat must write no entry.');
         VerifyPostedInventory();
     end;

@@ -1155,6 +1155,18 @@
           <note from="Developer" annotates="general" priority="2">%1 = parameter name, is-IS=Óþekkt færibreyta %1. Engu var breytt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Defaults Impl ori - NamedType UnknownKeyErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 106792782 - Method 3507224617 - NamedType 836960592" size-unit="char" translate="yes" xml:space="preserve">
+          <source>quality inspection %1</source>
+          <target>gæðaskoðun %1</target>
+          <note from="Developer" annotates="general" priority="2">%1 = inspection number|is-IS=gæðaskoðun %1</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Dispo Confirm ori - Method GetConfirmCount - NamedType InspectionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 106792782 - Method 3507224617 - NamedType 3136374005" size-unit="char" translate="yes" xml:space="preserve">
+          <source>quality inspection %1, re-inspection %2</source>
+          <target>gæðaskoðun %1, endurskoðun %2</target>
+          <note from="Developer" annotates="general" priority="2">%1 = inspection number, %2 = re-inspection number|is-IS=gæðaskoðun %1, endurskoðun %2</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Dispo Confirm ori - Method GetConfirmCount - NamedType ReinspectionLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 4012582382 - NamedType 1746037662" size-unit="char" translate="yes" xml:space="preserve">
           <source>This disposition was already posted on %1. Nothing is posted.</source>
           <target>Þessi ráðstöfun var þegar bókuð %1. Ekkert er bókað.</target>
@@ -2061,12 +2073,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Quality.Disposition.CreatePurchaseReturn, gæði, skoðun, innkaup, skil, fallið magn</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Purch Return Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 105748962 - NamedType 3071622107" size-unit="char" translate="yes" xml:space="preserve">
-          <source>one quality inspection</source>
-          <target>ein gæðaskoðun</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=ein gæðaskoðun</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - NamedType CountLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 105748962 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates an internal or warehouse put-away for one quality inspection without registering it.</source>
           <target>Stofnar innri frágang eða vöruhúsafrágang fyrir eina gæðaskoðun án skráningar.</target>
@@ -2157,12 +2163,6 @@
           <note from="Developer" annotates="general" priority="2">is-IS=gæði, ráðstöfun, frágangur, vöruhús, fallið magn, staðist magn</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 105748962 - Method 3650283039 - NamedType 2938128749" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Not idempotent: repeating a successful call can create another put-away. No registration or posting. releaseImmediately applies only to internal put-away. A failure rolls back every document created by the call.</source>
-          <target>Ekki ídempótent: endurtekið heppnað kall getur stofnað annan frágang. Engin skráning eða bókun. releaseImmediately á aðeins við innri frágang. Villa afturkallar öll skjöl sem kallið stofnaði.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ekki ídempótent: endurtekið heppnað kall getur stofnað annan frágang. Engin skráning eða bókun. releaseImmediately á aðeins við innri frágang. Villa afturkallar öll skjöl sem kallið stofnaði.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - Method GetNotes - NamedType HelpLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 105748962 - Method 2340569551 - NamedType 2938128749" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates an internal or warehouse put-away for one inspection. confirm=true is required. Native warehouse permissions, directed put-away locations, bins and stock are required. expectedCount counts one inspection; omission previews without changes when confirmation is enabled.</source>
           <target>Stofnar innri frágang eða vöruhúsafrágang fyrir eina skoðun. confirm=true er nauðsynlegt. Innbyggðar vöruhúsaheimildir, stýrður frágangur, hólf og birgðir eru nauðsynleg. expectedCount telur eina skoðun; ef sleppt er forskoðað án breytinga þegar staðfesting er virk.</target>
@@ -2216,12 +2216,6 @@
           <target>Verður að vera true.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Verður að vera true.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - Method GetParameters - NamedType ConfirmLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 105748962 - Method 3615801952 - NamedType 3408025362" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Counts one inspection (1), not documents or lines. Omission previews with no changes when Require Confirmation for Irreversible Messages is enabled. Always checked when supplied.</source>
-          <target>Telur eina skoðun (1), ekki skjöl eða línur. Ef sleppt er forskoðað án breytinga þegar krafist er staðfestingar fyrir óafturkræf skilaboð. Alltaf athugað ef sent.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Telur eina skoðun (1), ekki skjöl eða línur. Ef sleppt er forskoðað án breytinga þegar krafist er staðfestingar fyrir óafturkræf skilaboð. Alltaf athugað ef sent.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality PutAway Impl ori - Method GetParameters - NamedType ParamCountLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 105748962 - Method 4268477247 - NamedType 116212053" size-unit="char" translate="yes" xml:space="preserve">
           <source>{"contentType":"application/json","fields":[{"name":"status","type":"string","description":"Success."},{"name":"inspectionSystemId","type":"string","description":"Selected inspection."},{"name":"kind","type":"string","description":"Requested kind."},{"name":"documentNumbers","type":"array","description":"Final created document numbers."},{"name":"released","type":"boolean","description":"Internal release requested and completed."},{"name":"registered","type":"boolean","description":"Always false."}]}</source>
@@ -3404,12 +3398,6 @@
           <target>gæði, ráðstöfun, millilagerfærsla, sóttkví, fallið magn, staðist magn, á leiðinni</target>
           <note from="Developer" annotates="general" priority="2">is-IS=gæði, ráðstöfun, millilagerfærsla, sóttkví, fallið magn, staðist magn, á leiðinni</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 603376422 - Method 3650283039 - NamedType 2938128749" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Not idempotent: repeating a successful call can create another transfer order. Nothing is shipped or posted. A refusal or late failure rolls back every transfer order the call created. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction. No delete or cancel message type exists.</source>
-          <target>Ekki ídempótent: endurtekið heppnað kall getur stofnað aðra millilagerfærslu. Ekkert er sent eða bókað. Höfnun eða seinbúin villa bakfærir allar millilagerfærslur sem kallið stofnaði. Venjuleg heppnuð keyrsla staðfestir einangraða færslu; með Omit Commit ber kallandi ábyrgð á færslunni. Engin skilaboðategund til að eyða eða hætta við er til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ekki ídempótent: endurtekið heppnað kall getur stofnað aðra millilagerfærslu. Ekkert er sent eða bókað. Höfnun eða seinbúin villa bakfærir allar millilagerfærslur sem kallið stofnaði. Venjuleg heppnuð keyrsla staðfestir einangraða færslu; með Omit Commit ber kallandi ábyrgð á færslunni. Engin skilaboðategund til að eyða eða hætta við er til.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Transfer Impl ori - Method GetNotes - NamedType HelpLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 603376422 - Method 2340569551 - NamedType 2938128749" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates transfer orders for the failed or passed quantity of one quality inspection through standard Microsoft disposition, for example to send failed stock to a quarantine location. The transfer orders are left unposted and unshipped; the response lists transferOrderNos. confirm=true and destinationLocationCode are required. expectedCount counts the one quality inspection named by inspectionSystemId (1 per call), not the transfer orders or lines the call creates. Omitting expectedCount reads that count and changes nothing only when Require Confirmation for Irreversible Messages is enabled in Bifrost Setup (on by default). When that setup is disabled, omitting expectedCount can create the transfer orders.</source>

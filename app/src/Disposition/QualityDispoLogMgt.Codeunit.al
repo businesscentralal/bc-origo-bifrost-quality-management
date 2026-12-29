@@ -8,7 +8,7 @@ using Origo.Bifrost;
 /// Refuses a posted disposition that was posted before (#90). The item ledger cannot answer that: its document number can
 /// come from the journal batch number series, so the app keeps its own record.
 /// </summary>
-codeunit 10035326 "Quality Dispo Log Mgt ori"
+codeunit 10035327 "Quality Dispo Log Mgt ori"
 {
     Access = Internal;
     InherentPermissions = X;

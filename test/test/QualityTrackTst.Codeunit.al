@@ -368,10 +368,16 @@ codeunit 97280 "Quality Track Tst ori"
         Assert.AreEqual('inspectionSystemId', ReadText(Response, 'parameter'), ResponseText);
         if LanguageId = 1039 then
             Assert.IsTrue(ReadText(Response, 'error').Contains('þegar bókuð'), 'The refusal must be Icelandic.');
+        // #84: the check runs before the confirmation question, so a wrong or missing count gets the same refusal.
+        Request.Replace('expectedCount', 5);
+        Assert.AreEqual('PreconditionFailed', ReadText(Dispatch(Request, LanguageId), 'code'), 'A repeat with a wrong count must be refused as already posted.');
+        Request.Remove('expectedCount');
+        Assert.AreEqual('PreconditionFailed', ReadText(Dispatch(Request, LanguageId), 'code'), 'A repeat without a count must be refused, not asked to confirm.');
         Assert.AreEqual(2, TransferEntryCount(), 'The repeat must write no entry.');
         Assert.AreEqual(3, LotQuantity(NewLotTxt), 'The new lot holds the failed quantity once.');
         // Another quantity is a new disposition.
         Request.Add('quantity', 1);
+        Request.Add('expectedCount', 1);
         Response := Dispatch(Request, LanguageId);
         Response.WriteTo(ResponseText);
         Assert.AreEqual('Success', ReadText(Response, 'status'), ResponseText);

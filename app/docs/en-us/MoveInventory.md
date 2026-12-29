@@ -18,6 +18,8 @@ Microsoft's ordinary quality posting commits before individual lines. The wrappe
 
 Foundation also applies its standard irreversible-operation preview: send `expectedCount=1` for the single inspection. A stale count is refused before movement. This does not replace `confirm=true`.
 
+The request is checked before this question. A wrong request gets the same refusal with and without `expectedCount`, also when the count is wrong. `ConfirmationRequired` therefore means that the checks passed, and its text names the inspection number (and the re-inspection number, if any). It does not guarantee that the call will succeed: Business Central applies its own checks of setup, permissions and stock when the call runs, and can still refuse it.
+
 A missing, empty, non-text, malformed or zero `inspectionSystemId` returns `MissingParameter`, with `parameter=inspectionSystemId` and a translated `nextStep` explaining how to read the inspection SystemId. No movement is created.
 
 Refusals carry `code`, `parameter`, `expected` and `nextStep`. A missing value is `MissingParameter` and a wrong one `InvalidParameter`, with the request key in `parameter` (`confirm: false` is `InvalidParameter`; neither destination sent is `MissingParameter` on `destinationLocationCode`). A missing `BIFROST QM Full ori` is `PermissionDenied`, an unknown inspection `RecordNotFound`. A zero failed or passed quantity, or too little stock when the movement is posted or taken from several bins, is `PreconditionFailed` on `quantityBasis`; `expected` names the stock. Nothing moved is `PreconditionFailed` on `inspectionSystemId`. The Business Central text stays in `error`. A refusal that matches no known condition keeps `BusinessCentralError` and has a `nextStep`.
