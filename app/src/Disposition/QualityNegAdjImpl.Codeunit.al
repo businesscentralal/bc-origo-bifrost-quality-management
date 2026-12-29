@@ -8,7 +8,7 @@ using Microsoft.QualityManagement.Setup;
 using Origo.Bifrost;
 
 /// <summary>Writes off inspection stock with a negative adjustment through Microsoft's disposition interface in one rollback transaction.</summary>
-codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
+codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori", "Msg Confirm ori", "Quality Request Check ori"
 {
     Access = Internal;
     TableNo = "Message Argument ori";
@@ -51,8 +51,6 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
 
     /// <summary>Runs the disposition in an isolated transaction; standard business errors become refusals.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
-    var
-        NativeRefusal: Codeunit "Quality Native Refusal ori";
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
@@ -60,14 +58,11 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
             PerformAdjustment(Argument);
             exit;
         end;
-        if not Codeunit.Run(Codeunit::"Quality Neg Adj Impl ori", Argument) then begin
-            Argument.RespondWithLastError();
-            if NativeRefusal.IsUncoded(Argument) then
-                ExplainNativeRefusal(Argument, NativeRefusal);
-        end;
+        if not Codeunit.Run(Codeunit::"Quality Neg Adj Impl ori", Argument) then
+            AnswerRefusal(Argument);
     end;
 
-    // Read-only. Runs after the rollback, only for a request that passed the checks of PerformAdjustment.
+    // Read-only. Runs after the rollback, only for a request that passed CheckBeforeExecution.
     local procedure ExplainNativeRefusal(var Argument: Record "Message Argument ori"; var NativeRefusal: Codeunit "Quality Native Refusal ori")
     var
         Inspection: Record "Qlty. Inspection Header";
@@ -94,31 +89,44 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
         NativeRefusal.AddGeneralNextStep(Argument);
     end;
 
-    [CommitBehavior(CommitBehavior::Error)]
-    local procedure PerformAdjustment(var Argument: Record "Message Argument ori")
+    /// <summary>Counts the inspection for the confirmation question after the pre-execution checks.</summary>
+    procedure GetConfirmCount(var Argument: Record "Message Argument ori"; var Count: Integer; var Summary: Text): Boolean
+    var
+        DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
+    begin
+        exit(DispositionConfirm.GetConfirmCount(this, Argument, Count, Summary));
+    end;
+
+    /// <summary>Runs the pre-execution checks without the disposition.</summary>
+    procedure CheckRequest(var Argument: Record "Message Argument ori"; var Inspection: Record "Qlty. Inspection Header")
+    var
+        TempInstruction: Record "Qlty. Disposition Buffer" temporary;
+        QuantityLimit: Codeunit "Quality Quantity Limit ori";
+        Basis: Text;
+        PostImmediately: Boolean;
+    begin
+        CheckBeforeExecution(Argument, Inspection, TempInstruction, QuantityLimit, Basis, PostImmediately);
+    end;
+
+    /// <summary>Answers the last error of the isolated run and explains an uncoded Business Central refusal.</summary>
+    procedure AnswerRefusal(var Argument: Record "Message Argument ori")
+    var
+        NativeRefusal: Codeunit "Quality Native Refusal ori";
+    begin
+        Argument.RespondWithLastError();
+        if NativeRefusal.IsUncoded(Argument) then
+            ExplainNativeRefusal(Argument, NativeRefusal);
+    end;
+
+    // The pre-execution checks of the request, in their fixed order. Reads only. The confirmation question and the execution both use them.
+    local procedure CheckBeforeExecution(var Argument: Record "Message Argument ori"; var Inspection: Record "Qlty. Inspection Header"; var TempInstruction: Record "Qlty. Disposition Buffer" temporary; var QuantityLimit: Codeunit "Quality Quantity Limit ori"; var Basis: Text; var PostImmediately: Boolean)
     var
         AccessCapability: Record "Quality Neg Adj Access ori";
-        Inspection: Record "Qlty. Inspection Header";
-        Setup: Record "Qlty. Management Setup";
-        TempInstruction: Record "Qlty. Disposition Buffer" temporary;
-        JournalLine: Record "Item Journal Line";
-        Ledger: Record "Item Ledger Entry";
-        QuantityLimit: Codeunit "Quality Quantity Limit ori";
-        Disposition: Interface "Qlty. Disposition";
         Request: JsonObject;
-        Response: JsonObject;
-        Lines: JsonArray;
-        Entries: JsonArray;
-        Line: JsonObject;
         InspectionId: Guid;
         ParameterName: Text;
-        Basis: Text;
         Reason: Text;
         Quantity: Decimal;
-        PostImmediately: Boolean;
-        TemplateName: Code[10];
-        LastLineNo: Integer;
-        LastEntryNo: Integer;
     begin
         if not AccessCapability.WritePermission() then
             Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, PermissionErr, 'permissionSet', '', 'BIFROST QM Full ori', PermissionNextStepLbl);
@@ -154,6 +162,29 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
         if not Inspection.GetBySystemId(InspectionId) then
             Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, NotFoundErr, 'inspectionSystemId', Format(InspectionId, 0, 4), ExistingInspectionLbl, FindInspectionLbl);
         QuantityLimit.CheckRequest(Inspection, TempInstruction, true, true);
+    end;
+
+    [CommitBehavior(CommitBehavior::Error)]
+    local procedure PerformAdjustment(var Argument: Record "Message Argument ori")
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        Setup: Record "Qlty. Management Setup";
+        TempInstruction: Record "Qlty. Disposition Buffer" temporary;
+        JournalLine: Record "Item Journal Line";
+        Ledger: Record "Item Ledger Entry";
+        QuantityLimit: Codeunit "Quality Quantity Limit ori";
+        Disposition: Interface "Qlty. Disposition";
+        Response: JsonObject;
+        Lines: JsonArray;
+        Entries: JsonArray;
+        Line: JsonObject;
+        Basis: Text;
+        PostImmediately: Boolean;
+        TemplateName: Code[10];
+        LastLineNo: Integer;
+        LastEntryNo: Integer;
+    begin
+        CheckBeforeExecution(Argument, Inspection, TempInstruction, QuantityLimit, Basis, PostImmediately);
         // Remember where the journal and ledger ended so the response lists only what this call created.
         Setup.Get();
         TemplateName := Setup.GetInventoryAdjustmentJournalTemplate();
@@ -358,6 +389,7 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
     procedure GetParameters(var Parameters: JsonArray): Boolean
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
         Parameter: JsonObject;
         AllowedValues: JsonArray;
     begin
@@ -381,7 +413,7 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
         Parameters.Add(Parameter);
         Parameter := ContractMgt.Parameter('confirm', 'boolean', true, 'Must be true to authorize creation or posting of the negative adjustment.');
         Parameters.Add(Parameter);
-        Parameter := ContractMgt.Parameter('expectedCount', 'integer', false, 'expectedCount counts the one quality inspection named by inspectionSystemId (1 per call), not the journal lines or inventory entries the call creates. Omitting expectedCount reads that count and changes nothing only when Require Confirmation for Irreversible Messages is enabled in Bifrost Setup (on by default). When that setup is disabled, omitting expectedCount can execute the write-off.');
+        Parameter := ContractMgt.Parameter('expectedCount', 'integer', false, 'expectedCount counts the one quality inspection named by inspectionSystemId (1 per call), not the journal lines or inventory entries the call creates. Omitting expectedCount reads that count and changes nothing only when Require Confirmation for Irreversible Messages is enabled in Bifrost Setup (on by default). When that setup is disabled, omitting expectedCount can execute the write-off.' + ' ' + DispositionConfirm.HelpText());
         Parameters.Add(Parameter);
         exit(true);
     end;
@@ -447,9 +479,10 @@ codeunit 10035303 "Quality Neg Adj Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Returns the notes help chapter.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
+        DispositionConfirm: Codeunit "Quality Dispo Confirm ori";
         HelpLbl: Label 'Not idempotent: posted entries change inventory and a repeated call can write off more stock. There is no delete type and no reverse type. Posting is atomic; a refusal rolls back journal creation and posting. Locations with directed put-away and pick use the warehouse journal of Microsoft setup; only preparing is supported there. Normal success commits the isolated transaction; with Omit Commit the caller owns the transaction. Quantity limits: the quantity is refused above the stock on hand. Stock on hand counts the base quantity of the item, variant and lot, serial or package number at the location and bin; reservations, picks and waiting journal lines are not subtracted. The same limit applies with postImmediately true and false, so a line can no longer be prepared before the goods are in stock. This type does not check again when a prepared line is posted later, and several prepared lines together can exceed the stock. When neither the request nor the inspection has a location and the stock is in several bins, Business Central can refuse with its own message instead; nothing is written then either.', Locked = true;
     begin
-        Notes := HelpLbl;
+        Notes := HelpLbl + ' ' + DispositionConfirm.HelpText();
         exit(true);
     end;
 }

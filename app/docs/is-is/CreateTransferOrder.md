@@ -18,4 +18,6 @@ Kallandi þarf `BIFROST QM Full ori` og staðlaðar heimildir Microsoft fyrir mi
 
 Foundation beitir staðlaðri forskoðun óafturkræfra aðgerða: sendu `expectedCount=1` fyrir skoðunina (ekki fjölda millilagerfærslna). Fjölda sem er ekki 1 er hafnað áður en nokkru er breytt; ef honum er sleppt er fjöldinn lesinn og engu breytt meðan Krefjast staðfestingar fyrir óafturkræf skilaboð er virkt.
 
+Beiðnin er athuguð áður en spurt er. Röng beiðni fær sömu höfnun með og án `expectedCount`, líka þegar fjöldinn er rangur. `ConfirmationRequired` merkir því að beiðnin stóðst athuganirnar og textinn nefnir númer skoðunarinnar (og númer endurskoðunar ef við á). Það tryggir ekki að kallið heppnist: Business Central athugar sjálft uppsetningu, heimildir og birgðir þegar kallið keyrir og getur enn hafnað því.
+
 Höfnun er tegundarbundin (`code`, `parameter`, `expected`, `nextStep`): `MissingParameter` fyrir vantandi eða ógilt `inspectionSystemId` eða vantandi `destinationLocationCode`, `InvalidParameter` fyrir `confirm`, síusetningafræði, magn eða grunn, `UnknownParameter`, `RecordNotFound` fyrir óþekkta skoðun og `PreconditionFailed` þegar magn skoðunar er núll eða `quantity` sem er sent er meira en skoðað magn og, með `parameter` = `destinationBinCode`, `PreconditionFailed` fyrir áfangastað sem getur ekki tekið við hólfi og `RecordNotFound` fyrir hólf sem er ekki til þar.

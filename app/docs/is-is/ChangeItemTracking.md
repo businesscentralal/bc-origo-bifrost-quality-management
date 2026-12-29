@@ -27,3 +27,5 @@ Kallandi þarf `BIFROST QM Full ori` og staðlaðar heimildir Microsoft fyrir v�
 Venjuleg gæðabókun Microsoft staðfestir á undan einstökum línum. Umbúðirnar binda staðlaða bókun með bælingu staðfestinga og banna beinar staðfestingar, svo höfnun bakfærir stofnun lína og bókun saman. Með `Omit Commit` ber kallandi viðbót ábyrgð á færslunni. Engu prufu-, leyfis-, samþykkis- eða ytri þjónustuástandi er breytt.
 
 Foundation beitir forskoðun óafturkræfra aðgerða: `expectedCount` telur eina skoðun (sendu `1`). Öðru gildi er hafnað áður en nokkru er breytt. Þegar Krefjast staðfestingar fyrir óafturkræf skilaboð er virkt í Uppsetningu Bifröst (virkt sjálfgefið) les það að sleppa `expectedCount` fjöldann og breytir engu. Þetta kemur ekki í stað `confirm=true`.
+
+Beiðnin er athuguð áður en spurt er. Röng beiðni fær sömu höfnun með og án `expectedCount`, líka þegar fjöldinn er rangur. `ConfirmationRequired` merkir því að beiðnin stóðst athuganirnar og textinn nefnir númer skoðunarinnar (og númer endurskoðunar ef við á). Það tryggir ekki að kallið heppnist: Business Central athugar sjálft uppsetningu, heimildir og birgðir þegar kallið keyrir og getur enn hafnað því.
