@@ -31,7 +31,8 @@ codeunit 97219 "Quality Error Codes Tst ori"
     begin
         // Issue #85, AC3 | Time: no date-dependent inputs | Risk: read-only, permissions restored
         TypeNames := QualityTypeNames();
-        LowerPermissions.SetExactPermissionSet('BIFROST QM Read ori');
+        LowerPermissions.SetExactPermissionSet('BIFROST API ori');
+        LowerPermissions.AddPermissionSet('BIFROST QM Read ori');
         foreach TypeName in TypeNames do begin
             Clear(Contract);
             if ContractMgt.GetContract(TypeByName(TypeName), Contract) and Contract.Contains('errors') then
