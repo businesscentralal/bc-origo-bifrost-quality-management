@@ -307,6 +307,293 @@ codeunit 97250 "Quality Move Tst ori"
         VerifyScenario('nonTextId', 1039);
     end;
 
+    [Test]
+    procedure Scenario_Issue83_ZeroBasis_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('zero', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_ZeroBasis_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('zero', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_Stock_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('postFailure', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_Stock_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('postFailure', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_MissingMethod_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('missingMethod', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_MissingMethod_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('missingMethod', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_EmptyBasis_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('emptyBasis', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_EmptyBasis_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('emptyBasis', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NumberMethod_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('numberMethod', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NumberMethod_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('numberMethod', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_BadMethod_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('badMethod', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_BadMethod_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('badMethod', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_MissingConfirm_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('confirm', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_MissingConfirm_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('confirm', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_FalseConfirm_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('falseConfirm', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_FalseConfirm_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('falseConfirm', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_TextConfirm_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('textConfirm', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_TextConfirm_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('textConfirm', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_UnknownKey_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('unknown', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_UnknownKey_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('unknown', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_Boolean_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('boolean', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_Boolean_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('boolean', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_Length_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('long', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_Length_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('long', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_Filter_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('filter', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_Filter_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('filter', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_WorksheetPost_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('worksheetPost', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_WorksheetPost_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('worksheetPost', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NoDestination_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('noDestination', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NoDestination_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('noDestination', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NotFound_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('notFound', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NotFound_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('notFound', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NoRole_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('permission', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NoRole_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('permission', 1039);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_Unrelated_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('late', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_Unrelated_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('late', 1039);
+    end;
+
+    /// <summary>Rejects numberBasis without writing in 1033.</summary>
+    [Test]
+    procedure Scenario_Issue83_NumberBasis()
+    begin
+        VerifyScenario('numberBasis', 1033);
+    end;
+
+    /// <summary>Rejects numberBasis without writing in 1039.</summary>
+    [Test]
+    procedure Scenario_Issue83_NumberBasis1039()
+    begin
+        VerifyScenario('numberBasis', 1039);
+    end;
+
+    /// <summary>Rejects missing without writing in 1033.</summary>
+    [Test]
+    procedure Scenario_Issue83_MissingBasis()
+    begin
+        VerifyScenario('missing', 1033);
+    end;
+
+    /// <summary>Rejects missing without writing in 1039.</summary>
+    [Test]
+    procedure Scenario_Issue83_MissingBasis1039()
+    begin
+        VerifyScenario('missing', 1039);
+    end;
+
+    /// <summary>Preserves the native late refusal and recovery guidance in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Issue83_LatePosting1039()
+    begin
+        VerifyScenario('latePost', 1039);
+    end;
+
     local procedure VerifyScenario(Scenario: Text; LanguageId: Integer)
     var
         Inspection: Record "Qlty. Inspection Header";
@@ -333,6 +620,15 @@ codeunit 97250 "Quality Move Tst ori"
         case Scenario of
             'passed': Request.Replace('quantityBasis', 'passed');
             'count': Request.Replace('expectedCount', 0);
+            'missingMethod': Request.Remove('method');
+            'emptyBasis': Request.Replace('quantityBasis', '');
+            'numberMethod': Request.Replace('method', 1);
+            'numberBasis': Request.Replace('quantityBasis', 1);
+            'badMethod': Request.Replace('method', 'teleport');
+            'falseConfirm': Request.Replace('confirm', false);
+            'textConfirm': Request.Replace('confirm', 'true');
+            'noDestination': Request.Remove('destinationLocationCode');
+            'notFound': Request.Replace('inspectionSystemId', Format(CreateGuid(), 0, 4));
             'missing': Request.Remove('quantityBasis');
             'missingId': Request.Remove('inspectionSystemId');
             'emptyId': Request.Replace('inspectionSystemId', '');
@@ -401,6 +697,29 @@ codeunit 97250 "Quality Move Tst ori"
             Assert.AreEqual(0, JournalLine.Count(), 'A refusal must leave no prepared lines.');
             if Scenario in ['missingId', 'emptyId', 'malformedId', 'nullId', 'nonTextId'] then
                 VerifyTypedIdRefusal(Response, LanguageId);
+            case Scenario of
+                'zero', 'postFailure': AssertNative(Response, 'PreconditionFailed', 'quantityBasis', LanguageId);
+                'missingMethod': AssertTyped(Response, 'MissingParameter', 'method', LanguageId);
+                'numberBasis': AssertTyped(Response, 'InvalidParameter', 'quantityBasis', LanguageId);
+                'missing', 'emptyBasis': AssertTyped(Response, 'MissingParameter', 'quantityBasis', LanguageId);
+                'numberMethod', 'badMethod': AssertTyped(Response, 'InvalidParameter', 'method', LanguageId);
+                'confirm': AssertTyped(Response, 'MissingParameter', 'confirm', LanguageId);
+                'falseConfirm', 'textConfirm': AssertTyped(Response, 'InvalidParameter', 'confirm', LanguageId);
+                'unknown': AssertTyped(Response, 'UnknownParameter', 'unexpected', LanguageId);
+                'boolean', 'worksheetPost': AssertTyped(Response, 'InvalidParameter', 'postImmediately', LanguageId);
+                'long': AssertTyped(Response, 'InvalidParameter', 'destinationLocationCode', LanguageId);
+                'filter': AssertTyped(Response, 'InvalidParameter', 'sourceLocationCode', LanguageId);
+                'noDestination': AssertTyped(Response, 'MissingParameter', 'destinationLocationCode', LanguageId);
+                'notFound': AssertTyped(Response, 'RecordNotFound', 'inspectionSystemId', LanguageId);
+                'permission': AssertTyped(Response, 'PermissionDenied', 'permissionSet', LanguageId);
+                'late', 'latePost': AssertNative(Response, 'BusinessCentralError', '', LanguageId);
+            end;
+            if Scenario = 'zero' then
+                Assert.IsTrue(ReadText(Response, 'error').Contains('No samples meet the condition specified.'), 'The locked Microsoft error stays English in both locales.');
+            if Scenario = 'postFailure' then begin
+                Assert.IsTrue(ReadText(Response, 'error').Contains(FixtureCode), 'Retain the native insufficient-stock item identifier.');
+                Assert.AreEqual('at most 0', ReadText(Response, 'expected').Replace('að hámarki', 'at most'), 'Name the stock at the source.');
+            end;
             if Scenario = 'latePost' then
                 Assert.IsTrue(ReadText(Response, 'error').Contains('Q12 late posting failure'), 'The refusal must occur after real standard posting.');
             if Scenario = 'late' then
@@ -423,6 +742,39 @@ codeunit 97250 "Quality Move Tst ori"
         Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Data.Records.Get'), 'Provide an actionable inspection lookup.');
         if LanguageId = 1039 then
             Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Lestu'), 'Recovery guidance must be Icelandic.');
+    end;
+
+    local procedure AssertNative(Response: JsonObject; Code: Text; Parameter: Text; LanguageId: Integer)
+    begin
+        Assert.AreEqual(Code, ReadText(Response, 'code'), Format(Response));
+        if Parameter <> '' then begin
+            Assert.AreEqual(Parameter, ReadText(Response, 'parameter'), Format(Response));
+            Assert.IsTrue(ReadText(Response, 'expected') <> '', 'Describe what was expected.');
+        end else
+            Assert.IsFalse(Response.Contains('parameter'), 'An unknown condition names no parameter.');
+        if LanguageId = 1039 then
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Engu var breytt'), 'The next step must be Icelandic.')
+        else
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Nothing was changed'), 'The next step must be English.');
+    end;
+
+    local procedure AssertTyped(Response: JsonObject; Code: Text; Parameter: Text; LanguageId: Integer)
+    begin
+        Assert.AreEqual(Code, ReadText(Response, 'code'), Format(Response));
+        Assert.AreEqual(Parameter, ReadText(Response, 'parameter'), Format(Response));
+        Assert.IsTrue(ReadText(Response, 'expected') <> '', 'Describe what was expected.');
+        case Parameter of
+            'method':
+                Assert.IsTrue(ReadText(Response, 'expected').Contains('itemReclassification'), 'Expected must name the accepted methods.');
+            'quantityBasis':
+                Assert.AreEqual('failed or passed', ReadText(Response, 'expected').Replace(' eða ', ' or '), 'Expected must name the accepted quantity bases.');
+        end;
+        Assert.IsTrue(ReadText(Response, 'nextStep') <> '', 'Explain the recovery.');
+        // Foundation refuses an unknown key before the handler, with its own next step.
+        if (LanguageId = 1039) and (Code = 'UnknownParameter') then
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('lykil'), 'The next step must be Icelandic.');
+        if (LanguageId = 1039) and not (Code in ['PermissionDenied', 'UnknownParameter']) and (Parameter <> 'inspectionSystemId') then
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Engu var breytt'), 'The next step must be Icelandic.');
     end;
 
     local procedure Initialize()

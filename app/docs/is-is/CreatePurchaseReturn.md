@@ -19,3 +19,5 @@ Stofnar **óbókaða innkaupaskilapöntun** fyrir fallið magn skoðunar með `Q
 | `PreconditionFailed` | `inspectionSystemId` | Veldu innkaupaskoðun og athugaðu uppsetningu og áskrifendur ráðstöfunar. |
 
 Hver höfnun úr eigin athugunum inniheldur `parameter`, `expected` og `nextStep`. Staðlaðar sannprófanir Business Central halda sinni villuflokkun. Höfnun eftir skrif bakfærir skilapöntunina.
+
+Sé engin bókuð móttökulína til fyrir innkaupapöntunarlínu skoðunarinnar er svarið `PreconditionFailed` með `parameter` = `inspectionSystemId`. Texti Business Central er áfram í `error`. Höfnun sem passar við ekkert þekkt skilyrði heldur `BusinessCentralError` og hefur `nextStep`.

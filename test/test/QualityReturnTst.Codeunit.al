@@ -194,6 +194,27 @@ codeunit 97210 "Quality Return Tst ori"
         VerifyScenario('commit', 1033);
     end;
 
+    [Test]
+    procedure Scenario_Issue83_NoReceipt_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('receipt', 1033);
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NoReceipt_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('receipt', 1039);
+    end;
+
+    /// <summary>Preserves the native late refusal and recovery guidance in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Issue83_LateNative1039()
+    begin
+        VerifyScenario('late', 1039);
+    end;
+
     local procedure VerifyScenario(Scenario: Text; LanguageId: Integer)
     var
         Inspection: Record "Qlty. Inspection Header";
@@ -297,6 +318,13 @@ codeunit 97210 "Quality Return Tst ori"
             Assert.IsTrue(ReturnLine.IsEmpty(), 'Refusal must roll back every return line.');
             if (Scenario = 'missing') and (LanguageId = 1039) then
                 Assert.IsTrue(ReadText(Response, 'error').Contains('Nauðsynlega'), 'Refusal must be translated.');
+            if Scenario = 'receipt' then begin
+                AssertNative(Response, 'PreconditionFailed', 'inspectionSystemId', LanguageId);
+                Assert.IsTrue(ReadText(Response, 'error').Contains(Inspection."No."), 'Retain the native inspection identifier.');
+                Assert.IsTrue(ReadText(Response, 'error').Contains(Inspection."Source Item No."), 'Retain the native item identifier.');
+            end;
+            if Scenario = 'late' then
+                AssertNative(Response, 'BusinessCentralError', '', LanguageId);
             if Scenario = 'late' then
                 Assert.IsTrue(ReadText(Response, 'error').Contains('Injected late'), 'The refusal must originate after native writes.');
             if Scenario in ['source', 'noop'] then begin
@@ -484,6 +512,20 @@ codeunit 97210 "Quality Return Tst ori"
         Vendor.Delete(false);
         ReturnReason.Get(CopyStr(RunCode, 9, 10));
         ReturnReason.Delete(false);
+    end;
+
+    local procedure AssertNative(Response: JsonObject; Code: Text; Parameter: Text; LanguageId: Integer)
+    begin
+        Assert.AreEqual(Code, ReadText(Response, 'code'), Format(Response));
+        if Parameter <> '' then begin
+            Assert.AreEqual(Parameter, ReadText(Response, 'parameter'), Format(Response));
+            Assert.IsTrue(ReadText(Response, 'expected') <> '', 'Describe what was expected.');
+        end else
+            Assert.IsFalse(Response.Contains('parameter'), 'An unknown condition names no parameter.');
+        if LanguageId = 1039 then
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Engu var breytt'), 'The next step must be Icelandic.')
+        else
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Nothing was changed'), 'The next step must be English.');
     end;
 
     local procedure Dispatch(Request: JsonObject; LanguageId: Integer) Response: JsonObject

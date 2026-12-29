@@ -1,7 +1,9 @@
 namespace Origo.Bifrost.QualityManagement;
 
 using Microsoft.QualityManagement.Dispositions;
+using Microsoft.Inventory.Ledger;
 using Microsoft.QualityManagement.Document;
+using Microsoft.Warehouse.Structure;
 using Origo.Bifrost;
 
 /// <summary>Moves inspection inventory through Microsoft's disposition interface in one rollback transaction.</summary>
@@ -24,6 +26,24 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
         DestinationErr: Label 'Specify destinationLocationCode or destinationBinCode.', Comment = 'is-IS=Tilgreindu destinationLocationCode eða destinationBinCode.';
         WorksheetPostErr: Label 'The movement worksheet and internal movement methods prepare movements; they cannot post immediately.', Comment = 'is-IS=Vinnublað flutnings og innri flutningur undirbúa flutninga; ekki er hægt að bóka þá strax.';
 
+        FixParameterLbl: Label 'Correct the named request parameter and send the request again. Nothing was changed.', Comment = 'is-IS=Leiðréttu tilgreinda færibreytu beiðninnar og sendu beiðnina aftur. Engu var breytt.';
+        ExpectedKeysLbl: Label 'only declared parameters', Comment = 'is-IS=aðeins tilgreindar færibreytur';
+        KeysNextLbl: Label 'Remove the parameter; only the declared parameters are accepted. Nothing was changed.', Comment = 'is-IS=Fjarlægðu færibreytuna; aðeins tilgreindar færibreytur eru samþykktar. Engu var breytt.';
+        PermissionNextLbl: Label 'Ask an administrator for BIFROST QM Full ori.', Comment = 'is-IS=Biddu stjórnanda um BIFROST QM Full ori.';
+        ConfirmNextLbl: Label 'Send confirm=true after the user has approved the movement. Nothing was changed.', Comment = 'is-IS=Sendu confirm=true eftir að notandinn hefur samþykkt flutninginn. Engu var breytt.';
+        ExpectedMethodLbl: Label 'automatic, itemReclassification, warehouseReclassification, movementWorksheet or internalMovement', Comment = 'is-IS=automatic, itemReclassification, warehouseReclassification, movementWorksheet eða internalMovement';
+        ExpectedBasisLbl: Label 'failed or passed', Comment = 'is-IS=failed eða passed';
+        ExpectedTextLbl: Label 'a text value', Comment = 'is-IS=textagildi';
+        ExpectedBooleanLbl: Label 'true or false', Comment = 'is-IS=true eða false';
+        ExpectedCodeLbl: Label 'an exact code without filter syntax', Comment = 'is-IS=nákvæmur kóði án síusetningar';
+        ExpectedLengthLbl: Label 'a value within the stated maximum length', Comment = 'is-IS=gildi innan tilgreindrar hámarkslengdar';
+        ExpectedDestinationLbl: Label 'destinationLocationCode or destinationBinCode', Comment = 'is-IS=destinationLocationCode eða destinationBinCode';
+        ExpectedMovementLbl: Label 'a created or posted inventory movement', Comment = 'is-IS=stofnaður eða bókaður birgðaflutningur';
+        NothingMovedNextLbl: Label 'Check the inspection quantity and the movement setup. Nothing was changed.', Comment = 'is-IS=Athugaðu magn skoðunar og uppsetningu flutnings. Engu var breytt.';
+        PositiveExpectedLbl: Label 'a quantity greater than zero for the chosen quantityBasis', Comment = 'is-IS=magn hærra en núll fyrir valið quantityBasis';
+        ZeroQuantityNextLbl: Label 'Choose the quantityBasis that has a quantity. Nothing was changed.', Comment = 'is-IS=Veldu það quantityBasis sem hefur magn. Engu var breytt.';
+        StockNextLbl: Label 'Choose a source with enough stock in sourceLocationCode or sourceBinCode, or correct the stock. Nothing was changed.', Comment = 'is-IS=Veldu uppruna með nægum birgðum í sourceLocationCode eða sourceBinCode eða leiðréttu birgðirnar. Engu var breytt.';
+
     trigger OnRun()
     begin
         PerformMove(Rec);
@@ -31,6 +51,8 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
 
     /// <summary>Runs the disposition in an isolated transaction; standard business errors become refusals.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
+    var
+        NativeRefusal: Codeunit "Quality Native Refusal ori";
     begin
         Argument.AssertVersion1();
         Argument.AssertIsLicensed();
@@ -38,8 +60,58 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
             PerformMove(Argument);
             exit;
         end;
-        if not Codeunit.Run(Codeunit::"Quality Move Impl ori", Argument) then
+        if not Codeunit.Run(Codeunit::"Quality Move Impl ori", Argument) then begin
             Argument.RespondWithLastError();
+            if NativeRefusal.IsUncoded(Argument) then
+                ExplainNativeRefusal(Argument, NativeRefusal);
+        end;
+    end;
+
+    // Read-only. Runs after the rollback, only for a request that passed the checks of PerformMove.
+    local procedure ExplainNativeRefusal(var Argument: Record "Message Argument ori"; var NativeRefusal: Codeunit "Quality Native Refusal ori")
+    var
+        Inspection: Record "Qlty. Inspection Header";
+        ItemLedgerEntry: Record "Item Ledger Entry";
+        BinContent: Record "Bin Content";
+        TempInstruction: Record "Qlty. Disposition Buffer" temporary;
+        QuantityLimit: Codeunit "Quality Quantity Limit ori";
+        Request: JsonObject;
+        Token: JsonToken;
+        InspectionId: Guid;
+        Basis: Text;
+        Quantity: Decimal;
+        Stock: Decimal;
+        BinCount: Integer;
+        PostImmediately: Boolean;
+    begin
+        Request := Argument.GetRequestJson();
+        Basis := Request.GetText('quantityBasis');
+        Evaluate(InspectionId, Request.GetText('inspectionSystemId'));
+        if Request.Get('postImmediately', Token) then
+            PostImmediately := Token.AsValue().AsBoolean();
+        if Request.Get('sourceLocationCode', Token) then
+            TempInstruction."Location Filter" := CopyStr(Token.AsValue().AsText(), 1, MaxStrLen(TempInstruction."Location Filter"));
+        if Request.Get('sourceBinCode', Token) then
+            TempInstruction."Bin Filter" := CopyStr(Token.AsValue().AsText(), 1, MaxStrLen(TempInstruction."Bin Filter"));
+        if Inspection.ReadPermission() then
+            if Inspection.GetBySystemId(InspectionId) then begin
+                if Basis = 'failed' then
+                    Quantity := Inspection."Fail Quantity"
+                else
+                    Quantity := Inspection."Pass Quantity";
+                if Quantity <= 0 then begin
+                    NativeRefusal.Reclassify(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'quantityBasis', Basis, PositiveExpectedLbl, ZeroQuantityNextLbl);
+                    exit;
+                end;
+                // A prepared line from a single bin is not refused for stock, so stock is then not the reason.
+                if ItemLedgerEntry.ReadPermission() and BinContent.ReadPermission() then
+                    if QuantityLimit.FindStock(Inspection, TempInstruction, Stock, BinCount) then
+                        if (Quantity > Stock) and (PostImmediately or (BinCount > 1)) then begin
+                            NativeRefusal.Reclassify(Argument, "Bifrost Error Code ori"::PreconditionFailed, 'quantityBasis', Basis, QuantityLimit.AtMost(Stock), StockNextLbl);
+                            exit;
+                        end;
+            end;
+        NativeRefusal.AddGeneralNextStep(Argument);
     end;
 
     [CommitBehavior(CommitBehavior::Error)]
@@ -55,19 +127,22 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
         InspectionId: Guid;
         ParameterName: Text;
         Method: Text;
+        Basis: Text;
         PostImmediately: Boolean;
     begin
         if not AccessCapability.WritePermission() then
-            Error(ErrorInfo.Create(PermissionErr));
+            Refuse(Argument, "Bifrost Error Code ori"::PermissionDenied, PermissionErr, 'permissionSet', '', 'BIFROST QM Full ori', PermissionNextLbl);
         Request := Argument.GetRequestJson();
         foreach ParameterName in Request.Keys() do
             if not (ParameterName in ['inspectionSystemId', 'quantityBasis', 'method', 'sourceLocationCode', 'sourceBinCode', 'destinationLocationCode', 'destinationBinCode', 'postImmediately', 'confirm', 'expectedCount']) then
-                Error(ErrorInfo.Create(StrSubstNo(UnknownKeyErr, ParameterName)));
+                Refuse(Argument, "Bifrost Error Code ori"::UnknownParameter, StrSubstNo(UnknownKeyErr, ParameterName), ParameterName, '', ExpectedKeysLbl, KeysNextLbl);
         InspectionId := ReadInspectionId(Request, Argument);
-        if not ReadBoolean(Request, 'confirm') then
-            Error(ErrorInfo.Create(ConfirmErr));
-        PostImmediately := ReadBoolean(Request, 'postImmediately');
-        Method := ReadText(Request, 'method', true, 30);
+        if not Request.Contains('confirm') then
+            Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, ConfirmErr, 'confirm', '', 'true', ConfirmNextLbl);
+        if not ReadBoolean(Request, 'confirm', Argument) then
+            Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, ConfirmErr, 'confirm', 'false', 'true', ConfirmNextLbl);
+        PostImmediately := ReadBoolean(Request, 'postImmediately', Argument);
+        Method := ReadText(Request, 'method', true, 30, Argument);
         case Method of
             'automatic': TempInstruction."Disposition Action" := TempInstruction."Disposition Action"::"Move with automatic choice";
             'itemReclassification': TempInstruction."Disposition Action" := TempInstruction."Disposition Action"::"Move with Item Reclassification";
@@ -75,40 +150,41 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
             'movementWorksheet': TempInstruction."Disposition Action" := TempInstruction."Disposition Action"::"Move with Movement Worksheet";
             'internalMovement': TempInstruction."Disposition Action" := TempInstruction."Disposition Action"::"Move with Internal Movement";
             else
-                Error(ErrorInfo.Create(StrSubstNo(MissingKeyErr, 'method')));
+                Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(MissingKeyErr, 'method'), 'method', Method, ExpectedMethodLbl, FixParameterLbl);
         end;
         if PostImmediately and (Method in ['movementWorksheet', 'internalMovement']) then
-            Error(ErrorInfo.Create(WorksheetPostErr));
-        case ReadText(Request, 'quantityBasis', true, 10) of
+            Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, WorksheetPostErr, 'postImmediately', 'true', 'false', FixParameterLbl);
+        Basis := ReadText(Request, 'quantityBasis', true, 10, Argument);
+        case Basis of
             'failed': TempInstruction."Quantity Behavior" := TempInstruction."Quantity Behavior"::"Failed Quantity";
             'passed': TempInstruction."Quantity Behavior" := TempInstruction."Quantity Behavior"::"Passed Quantity";
             else
-                Error(ErrorInfo.Create(StrSubstNo(MissingKeyErr, 'quantityBasis')));
+                Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(MissingKeyErr, 'quantityBasis'), 'quantityBasis', Basis, ExpectedBasisLbl, FixParameterLbl);
         end;
-        TempInstruction."Location Filter" := CopyStr(ReadText(Request, 'sourceLocationCode', false, 10), 1, MaxStrLen(TempInstruction."Location Filter"));
-        TempInstruction."Bin Filter" := CopyStr(ReadText(Request, 'sourceBinCode', false, 20), 1, MaxStrLen(TempInstruction."Bin Filter"));
-        ValidateSourceCode(TempInstruction."Location Filter", 'sourceLocationCode');
-        ValidateSourceCode(TempInstruction."Bin Filter", 'sourceBinCode');
-        TempInstruction."New Location Code" := CopyStr(ReadText(Request, 'destinationLocationCode', false, 10), 1, MaxStrLen(TempInstruction."New Location Code"));
-        TempInstruction."New Bin Code" := CopyStr(ReadText(Request, 'destinationBinCode', false, 20), 1, MaxStrLen(TempInstruction."New Bin Code"));
+        TempInstruction."Location Filter" := CopyStr(ReadText(Request, 'sourceLocationCode', false, 10, Argument), 1, MaxStrLen(TempInstruction."Location Filter"));
+        TempInstruction."Bin Filter" := CopyStr(ReadText(Request, 'sourceBinCode', false, 20, Argument), 1, MaxStrLen(TempInstruction."Bin Filter"));
+        ValidateSourceCode(TempInstruction."Location Filter", 'sourceLocationCode', Argument);
+        ValidateSourceCode(TempInstruction."Bin Filter", 'sourceBinCode', Argument);
+        TempInstruction."New Location Code" := CopyStr(ReadText(Request, 'destinationLocationCode', false, 10, Argument), 1, MaxStrLen(TempInstruction."New Location Code"));
+        TempInstruction."New Bin Code" := CopyStr(ReadText(Request, 'destinationBinCode', false, 20, Argument), 1, MaxStrLen(TempInstruction."New Bin Code"));
         if (TempInstruction."New Location Code" = '') and (TempInstruction."New Bin Code" = '') then
-            Error(ErrorInfo.Create(DestinationErr));
+            Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, DestinationErr, 'destinationLocationCode', '', ExpectedDestinationLbl, FixParameterLbl);
         if PostImmediately then
             TempInstruction."Entry Behavior" := TempInstruction."Entry Behavior"::Post;
         Inspection.ReadIsolation := IsolationLevel::UpdLock;
         if not Inspection.GetBySystemId(InspectionId) then
-            Error(ErrorInfo.Create(NotFoundErr));
+            Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, NotFoundErr, 'inspectionSystemId', Format(InspectionId, 0, 4), ExpectedIdLbl, FindInspectionLbl);
         Disposition := TempInstruction."Disposition Action";
         BindSubscription(AtomicPosting);
         if not Disposition.PerformDisposition(Inspection, TempInstruction) then
-            Error(ErrorInfo.Create(NothingMovedErr));
+            Refuse(Argument, "Bifrost Error Code ori"::PreconditionFailed, NothingMovedErr, 'inspectionSystemId', Format(InspectionId, 0, 4), ExpectedMovementLbl, NothingMovedNextLbl);
         UnbindSubscription(AtomicPosting);
         Response.Add('status', 'Success');
         Response.Add('inspectionSystemId', Format(Inspection.SystemId, 0, 4));
         Response.Add('inspectionNo', Inspection."No.");
         Response.Add('reinspectionNo', Inspection."Re-inspection No.");
         Response.Add('method', Method);
-        Response.Add('quantityBasis', ReadText(Request, 'quantityBasis', true, 10));
+        Response.Add('quantityBasis', Basis);
         Response.Add('posted', PostImmediately);
         Argument.SetResponseJson(Response);
         Argument."Content Type" := Argument.GetContentTypeJson();
@@ -140,39 +216,63 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
         Argument.RaiseCollectedErrors("Bifrost Error Code ori"::MissingParameter, Message);
     end;
 
-    local procedure ValidateSourceCode(Value: Text; ParameterName: Text)
+    local procedure Refuse(var Argument: Record "Message Argument ori"; ErrorCode: Enum "Bifrost Error Code ori"; Message: Text; Parameter: Text; Received: Text; Expected: Text; NextStep: Text)
+    begin
+        // Foundation preserves this collection across the Codeunit.Run rollback.
+        Argument.AddError(ErrorCode, Message, Parameter, Received, Expected, NextStep);
+        Argument.RaiseCollectedErrors(ErrorCode, Message);
+    end;
+
+    local procedure RefuseValue(var Argument: Record "Message Argument ori"; ParameterName: Text; Received: Text; Expected: Text)
+    begin
+        Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(MissingKeyErr, ParameterName), ParameterName, Received, Expected, FixParameterLbl);
+    end;
+
+    local procedure ValidateSourceCode(Value: Text; ParameterName: Text; var Argument: Record "Message Argument ori")
     var
         Position: Integer;
     begin
         // The standard buffer stores filters, but this API promises literal codes.
         for Position := 1 to StrLen(Value) do
             if StrPos('|&*?@<>=()''', CopyStr(Value, Position, 1)) > 0 then
-                Error(ErrorInfo.Create(StrSubstNo(MissingKeyErr, ParameterName)));
+                RefuseValue(Argument, ParameterName, Value, ExpectedCodeLbl);
         if StrPos(Value, '..') > 0 then
-            Error(ErrorInfo.Create(StrSubstNo(MissingKeyErr, ParameterName)));
+            RefuseValue(Argument, ParameterName, Value, ExpectedCodeLbl);
     end;
 
-    local procedure ReadText(Request: JsonObject; ParameterName: Text; Required: Boolean; MaximumLength: Integer) Value: Text
+    local procedure ExpectedText(ParameterName: Text): Text
+    begin
+        case ParameterName of
+            'method':
+                exit(ExpectedMethodLbl);
+            'quantityBasis':
+                exit(ExpectedBasisLbl);
+            else
+                exit(ExpectedTextLbl);
+        end;
+    end;
+
+    local procedure ReadText(Request: JsonObject; ParameterName: Text; Required: Boolean; MaximumLength: Integer; var Argument: Record "Message Argument ori") Value: Text
     var
         Token: JsonToken;
         Serialized: Text;
     begin
         if not Request.Get(ParameterName, Token) then begin
             if Required then
-                Error(ErrorInfo.Create(StrSubstNo(MissingKeyErr, ParameterName)));
+                Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, ParameterName), ParameterName, '', ExpectedText(ParameterName), FixParameterLbl);
             exit('');
         end;
         Token.WriteTo(Serialized);
         if CopyStr(Serialized, 1, 1) <> '"' then
-            Error(ErrorInfo.Create(StrSubstNo(MissingKeyErr, ParameterName)));
+            RefuseValue(Argument, ParameterName, Serialized, ExpectedText(ParameterName));
         Value := Token.AsValue().AsText();
         if Required and (Value = '') then
-            Error(ErrorInfo.Create(StrSubstNo(MissingKeyErr, ParameterName)));
+            Refuse(Argument, "Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, ParameterName), ParameterName, '', ExpectedText(ParameterName), FixParameterLbl);
         if StrLen(Value) > MaximumLength then
-            Error(ErrorInfo.Create(StrSubstNo(TooLongErr, ParameterName, MaximumLength)));
+            Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TooLongErr, ParameterName, MaximumLength), ParameterName, Value, ExpectedLengthLbl, FixParameterLbl);
     end;
 
-    local procedure ReadBoolean(Request: JsonObject; ParameterName: Text): Boolean
+    local procedure ReadBoolean(Request: JsonObject; ParameterName: Text; var Argument: Record "Message Argument ori"): Boolean
     var
         Token: JsonToken;
         Serialized: Text;
@@ -181,7 +281,7 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
             exit(false);
         Token.WriteTo(Serialized);
         if not (Serialized in ['true', 'false']) then
-            Error(ErrorInfo.Create(StrSubstNo(MissingKeyErr, ParameterName)));
+            RefuseValue(Argument, ParameterName, Serialized, ExpectedBooleanLbl);
         exit(Token.AsValue().AsBoolean());
     end;
 
@@ -284,11 +384,8 @@ codeunit 10035270 "Quality Move Impl ori" implements "Msg Interface ori", "Msg D
 
     /// <summary>Returns the errors contract chapter.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
-    var
-        Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"error":"Business Central refusal","when":"Input, confirmation, permissions, stock, bin, inspection quantity or movement setup are invalid; standard validation or posting fails.","fix":"Correct the request, setup or permissions and retry. No movement from the failed call remains."}]');
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, 'inspectionSystemId'), FindInspectionLbl));
+        Errors.ReadFrom('[{"code":"UnknownParameter","when":"An unknown data key is sent.","fix":"Use only declared parameters."},{"code":"MissingParameter","when":"inspectionSystemId is missing or invalid, confirm, method or quantityBasis is missing or empty, or neither destination is sent.","fix":"Send the parameter named in the answer."},{"code":"InvalidParameter","when":"A value has the wrong type, is not allowed, is too long or is a filter, confirm is false, or postImmediately is true for a worksheet or internal movement.","fix":"Correct the parameter named in the answer."},{"code":"PermissionDenied","when":"BIFROST QM Full ori is missing.","fix":"Ask an administrator for BIFROST QM Full ori."},{"code":"RecordNotFound","when":"The inspection does not exist.","fix":"Read the inspection SystemId with Data.Records.Get."},{"code":"PreconditionFailed","when":"Nothing was moved (parameter inspectionSystemId), the failed or passed quantity is zero or less, or the stock is too small when the movement is posted or taken from several bins (parameter quantityBasis; expected names the stock).","fix":"Correct the quantity, the source or the stock."},{"code":"BusinessCentralError","when":"Another Business Central check refuses the movement or its posting.","fix":"Correct the condition named in error. No movement from the failed call remains."}]');
         exit(true);
     end;
 

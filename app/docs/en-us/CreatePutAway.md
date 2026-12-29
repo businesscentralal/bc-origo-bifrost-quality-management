@@ -22,3 +22,5 @@ Use `kind=internal` or `kind=warehouse`, and `quantityBasis=failed` or `quantity
 `confirm=true` is required. `expectedCount` counts exactly one inspection, not documents or lines. A supplied value other than 1 is refused. Omitting it previews without changes when Require Confirmation for Irreversible Messages is enabled. The response returns `documentNumbers`, `kind`, `released` and `registered=false`.
 
 The caller needs BIFROST QM Full ori and native warehouse permissions. Standard locations, bins, numbering, put-away templates and sufficient stock must be configured. Native refusals and late failures roll back every document. Typed input errors identify `parameter`, `expected` and `nextStep`.
+
+A source location without *Require Put-away* answers `PreconditionFailed` with `parameter` = `sourceLocationCode`, for both kinds, also when the location comes from the inspection. The Business Central text stays in `error`. A refusal that matches no known condition keeps `BusinessCentralError` and has a `nextStep`.

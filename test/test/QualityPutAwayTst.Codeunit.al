@@ -24,6 +24,48 @@ codeunit 97276 "Quality PutAway Tst ori"
 
     /// <summary>Verifies internal through the public dispatcher.</summary>
     [Test]
+    procedure Scenario_Issue83_NoPutAwayInternal_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('noPutAwayInternal');
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NoPutAwayInternal_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('noPutAwayInternal1039');
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NoPutAwayWarehouse_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('noPutAwayWarehouse');
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NoPutAwayWarehouse_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('noPutAwayWarehouse1039');
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NoPutAwayInspection_Coded()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('noPutAwayInspection');
+    end;
+
+    [Test]
+    procedure Scenario_Issue83_NoPutAwayInspection_Coded1039()
+    begin
+        // Issue #83 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('noPutAwayInspection1039');
+    end;
+
+    [Test]
     procedure Scenario_AC02_Internal()
     begin
         // Story #16 | Time: WorkDate | Risk: self-seeded warehouse fixtures; isolated test runner restores setup.
@@ -349,7 +391,26 @@ codeunit 97276 "Quality PutAway Tst ori"
         Assert.AreEqual(10035306, Enum::"Message Type ori"::"Quality.Disposition.CreatePutAway".AsInteger(), 'Published ordinal must remain stable.');
     end;
 
+    /// <summary>Retains the unrelated native internal error in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Issue83_LateInternal1039()
+    begin
+        VerifyScenarioInLanguage('late', 1039);
+    end;
+
+    /// <summary>Retains the unrelated native warehouse error in Icelandic.</summary>
+    [Test]
+    procedure Scenario_Issue83_LateWarehouse1039()
+    begin
+        VerifyScenarioInLanguage('lateWarehouse', 1039);
+    end;
+
     local procedure VerifyScenario(Scenario: Text)
+    begin
+        VerifyScenarioInLanguage(Scenario, 1033);
+    end;
+
+    local procedure VerifyScenarioInLanguage(Scenario: Text; LanguageId: Integer)
     var
         Inspection: Record "Qlty. Inspection Header";
         Location: Record Location;
@@ -367,7 +428,6 @@ codeunit 97276 "Quality PutAway Tst ori"
         DocumentToken: JsonToken;
         ExpectedSuccess: Boolean;
         ConfirmationOn: Boolean;
-        LanguageId: Integer;
         InitialEntries: Integer;
     begin
         LowerPermissions.SetOutsideO365Scope();
@@ -380,7 +440,6 @@ codeunit 97276 "Quality PutAway Tst ori"
         Request.Add('confirm', true);
         Request.Add('expectedCount', 1);
         ExpectedSuccess := Scenario in ['internal', 'released', 'warehouse', 'passed', 'quantity', 'icelandic', 'fullRole'];
-        LanguageId := 1033;
         case Scenario of
             'released': Request.Add('releaseImmediately', true);
             'warehouse', 'lateWarehouse': Request.Replace('kind', 'warehouse');
@@ -425,6 +484,18 @@ codeunit 97276 "Quality PutAway Tst ori"
                 Location.Modify(false);
             end;
             'count': Request.Replace('expectedCount', 0);
+            'noPutAwayInternal', 'noPutAwayInternal1039', 'noPutAwayWarehouse', 'noPutAwayWarehouse1039', 'noPutAwayInspection', 'noPutAwayInspection1039': begin
+                Location."Require Put-away" := false;
+                Location.Modify(false);
+                if Scenario.StartsWith('noPutAwayWarehouse') then
+                    Request.Replace('kind', 'warehouse');
+                if Scenario.StartsWith('noPutAwayInspection') then begin
+                    Request.Remove('sourceLocationCode');
+                    Request.Remove('sourceBinCode');
+                end;
+                if Scenario.EndsWith('1039') then
+                    LanguageId := 1039;
+            end;
             'preview': begin
                 Request.Remove('expectedCount');
                 // Omission previews only while Foundation's irreversible confirmation is on; when it is off the documented omission path executes.
@@ -487,8 +558,18 @@ codeunit 97276 "Quality PutAway Tst ori"
             Assert.AreEqual('Error', ReadText(Response, 'status'), Format(Response));
             Assert.IsTrue(InternalHeader.IsEmpty(), 'Refusal rolls back internal documents.');
             Assert.IsTrue(WarehouseHeader.IsEmpty(), 'Refusal rolls back warehouse documents.');
-            if Scenario in ['late', 'lateWarehouse'] then
+            if Scenario.StartsWith('noPutAway') then begin
+                AssertNative(Response, 'PreconditionFailed', 'sourceLocationCode', LanguageId);
+                Assert.IsTrue(ReadText(Response, 'error').Contains(Location.Code), 'Retain the native location identifier.');
+                if LanguageId = 1039 then begin
+                    Assert.IsTrue(ReadText(Response, 'expected').Contains('Þarf að ganga frá'), 'Expected must use the Icelandic caption of Require Put-away.');
+                    Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Þarf að ganga frá'), 'The next step must use the Icelandic caption of Require Put-away.');
+                end;
+            end;
+            if Scenario in ['late', 'lateWarehouse'] then begin
+                AssertNative(Response, 'BusinessCentralError', '', LanguageId);
                 Assert.IsTrue(ReadText(Response, 'error').Contains('Q16 injected late failure'), 'Prove the native line insert was reached.');
+            end;
             if not (Scenario in ['noStock', 'noBins', 'nonWarehouse', 'late', 'lateWarehouse', 'baseRole', 'readRole', 'noNative', 'preview', 'count']) then begin
                 Assert.IsTrue(ReadText(Response, 'parameter') <> '', 'Typed parameter required.');
                 Assert.IsTrue(ReadText(Response, 'expected') <> '', 'Typed expectation required.');
@@ -501,6 +582,20 @@ codeunit 97276 "Quality PutAway Tst ori"
         end;
         Assert.AreEqual(InitialEntries, WarehouseEntry.Count(), 'No warehouse stock registration or posting.');
         Fixture.Cleanup(Inspection, Location);
+    end;
+
+    local procedure AssertNative(Response: JsonObject; Code: Text; Parameter: Text; LanguageId: Integer)
+    begin
+        Assert.AreEqual(Code, ReadText(Response, 'code'), Format(Response));
+        if Parameter <> '' then begin
+            Assert.AreEqual(Parameter, ReadText(Response, 'parameter'), Format(Response));
+            Assert.IsTrue(ReadText(Response, 'expected') <> '', 'Describe what was expected.');
+        end else
+            Assert.IsFalse(Response.Contains('parameter'), 'An unknown condition names no parameter.');
+        if LanguageId = 1039 then
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Engu var breytt'), 'The next step must be Icelandic.')
+        else
+            Assert.IsTrue(ReadText(Response, 'nextStep').Contains('Nothing was changed'), 'The next step must be English.');
     end;
 
     local procedure IrreversibleConfirmationEnabled(): Boolean
