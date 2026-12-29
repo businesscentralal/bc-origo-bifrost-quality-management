@@ -17,7 +17,7 @@ using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
 /// <summary>Issue 84: the five dispositions check the request before the confirmation question, through the dispatcher.</summary>
-codeunit 97219 "Quality Preview Tst ori"
+codeunit 97222 "Quality Preview Tst ori"
 {
     Subtype = Test;
     TestPermissions = Restrictive;
