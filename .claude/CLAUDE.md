@@ -107,7 +107,8 @@ Tests: 97200-97299
 | (reserved) | 10035317 | issue 18 block |
 | Test codeunit | 97284 | Quality Template Copy Tst ori |
 | Test codeunit | 97285 | Quality Copy Perm Tst ori |
-| (reserved) | 97286-97287 | issue 18 block |
+| Test permission set | 97286 | QM Copy Insert ori (issue 96) |
+| (reserved) | 97287 | issue 18 block |
 ## Issue 21 objects
 
 | Type | ID | Name |

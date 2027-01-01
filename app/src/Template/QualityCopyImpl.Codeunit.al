@@ -49,12 +49,12 @@ codeunit 10035315 "Quality Copy Impl ori" implements "Msg Interface ori", "Msg D
         AddDescriptionTxt: Label 'Send targetDescription.', Comment = 'is-IS=Sendu targetDescription.';
         CheckTemplateTxt: Label 'Check the source template and try again.', Comment = 'is-IS=Athugaðu upprunasniðmátið og reyndu aftur.';
         ConfirmSummaryTxt: Label 'one new inspection template %1 with %2 lines copied from %3', Comment = '%1 = target code, %2 = line count, %3 = source code, is-IS=eitt nýtt skoðunarsniðmát %1 með %2 línum afritað úr %3';
-        OverviewLbl: Label 'Copies one quality inspection template with all its lines and result conditions to a new template code in one call. It runs the standard Copy Template report on its single-copy path, so every line keeps its test and conditions and both header and lines show the source in Copied From Template Code. It creates a new template only: an existing target code is refused, and no template or line is changed or removed.', Comment = 'is-IS=Afritar eitt gæðaskoðunarsniðmát með öllum línum þess og niðurstöðuskilyrðum í nýjan sniðmátskóða í einu kalli. Það keyrir staðlaðu skýrsluna Afrita sniðmát á leið stakrar afritunar, svo hver lína heldur prófun sinni og skilyrðum og bæði haus og línur sýna upprunann í Afritað úr sniðmátskóða. Það stofnar aðeins nýtt sniðmát: markkóða sem er til er hafnað og engu sniðmáti eða línu er breytt eða þeim eytt.';
-        NotesLbl: Label 'Effect: inserts one template header, its lines and their result conditions. Not idempotent: a second call with the same target is refused because the target then exists, and nothing changes. All input checks run before any change. expectedCount counts the one new template (always 1). With Require Confirmation for Irreversible Messages enabled, a call without expectedCount returns the count and changes nothing. There is no Commit on the standard path: a refusal or error rolls back the whole copy. In omit-commit mode the caller owns rollback. Copying from items (bulk copy) and merging into an existing template are not supported.', Comment = 'is-IS=Áhrif: stofnar einn sniðmátshaus, línur hans og niðurstöðuskilyrði þeirra. Ekki ídempotent: öðru kalli með sama mark er hafnað því markið er þá til, og engu er breytt. Allar inntaksathuganir keyra áður en nokkru er breytt. expectedCount telur eina nýja sniðmátið (alltaf 1). Þegar Krefjast staðfestingar fyrir óafturkræf skilaboð er virkt skilar kall án expectedCount fjöldanum og breytir engu. Ekkert Commit er á staðlaðri leið: höfnun eða villa bakfærir alla afritunina. Í ham án staðfestingar ber kallandi ábyrgð á bakfærslu. Afritun úr vörum (fjöldaafritun) og sameining við sniðmát sem er til eru ekki studdar.';
-        ChangesLbl: Label 'Runs report Qlty. Inspection Copy Template (20402) with Create from Item Nos. off. It inserts the target template header with the source settings, every source line with the same Line No., Test Code and values, and the result conditions of every line. Header and lines get Copied From Template Code = the source code. The source template is not changed.', Comment = 'is-IS=Keyrir skýrsluna Qlty. Inspection Copy Template (20402) með Stofna úr vörunúmerum óvirkt. Hún stofnar markhaus sniðmátsins með stillingum upprunans, hverja upprunalínu með sama línunúmeri, prófunarkóða og gildum, og niðurstöðuskilyrði hverrar línu. Haus og línur fá Afritað úr sniðmátskóða = upprunakóðann. Upprunasniðmátinu er ekki breytt.';
+        OverviewLbl: Label 'Copies one quality inspection template with all its lines and result conditions to a new template code in one call. It runs the standard Copy Template report on its single-copy path, so every line keeps its test and conditions and both header and lines show the source in Copied From Template Code. It creates a new template only: an existing target code is refused, and no existing template content or line is changed or removed. When the source has no description, its header is written during the copy and restored; see the notes.', Locked = true;
+        NotesLbl: Label 'Effect: inserts one template header, its lines and their result conditions. Not idempotent: a second call with the same target is refused because the target then exists, and nothing changes. All input checks run before any change. When the source has no description and targetDescription is sent, the standard report can only take the description from the source header. The call therefore sets targetDescription on the source header, runs the report and sets the source description back to blank, all in one transaction. All source values, lines and conditions are the same afterwards, but the source header gets a new modified date and user, and change log entries where that table is logged. A source with a description is not written. expectedCount counts the one new template (always 1). With Require Confirmation for Irreversible Messages enabled, a call without expectedCount returns the count and changes nothing. There is no Commit on the standard path: a refusal or error rolls back the whole copy, the source header included. In omit-commit mode the caller owns rollback. Copying from items (bulk copy) and merging into an existing template are not supported.', Locked = true;
+        ChangesLbl: Label 'Runs report Qlty. Inspection Copy Template (20402) with Create from Item Nos. off. It inserts the target template header with the source settings, every source line with the same Line No., Test Code and values, and the result conditions of every line. Header and lines get Copied From Template Code = the source code. The source template is not written when it has a description. When it has none, its Description is set to targetDescription for the report and then back to blank in the same transaction; only its modified date and user (and change log entries, where logged) show this.', Locked = true;
         SourcePreconditionLbl: Label 'The source template exists.', Comment = 'is-IS=Upprunasniðmátið er til.';
         TargetPreconditionLbl: Label 'The target template code does not exist.', Comment = 'is-IS=Marksniðmátskóðinn er ekki til.';
-        PermissionPreconditionLbl: Label 'The caller has BIFROST QM Full ori and native insert permission on the template header, line and result condition tables.', Comment = 'is-IS=Kallandi hefur BIFROST QM Full ori og innbyggða heimild til að stofna í töflum sniðmátshauss, sniðmátslína og niðurstöðuskilyrða.';
+        PermissionPreconditionLbl: Label 'The caller has BIFROST QM Full ori, native insert permission on the template header, line and result condition tables, and modify permission on the template header.', Locked = true;
         NativeRefusalTxt: Label 'Standard Quality Management refused the copy. The translated message is returned and no header or line remains.', Comment = 'is-IS=Stöðluð gæðastjórnun hafnaði afrituninni. Þýdd skilaboð eru send til baka og enginn haus eða lína situr eftir.';
 
     /// <summary>Offers this action only to callers who can write the app permission marker.</summary>
@@ -148,6 +148,7 @@ codeunit 10035315 "Quality Copy Impl ori" implements "Msg Interface ori", "Msg D
         SourceCode: Code[20];
         TargetCode: Code[20];
         TargetDescription: Text[100];
+        SourceFilled: Boolean;
     begin
         // The request was validated before this transaction; a refusal here already wrote its typed response.
         if not ReadRequest(Argument, SourceCode, TargetCode, TargetDescription) then
@@ -158,10 +159,13 @@ codeunit 10035315 "Quality Copy Impl ori" implements "Msg Interface ori", "Msg D
             Error(ErrorInfo.Create(StrSubstNo(TargetExistsErr, TargetCode)));
         if TargetDescription = '' then
             TargetDescription := SourceDescription(SourceCode);
+        SourceFilled := FillBlankSourceDescription(SourceCode, TargetDescription);
         Report.Execute(Report::"Qlty. Inspection Copy Template", BuildRequestParameters(SourceCode, TargetCode, TargetDescription));
+        if SourceFilled then
+            SetSourceDescription(SourceCode, '');
         TargetTemplate.Reset();
         TargetTemplate.ReadIsolation := IsolationLevel::Default;
-                if not TargetTemplate.Get(TargetCode) then
+        if not TargetTemplate.Get(TargetCode) then
             Error(ErrorInfo.Create(StrSubstNo(NotCopiedErr, TargetCode)));
         // The report falls back to the source description when its Description option is not applied headless; set the requested one on the new header only.
         if TargetTemplate.Description <> TargetDescription then begin
@@ -281,6 +285,37 @@ codeunit 10035315 "Quality Copy Impl ori" implements "Msg Interface ori", "Msg D
         if InspTemplate.Get(SourceCode) then
             exit(InspTemplate.Description);
         exit('');
+    end;
+
+    /// <summary>
+    /// Sets the requested description on a source header without one. Report 20402 ignores its Description option when it runs
+    /// headless and refuses a blank source description. The caller sets it back to blank in the same transaction.
+    /// </summary>
+    /// <param name="SourceCode">The template to copy from.</param>
+    /// <param name="TargetDescription">The requested description of the new template.</param>
+    /// <returns>True when the source header was written.</returns>
+    local procedure FillBlankSourceDescription(SourceCode: Code[20]; TargetDescription: Text[100]): Boolean
+    begin
+        if (TargetDescription = '') or (SourceDescription(SourceCode) <> '') then
+            exit(false);
+        exit(SetSourceDescription(SourceCode, TargetDescription));
+    end;
+
+    /// <summary>Locks the source header and sets its description without table triggers.</summary>
+    /// <param name="SourceCode">The template to copy from.</param>
+    /// <param name="NewDescription">The requested description, or blank to restore the source.</param>
+    /// <returns>True when the header was written; false when another session gave it a description first.</returns>
+    local procedure SetSourceDescription(SourceCode: Code[20]; NewDescription: Text[100]): Boolean
+    var
+        SourceTemplate: Record "Qlty. Inspection Template Hdr.";
+    begin
+        SourceTemplate.ReadIsolation := IsolationLevel::UpdLock;
+        SourceTemplate.Get(SourceCode);
+        if (NewDescription <> '') and (SourceTemplate.Description <> '') then
+            exit(false);
+        SourceTemplate.Description := NewDescription;
+        SourceTemplate.Modify(false);
+        exit(true);
     end;
 
     local procedure HasNativePermissions(): Boolean
