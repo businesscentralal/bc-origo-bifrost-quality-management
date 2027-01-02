@@ -3,7 +3,7 @@ namespace Origo.Bifrost.QualityManagement;
 using Origo.Bifrost;
 
 /// <summary>
-/// One row per posted inventory or item tracking disposition, so that the same posted request is not posted a second time.
+/// One row per posted movement, item tracking or negative adjustment disposition, so that the same posted request is not posted a second time.
 /// Written in the posting transaction and closed for generic writes.
 /// </summary>
 table 10035325 "Quality Dispo Log ori"
@@ -79,6 +79,10 @@ table 10035325 "Quality Dispo Log ori"
         {
             Caption = 'Posted at', Comment = 'is-IS=Bókað';
             DataClassification = SystemMetadata;
+        }
+        field(16; "Reason Code"; Code[10])
+        {
+            Caption = 'Reason code', Comment = 'is-IS=Ástæðukóði';
         }
     }
 

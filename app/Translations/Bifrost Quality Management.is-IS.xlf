@@ -123,6 +123,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Magngrunnur</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Quantity Basis - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 2158078264 - Field 1908046867 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reason code</source>
+          <target>Ástæðukóði</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ástæðukóði</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Quality Dispo Log ori - Field Reason Code - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 2158078264 - Field 4201375863 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Source bin code</source>
           <target>Kóti upprunahólfs</target>
@@ -1166,6 +1172,12 @@
           <target>Lestu birgðafærslur vörunnar %1. Ef færa eða breyta þarf sama magni einu sinni enn skaltu bóka það í endurflokkunarbókinni í Business Central.</target>
           <note from="Developer" annotates="general" priority="2">%1 = item number|is-IS=Lestu birgðafærslur vörunnar %1. Ef færa eða breyta þarf sama magni einu sinni enn skaltu bóka það í endurflokkunarbókinni í Business Central.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Dispo Log Mgt ori - NamedType NextStepLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4012582382 - NamedType 1542631887" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the item ledger entries of item %1. If the same quantity must really be written off once more, post a negative adjustment in the item journal in Business Central.</source>
+          <target>Lestu birgðafærslur vörunnar %1. Ef afskrifa þarf sama magn einu sinni enn skaltu bóka neikvæða leiðréttingu í birgðabókinni í Business Central.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = item number|is-IS=Lestu birgðafærslur vörunnar %1. Ef afskrifa þarf sama magn einu sinni enn skaltu bóka neikvæða leiðréttingu í birgðabókinni í Business Central.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Dispo Log Mgt ori - NamedType WriteOffNextStepLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1044786624 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Finds quality inspections for one source record using Microsoft matching rules.</source>
