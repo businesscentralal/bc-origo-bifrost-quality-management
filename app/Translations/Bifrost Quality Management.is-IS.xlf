@@ -903,6 +903,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=SystemId GUID upprunafærslu sem er til og er ekki tómt</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Create Impl ori - NamedType ExpectedGuidLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2755627535 - NamedType 1074575003" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the ID of a table that exists in Business Central</source>
+          <target>auðkenni töflu sem er til í Business Central</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=auðkenni töflu sem er til í Business Central</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Quality Create Impl ori - NamedType ExpectedKnownTableLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 2755627535 - NamedType 550874918" size-unit="char" translate="yes" xml:space="preserve">
           <source>a positive integer table ID</source>
           <target>jákvætt heiltölutöfluauðkenni</target>
