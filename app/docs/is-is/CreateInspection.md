@@ -11,7 +11,7 @@ locale: is-is
 {"type":"Quality.Inspection.Create","data":{"sourceTableId":39,"sourceSystemId":"00000000-0000-0000-0000-000000000001","templateCode":"RECEIPT"}}
 ```
 
-`sourceTableId` er jákvæð heiltala og `sourceSystemId` er GUID-auðkenni einnar sýnilegrar færslu í núverandi fyrirtæki. `templateCode` er valfrjálst, má ekki vera tómt þegar það er gefið upp og má vera mest 20 stafir. Án þess velja stofnunarreglur Microsoft sniðmát. Óþekktum lyklum og ógildum auðkennum er hafnað fyrir stofnun.
+`sourceTableId` er jákvæð heiltala og `sourceSystemId` er GUID-auðkenni einnar sýnilegrar færslu í núverandi fyrirtæki. `templateCode` er valfrjálst, má ekki vera tómt þegar það er gefið upp og má vera mest 20 stafir. Án þess velja stofnunarreglur Microsoft sniðmát. Óþekktum lyklum og ógildum auðkennum er hafnað fyrir stofnun. Sé `sourceTableId` ekki auðkenni töflu sem er til er beiðninni hafnað með `InvalidParameter` og `parameter` = `sourceTableId`.
 
 Aðgerðin kallar á Create Inspection API frá Microsoft og `Qlty. Inspection - Create`. Valfrjálst sniðmát er sent með stöðluðum atburði; staðfestingar, upprunavarpanir, númeraraðir og verkflæðisatburðir eru áfram keyrð. Ekkert upprunaskjal er bókað og engin ytri þjónusta er kölluð.
 

@@ -11,7 +11,7 @@ locale: en-us
 {"type":"Quality.Inspection.Create","data":{"sourceTableId":39,"sourceSystemId":"00000000-0000-0000-0000-000000000001","templateCode":"RECEIPT"}}
 ```
 
-`sourceTableId` is a positive integer and `sourceSystemId` is the GUID of one visible record in the current company. `templateCode` is optional, non-empty when supplied and at most 20 characters. Without it, Microsoft generation rules choose the template. Unknown keys and invalid identifiers are refused before creation.
+`sourceTableId` is a positive integer and `sourceSystemId` is the GUID of one visible record in the current company. `templateCode` is optional, non-empty when supplied and at most 20 characters. Without it, Microsoft generation rules choose the template. Unknown keys and invalid identifiers are refused before creation. A `sourceTableId` that is not the ID of an existing table is refused with `InvalidParameter` and `parameter` = `sourceTableId`.
 
 The operation calls Microsoft’s Create Inspection API and `Qlty. Inspection - Create`. The optional template is supplied through its native event; template validation, source mapping, numbering and workflow events still run. It does not post a source document or call an external provider.
 

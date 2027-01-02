@@ -354,6 +354,22 @@ codeunit 97240 "Quality Create Tst ori"
         VerifyScenario('late', 1039);
     end;
 
+    /// <summary>An unknown source table is refused on sourceTableId and creates nothing.</summary>
+    [Test]
+    procedure Scenario_Issue98_UnknownTable_Refuses()
+    begin
+        // Issue #98 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('unknownTable', 1033);
+    end;
+
+    /// <summary>An unknown source table is refused in Icelandic and creates nothing.</summary>
+    [Test]
+    procedure Scenario_Issue98_UnknownTable_Refuses1039()
+    begin
+        // Issue #98 | Time: no date-dependent inputs | Risk: owned fixtures only
+        VerifyScenario('unknownTable', 1039);
+    end;
+
     local procedure VerifyScenario(Scenario: Text; LanguageId: Integer)
     var
         Item: Record Item;
@@ -367,6 +383,8 @@ codeunit 97240 "Quality Create Tst ori"
         Response: JsonObject;
         FixtureCode: Code[20];
         InspectionId: Guid;
+        HeaderCount: Integer;
+        LineCount: Integer;
     begin
         Initialize();
         // [GIVEN] A unique source, template, matching generation rule and number series.
@@ -389,6 +407,7 @@ codeunit 97240 "Quality Create Tst ori"
             'guid': Request.Replace('sourceSystemId', 'invalid');
             'table': Request.Replace('sourceTableId', 0);
             'stringTable': Request.Replace('sourceTableId', '27');
+            'unknownTable': Request.Replace('sourceTableId', 99999999);
             'long': Request.Replace('templateCode', PadStr('X', 21, 'X'));
             'empty': Request.Replace('templateCode', '');
             'blank': Request.Replace('templateCode', '   ');
@@ -401,9 +420,11 @@ codeunit 97240 "Quality Create Tst ori"
                 end;
         end;
         Commit();
+        HeaderCount := Inspection.Count();
+        LineCount := InspectionLine.Count();
         // SUPER from the test library does not always include Quality Management table data.
         // Success and ordinary refusals need the real admin role so setup can be read.
-        if not (Scenario in ['read', 'noApp', 'template']) then begin
+        if not (Scenario in ['read', 'noApp', 'template', 'unknownTable']) then begin
             LowerPermissions.AddPermissionSet('QltyMgmt - Admin');
             LowerPermissions.AddPermissionSet('BIFROST QM Full ori');
         end;
@@ -414,7 +435,7 @@ codeunit 97240 "Quality Create Tst ori"
             if Scenario = 'read' then
                 LowerPermissions.AddPermissionSet('BIFROST QM Read ori');
         end;
-        if Scenario = 'template' then begin
+        if Scenario in ['template', 'unknownTable'] then begin
             LowerPermissions.SetExactPermissionSet('BIFROST Full ori');
             LowerPermissions.AddPermissionSet('QltyMgmt - Admin');
             LowerPermissions.AddPermissionSet('QM Create Test ori');
@@ -426,6 +447,11 @@ codeunit 97240 "Quality Create Tst ori"
         if Scenario = 'late' then
             UnbindSubscription(Fault);
         LowerPermissions.SetOutsideO365Scope();
+        if Scenario = 'unknownTable' then begin
+            AssertUnknownTable(Response, LanguageId);
+            Assert.AreEqual(HeaderCount, Inspection.Count(), 'A refusal must not create an inspection for any source.');
+            Assert.AreEqual(LineCount, InspectionLine.Count(), 'A refusal must not create an inspection line.');
+        end;
         // [THEN] Success identifies the actual source and template, or failure leaves no inspection.
         SourceRef.GetTable(Item);
         Inspection.SetRange("Source RecordId", SourceRef.RecordId());
@@ -487,7 +513,7 @@ codeunit 97240 "Quality Create Tst ori"
                     ExpectedCode := 'InvalidParameter';
                     ExpectedParameter := 'sourceSystemId';
                 end;
-            'table', 'stringTable':
+            'table', 'stringTable', 'unknownTable':
                 begin
                     ExpectedCode := 'InvalidParameter';
                     ExpectedParameter := 'sourceTableId';
@@ -762,6 +788,29 @@ codeunit 97240 "Quality Create Tst ori"
     procedure InspectionPageHandler(var InspectionPage: TestPage "Qlty. Inspection")
     begin
         InspectionPage.Close();
+    end;
+
+    local procedure AssertUnknownTable(Response: JsonObject; LanguageId: Integer)
+    var
+        ExpectedError: Text;
+        ExpectedValue: Text;
+        ExpectedNextStep: Text;
+    begin
+        if LanguageId = 1039 then begin
+            ExpectedError := 'Nauðsynlega færibreytu ''sourceTableId'' vantar eða hún er ógild.';
+            ExpectedValue := 'auðkenni töflu sem er til í Business Central';
+            ExpectedNextStep := 'Leiðréttu tilgreinda færibreytu beiðninnar og reyndu aftur.';
+        end else begin
+            ExpectedError := 'The required parameter ''sourceTableId'' is missing or invalid.';
+            ExpectedValue := 'the ID of a table that exists in Business Central';
+            ExpectedNextStep := 'Correct the named request parameter and retry.';
+        end;
+        Assert.AreEqual('InvalidParameter', ReadText(Response, 'code'), Format(Response));
+        Assert.AreEqual('sourceTableId', ReadText(Response, 'parameter'), 'Name the parameter to correct.');
+        Assert.AreEqual('99999999', ReadText(Response, 'received'), 'Return the number that was sent.');
+        Assert.AreEqual(ExpectedError, ReadText(Response, 'error'), 'The compiler text must not reach the caller.');
+        Assert.AreEqual(ExpectedValue, ReadText(Response, 'expected'), 'Say which value is accepted.');
+        Assert.AreEqual(ExpectedNextStep, ReadText(Response, 'nextStep'), 'Say what to do next.');
     end;
 
     local procedure AssertNative(Response: JsonObject; Code: Text; Parameter: Text; LanguageId: Integer)
