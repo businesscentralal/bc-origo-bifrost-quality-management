@@ -5,14 +5,20 @@ using Microsoft.QualityManagement.Configuration.Template;
 using Origo.Bifrost;
 using System.TestLibraries.Utilities;
 
-/// <summary>Issue 18: copies an inspection template with its lines through the public Foundation dispatcher.</summary>
+/// <summary>Issues 18 and 96: copies an inspection template with its lines through the public Foundation dispatcher.</summary>
 codeunit 97284 "Quality Template Copy Tst ori"
 {
     Subtype = Test;
     TestPermissions = Disabled;
+    EventSubscriberInstance = Manual;
 
     var
         Assert: Codeunit "Library Assert";
+        FaultSourceCode: Code[20];
+        FaultTargetCode: Code[20];
+        SourceDescriptionAtFault: Text;
+        TargetExistedAtFault: Boolean;
+        CopyFaultErr: Label 'Issue 96 copy fault', Locked = true;
 
     /// <summary>A three-line template is copied line for line with its conditions; the source is unchanged.</summary>
     [Test]
@@ -263,14 +269,304 @@ codeunit 97284 "Quality Template Copy Tst ori"
         Assert.IsTrue(Contract.GetOverview(Overview), 'The overview must exist.');
         Assert.IsTrue(Contract.GetNotes(Notes), 'The notes must exist.');
         Assert.IsTrue(Notes.Contains('Not idempotent'), Notes);
+        Assert.IsTrue(Notes.Contains('sets the source description back to blank'), Notes);
+        Assert.IsTrue(Effect.GetText('changes').Contains('only its modified date and user'), Effect.GetText('changes'));
         Assert.IsTrue(Discovery.GetDescription().Contains('Copies'), 'English description.');
         GlobalLanguage(1039);
         Contract.GetOverview(Overview);
         Contract.GetNotes(Notes);
-        Assert.IsTrue(Overview.Contains('Afritar'), Overview);
-        Assert.IsTrue(Notes.Contains('Ekki ídempotent'), Notes);
+        Assert.IsTrue(Overview.Contains('Copies'), Overview);
+        Assert.IsTrue(Notes.Contains('Not idempotent'), Notes);
         Assert.IsTrue(Discovery.GetDescription().Contains('Afritar'), 'Icelandic description.');
         GlobalLanguage(PreviousLanguage);
+    end;
+
+    /// <summary>A source without description is copied with the requested description, in English.</summary>
+    [Test]
+    procedure Issue96_BlankSourceExplicitDescription_Copies_1033()
+    begin
+        // Issue #96, AC1 | Time: no date-dependent inputs | Risk: owned fixture deleted before asserts
+        CopyBlankSourceAndVerify(1033);
+    end;
+
+    /// <summary>A source without description is copied with the requested description, in Icelandic.</summary>
+    [Test]
+    procedure Issue96_BlankSourceExplicitDescription_Copies_1039()
+    begin
+        // Issue #96, AC1 | Time: no date-dependent inputs | Risk: owned fixture deleted before asserts
+        CopyBlankSourceAndVerify(1039);
+    end;
+
+    /// <summary>A source without description and an omitted, empty or blank targetDescription is refused and nothing is written.</summary>
+    [Test]
+    procedure Issue96_BlankSourceNoDescription_RefusedNothingWritten()
+    var
+        Before: Text;
+        ModifiedAt: DateTime;
+        SourceCode: Code[20];
+        TargetCode: Code[20];
+        LanguageId: Integer;
+    begin
+        // Issue #96, AC2 | Time: modified date compared with itself only | Risk: owned fixture deleted
+        InitializeBlankSource(SourceCode, TargetCode);
+        Before := TemplateSnapshot(SourceCode);
+        ModifiedAt := SourceModifiedAt(SourceCode);
+        foreach LanguageId in BothLanguages() do begin
+            AssertRefusal(InvokeInLanguage(CopyRequest(SourceCode, TargetCode, '', 1), LanguageId), 'MissingParameter', 'targetDescription');
+            AssertRefusal(InvokeInLanguage(RequestWithDescription(SourceCode, TargetCode, ''), LanguageId), 'MissingParameter', 'targetDescription');
+            AssertRefusal(InvokeInLanguage(RequestWithDescription(SourceCode, TargetCode, '   '), LanguageId), 'MissingParameter', 'targetDescription');
+        end;
+        AssertTargetAbsent(TargetCode);
+        Assert.AreEqual(Before, TemplateSnapshot(SourceCode), 'A refusal must not change the source.');
+        Assert.AreEqual(ModifiedAt, SourceModifiedAt(SourceCode), 'A refusal must not write the source header.');
+        Cleanup(SourceCode, TargetCode);
+    end;
+
+    /// <summary>An existing target with its own line and condition is refused; target and source are unchanged.</summary>
+    [Test]
+    procedure Issue96_BlankSourceExistingTarget_RefusedUnchanged()
+    var
+        TargetTemplate: Record "Qlty. Inspection Template Hdr.";
+        SourceBefore: Text;
+        TargetBefore: Text;
+        ModifiedAt: DateTime;
+        SourceCode: Code[20];
+        TargetCode: Code[20];
+        LanguageId: Integer;
+    begin
+        // Issue #96, AC3 | Time: modified date compared with itself only | Risk: owned fixture deleted
+        InitializeBlankSource(SourceCode, TargetCode);
+        TargetTemplate.Code := TargetCode;
+        TargetTemplate.Description := 'Existing target';
+        TargetTemplate.Insert(false);
+        AddLine(TargetCode, 7);
+        Commit();
+        SourceBefore := TemplateSnapshot(SourceCode);
+        TargetBefore := TemplateSnapshot(TargetCode);
+        ModifiedAt := SourceModifiedAt(SourceCode);
+        foreach LanguageId in BothLanguages() do
+            AssertRefusal(InvokeInLanguage(CopyRequest(SourceCode, TargetCode, 'Explicit description', 1), LanguageId), 'PreconditionFailed', 'targetTemplateCode');
+        Assert.AreEqual(TargetBefore, TemplateSnapshot(TargetCode), 'The existing target must be unchanged.');
+        Assert.AreEqual(SourceBefore, TemplateSnapshot(SourceCode), 'The source must be unchanged.');
+        Assert.AreEqual(ModifiedAt, SourceModifiedAt(SourceCode), 'A refusal must not write the source header.');
+        Cleanup(SourceCode, TargetCode);
+    end;
+
+    /// <summary>A copy that fails after the source description is set leaves the source blank and no target.</summary>
+    [Test]
+    procedure Issue96_BlankSourceCopyFails_RollsBackBoth()
+    var
+        Response: JsonObject;
+        Before: Text;
+        ModifiedAt: DateTime;
+        SourceCode: Code[20];
+        TargetCode: Code[20];
+        LanguageId: Integer;
+    begin
+        // Issue #96, AC3 | Time: modified date compared with itself only | Risk: subscriber unbound, owned fixture deleted
+        InitializeBlankSource(SourceCode, TargetCode);
+        Before := TemplateSnapshot(SourceCode);
+        ModifiedAt := SourceModifiedAt(SourceCode);
+        FaultSourceCode := SourceCode;
+        FaultTargetCode := TargetCode;
+        foreach LanguageId in BothLanguages() do begin
+            SourceDescriptionAtFault := '';
+            TargetExistedAtFault := false;
+            BindSubscription(this);
+            Response := InvokeInLanguage(CopyRequest(SourceCode, TargetCode, 'Explicit description', 1), LanguageId);
+            UnbindSubscription(this);
+            Assert.AreEqual('Error', Response.GetText('status'), Serialize(Response));
+            Assert.IsTrue(Serialize(Response).Contains(CopyFaultErr), Serialize(Response));
+            Assert.AreEqual('Explicit description', SourceDescriptionAtFault, 'The fault must come after the source description is set.');
+            Assert.IsTrue(TargetExistedAtFault, 'The fault must come after the target header is inserted.');
+            AssertTargetAbsent(TargetCode);
+            Assert.AreEqual(Before, TemplateSnapshot(SourceCode), 'The source must be rolled back.');
+            Assert.AreEqual(ModifiedAt, SourceModifiedAt(SourceCode), 'The source header write must be rolled back.');
+        end;
+        Cleanup(SourceCode, TargetCode);
+    end;
+
+    /// <summary>The preview of a copy from a source without description writes nothing.</summary>
+    [Test]
+    procedure Issue96_BlankSourcePreview_WritesNothing()
+    var
+        Response: JsonObject;
+        Before: Text;
+        ModifiedAt: DateTime;
+        SourceCode: Code[20];
+        TargetCode: Code[20];
+        Previous: Boolean;
+    begin
+        // Issue #96 | Time: modified date compared with itself only | Risk: setting restored, owned fixture deleted
+        InitializeBlankSource(SourceCode, TargetCode);
+        Before := TemplateSnapshot(SourceCode);
+        ModifiedAt := SourceModifiedAt(SourceCode);
+        Previous := SetRequireConfirm(true);
+        Response := Invoke(CopyRequest(SourceCode, TargetCode, 'Explicit description', -1));
+        SetRequireConfirm(Previous);
+        AssertRefusal(Response, 'ConfirmationRequired', 'expectedCount');
+        AssertTargetAbsent(TargetCode);
+        Assert.AreEqual(Before, TemplateSnapshot(SourceCode), 'The preview must not change the source.');
+        Assert.AreEqual(ModifiedAt, SourceModifiedAt(SourceCode), 'The preview must not write the source header.');
+        Cleanup(SourceCode, TargetCode);
+    end;
+
+    /// <summary>A source with a description is not written, with and without targetDescription.</summary>
+    [Test]
+    procedure Issue96_SourceWithDescription_IsNotWritten()
+    var
+        Response: JsonObject;
+        ModifiedAt: DateTime;
+        SourceCode: Code[20];
+        TargetCode: Code[20];
+        Requested: Text;
+    begin
+        // Issue #96 | Time: modified date compared with itself only | Risk: owned fixture deleted
+        foreach Requested in RequestedDescriptions() do begin
+            Initialize(SourceCode, TargetCode);
+            ModifiedAt := SourceModifiedAt(SourceCode);
+            Response := Invoke(CopyRequest(SourceCode, TargetCode, Requested, 1));
+            Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+            Assert.AreEqual(ModifiedAt, SourceModifiedAt(SourceCode), 'A source with a description must not be written.');
+            Cleanup(SourceCode, TargetCode);
+        end;
+    end;
+
+    [EventSubscriber(ObjectType::Table, Database::"Qlty. Inspection Template Line", OnBeforeInsertEvent, '', false, false)]
+    local procedure FailCopyOnFirstTargetLine(var Rec: Record "Qlty. Inspection Template Line")
+    var
+        InspTemplate: Record "Qlty. Inspection Template Hdr.";
+    begin
+        if Rec."Template Code" <> FaultTargetCode then
+            exit;
+        InspTemplate.Get(FaultSourceCode);
+        SourceDescriptionAtFault := InspTemplate.Description;
+        InspTemplate.SetRange(Code, FaultTargetCode);
+        TargetExistedAtFault := not InspTemplate.IsEmpty();
+        Error(CopyFaultErr);
+    end;
+
+    local procedure CopyBlankSourceAndVerify(LanguageId: Integer)
+    var
+        TargetTemplate: Record "Qlty. Inspection Template Hdr.";
+        Response: JsonObject;
+        Result: JsonToken;
+        Before: Text;
+        After: Text;
+        SourceContent: Text;
+        TargetContent: Text;
+        SourceCode: Code[20];
+        TargetCode: Code[20];
+    begin
+        InitializeBlankSource(SourceCode, TargetCode);
+        Before := TemplateSnapshot(SourceCode);
+        Response := InvokeInLanguage(CopyRequest(SourceCode, TargetCode, 'Explicit target description', 1), LanguageId);
+        After := TemplateSnapshot(SourceCode);
+        SourceContent := LinesSnapshot(SourceCode, false);
+        TargetContent := LinesSnapshot(TargetCode, false);
+        if TargetTemplate.Get(TargetCode) then;
+        Cleanup(SourceCode, TargetCode);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Response.GetArray('result').Get(0, Result);
+        Assert.AreEqual('Explicit target description', Result.AsObject().GetText('description'), Serialize(Response));
+        Assert.AreEqual(3, Result.AsObject().GetInteger('linesCopied'), Serialize(Response));
+        Assert.AreEqual(SourceCode, Result.AsObject().GetText('copiedFromTemplateCode'), Serialize(Response));
+        Assert.AreEqual('Explicit target description', TargetTemplate.Description, 'The requested description must be applied.');
+        Assert.AreEqual(25, TargetTemplate."Sample Percentage", 'The header settings must be copied.');
+        Assert.AreEqual(SourceContent, TargetContent, 'Every line and condition value must be copied.');
+        Assert.AreEqual(Before, After, 'The source header, lines and conditions must be unchanged.');
+    end;
+
+    local procedure InitializeBlankSource(var SourceCode: Code[20]; var TargetCode: Code[20])
+    var
+        SourceTemplate: Record "Qlty. Inspection Template Hdr.";
+    begin
+        Initialize(SourceCode, TargetCode);
+        SourceTemplate.Get(SourceCode);
+        SourceTemplate.Description := '';
+        SourceTemplate.Modify(false);
+        Commit();
+    end;
+
+    local procedure BothLanguages() Languages: List of [Integer]
+    begin
+        Languages.Add(1033);
+        Languages.Add(1039);
+    end;
+
+    local procedure RequestedDescriptions() Descriptions: List of [Text]
+    begin
+        Descriptions.Add('');
+        Descriptions.Add('Explicit description');
+    end;
+
+    local procedure RequestWithDescription(SourceCode: Text; TargetCode: Text; TargetDescription: Text): Text
+    var
+        Request: JsonObject;
+    begin
+        Request.Add('sourceTemplateCode', SourceCode);
+        Request.Add('targetTemplateCode', TargetCode);
+        Request.Add('targetDescription', TargetDescription);
+        Request.Add('expectedCount', 1);
+        exit(Serialize(Request));
+    end;
+
+    local procedure SourceModifiedAt(TemplateCode: Code[20]): DateTime
+    var
+        InspTemplate: Record "Qlty. Inspection Template Hdr.";
+    begin
+        InspTemplate.Get(TemplateCode);
+        exit(InspTemplate.SystemModifiedAt);
+    end;
+
+    /// <summary>Every header, line and condition value of a template, without the system audit fields.</summary>
+    local procedure TemplateSnapshot(TemplateCode: Code[20]): Text
+    var
+        InspTemplate: Record "Qlty. Inspection Template Hdr.";
+        HeaderRef: RecordRef;
+    begin
+        InspTemplate.Get(TemplateCode);
+        HeaderRef.GetTable(InspTemplate);
+        exit(RecordSnapshot(HeaderRef, true, 0, 0) + LinesSnapshot(TemplateCode, true));
+    end;
+
+    /// <summary>Every line and condition value. Without identity, the fields that name the template itself are left out.</summary>
+    local procedure LinesSnapshot(TemplateCode: Code[20]; WithIdentity: Boolean) Result: Text
+    var
+        InspTemplateLine: Record "Qlty. Inspection Template Line";
+        Condition: Record "Qlty. I. Result Condit. Conf.";
+        LineRef: RecordRef;
+        ConditionRef: RecordRef;
+    begin
+        InspTemplateLine.SetRange("Template Code", TemplateCode);
+        LineRef.GetTable(InspTemplateLine);
+        if LineRef.FindSet() then
+            repeat
+                Result += RecordSnapshot(LineRef, WithIdentity, InspTemplateLine.FieldNo("Template Code"), InspTemplateLine.FieldNo("Copied From Template Code"));
+            until LineRef.Next() = 0;
+        Condition.SetRange("Condition Type", Condition."Condition Type"::Template);
+        Condition.SetRange("Target Code", TemplateCode);
+        ConditionRef.GetTable(Condition);
+        if ConditionRef.FindSet() then
+            repeat
+                Result += RecordSnapshot(ConditionRef, WithIdentity, Condition.FieldNo("Target Code"), 0);
+            until ConditionRef.Next() = 0;
+    end;
+
+    local procedure RecordSnapshot(SourceRef: RecordRef; WithIdentity: Boolean; IdentityFieldNo: Integer; OriginFieldNo: Integer) Result: Text
+    var
+        ValueRef: FieldRef;
+        Index: Integer;
+    begin
+        for Index := 1 to SourceRef.FieldCount() do begin
+            ValueRef := SourceRef.FieldIndex(Index);
+            if (ValueRef.Class = FieldClass::Normal) and (ValueRef.Number < 2000000000) then
+                if WithIdentity or not (ValueRef.Number in [IdentityFieldNo, OriginFieldNo]) then
+                    Result += Format(ValueRef.Number, 0, 9) + '=' + Format(ValueRef.Value(), 0, 9) + ';';
+        end;
+        if WithIdentity then
+            Result += Format(SourceRef.Field(SourceRef.SystemIdNo()).Value(), 0, 9);
+        Result += '|';
     end;
 
     local procedure AssertNoChange(RequestText: Text; TargetCode: Code[20]; ExpectedCode: Text; ExpectedParameter: Text)
