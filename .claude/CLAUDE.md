@@ -96,7 +96,7 @@ Tests: 97200-97299
 | Enum extension | 10035318 | Quality Report Types ori (`Quality.Report.Print`) |
 | Codeunit | 10035319 | Quality Report Impl ori |
 | Codeunit | 10035332 | Quality Report Proc ori |
-| Table | 10035325 | Quality Dispo Log ori (issue 90, posted dispositions) |
+| Table | 10035325 | Quality Dispo Log ori (issues 90 and 99, posted dispositions) |
 | Codeunit | 10035327 | Quality Dispo Log Mgt ori |
 | Test codeunit | 97255 | Quality Report Tst ori |
 | Test codeunit | 97256 | Quality Report Limit ori |

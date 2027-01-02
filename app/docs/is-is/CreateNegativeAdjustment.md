@@ -20,7 +20,15 @@ Svarið segir hvort línurnar voru bókaðar (`posted`), telur upp færslubókar
 
 Kallandi þarf `BIFROST QM Full ori` og staðlaðar heimildir Microsoft fyrir vörufærslubók og bókun. Lestrarhlutverkinu og grunnhlutverkum er hafnað.
 
-Aðgerðin er **ekki ídempótent**. Bókaðar færslur breyta birgðum og endurtekin beiðni getur afskrifað meira magn. Endurtekning tvöfaldar einnig undirbúnar línur. Engin eyðingargerð og engin „bakfæra leiðréttingu“ gerð er til. Ekki endurtaka heppnaða beiðni sjálfkrafa.
+Aðgerðin er **ekki ídempótent**. Endurtekin beiðni sem aðeins undirbýr línur bætir línum við aftur. Bókaðar færslur breyta birgðum og kallið afturkallar þær ekki. Engin eyðingargerð og engin „bakfæra leiðréttingu“ gerð er til.
+
+**Bókað kall er ekki bókað tvisvar.** Með `postImmediately: true` skráir appið bókunina. Sama kalli fyrir sömu skoðun (sami magngrunnur, sama magn, sama upprunastaðsetning og sama hólf og sami ástæðukóði) er hafnað með `PreconditionFailed` á `inspectionSystemId`; skeytið segir hvenær það var bókað og ekkert breytist, svo kallandi sem missti svarið getur sent kallið aftur.
+
+- Magnið sjálft ræður, ekki hvernig það var gefið upp: `quantity` 3 er það sama og ekkert `quantity` þegar fallið magn er 3.
+- Uppruninn gildir eins og hann var sendur: kall sem tilgreinir staðsetninguna er ekki sama kall og það sem sleppir henni. `confirm` og `expectedCount` teljast ekki með.
+- Kall með öðrum magngrunni, öðru magni, öðrum uppruna eða öðrum ástæðukóða er bókað ef það stenst aðrar athuganir.
+- Síðari leiðrétting í Business Central opnar kallið ekki aftur. Til að afskrifa sama magn einu sinni enn skal bóka neikvæða leiðréttingu í birgðabók í Business Central.
+- Bókanir sem voru gerðar fyrir þessa útgáfu eru ekki skráðar.
 
 Staðlað bókun Microsoft keyrir með bældar staðfestingar og bannaðar beinar staðfestingar. Höfnun, til dæmis vantar færslubókarbunka, sniðmát krefst bókunarskýrslu eða seint bilun, bakfærir línur og bókun saman. Staðsetningar með stýrða vörslu og tínslu nota vöruhúsafærslubók; þar er aðeins stutt að undirbúa. Með `Omit Commit` ber kallandi viðbót ábyrgð á færslunni.
 
@@ -28,7 +36,7 @@ Foundation notar einnig staðlaða forskoðun óafturkræfra aðgerða: sendu `e
 
 Beiðnin er athuguð áður en spurt er. Röng beiðni fær sömu höfnun með og án `expectedCount`, líka þegar fjöldinn er rangur. `ConfirmationRequired` merkir því að beiðnin stóðst athuganirnar og textinn nefnir númer skoðunarinnar (og númer endurskoðunar ef við á). Það tryggir ekki að kallið heppnist: Business Central athugar sjálft uppsetningu, heimildir og birgðir þegar kallið keyrir og getur enn hafnað því.
 
-Sérhver höfnun áður en staðlaða ráðstöfunin stofnar línu er týpuð með `parameter`, `expected` og `nextStep`: `inspectionSystemId` vantar eða er gallað, `confirm` er ekki true, óþekktir lyklar, síunarsetningafræði, óþekkt skoðun, núllmagn, magn yfir mörkum og ástæðukóði lengri en 10 stafir.
+Sérhver höfnun áður en staðlaða ráðstöfunin stofnar línu er týpuð með `parameter`, `expected` og `nextStep`: `inspectionSystemId` vantar eða er gallað, `confirm` er ekki true, óþekktir lyklar, síunarsetningafræði, óþekkt skoðun, núllmagn, magn yfir mörkum, bókað kall sem var þegar bókað og ástæðukóði lengri en 10 stafir.
 
 Færslubókarlínur nota staðlað jákvætt magn með færslugerðinni Neikvæð leiðrétting. Bókaðar birgðafærslur bera neikvætt birgðamagn.
 
