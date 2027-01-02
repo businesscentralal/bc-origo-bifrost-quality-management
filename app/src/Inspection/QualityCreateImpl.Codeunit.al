@@ -24,6 +24,7 @@ codeunit 10035250 "Quality Create Impl ori" implements "Msg Interface ori", "Msg
         SourceTableLbl: Label 'Numeric table ID of the source record in the current company.', Comment = 'is-IS=Tölulegt töfluauðkenni upprunafærslunnar í núverandi fyrirtæki.';
         SourceIdLbl: Label 'SystemId of the source record, as a non-empty GUID string.', Comment = 'is-IS=SystemId upprunafærslunnar sem ótómur GUID-strengur.';
         ExpectedTableLbl: Label 'a positive integer table ID', Comment = 'is-IS=jákvætt heiltölutöfluauðkenni';
+        ExpectedKnownTableLbl: Label 'the ID of a table that exists in Business Central', Comment = 'is-IS=auðkenni töflu sem er til í Business Central';
         ExpectedGuidLbl: Label 'a non-empty SystemId GUID of an existing source record', Comment = 'is-IS=SystemId GUID upprunafærslu sem er til og er ekki tómt';
         ExpectedTemplateLbl: Label 'a non-blank template code with at most 20 characters', Comment = 'is-IS=sniðmátskóði sem er ekki tómur og hefur að hámarki 20 stafi';
         ExpectedTextLbl: Label 'a text value', Comment = 'is-IS=textagildi';
@@ -107,7 +108,8 @@ codeunit 10035250 "Quality Create Impl ori" implements "Msg Interface ori", "Msg
             if StrLen(RequestedTemplate) > 20 then
                 Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TooLongErr, 'templateCode', 20), 'templateCode', RequestedTemplate, ExpectedTemplateLbl, FixParameterLbl);
         end;
-        SourceRecord.Open(SourceTableId);
+        if not TryOpenSource(SourceRecord, SourceTableId) then
+            Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(MissingKeyErr, 'sourceTableId'), 'sourceTableId', Format(SourceTableId, 0, 9), ExpectedKnownTableLbl, FixParameterLbl);
         SourceRecord.ReadIsolation := IsolationLevel::ReadCommitted;
         if not SourceRecord.GetBySystemId(SourceSystemId) then
             Refuse(Argument, "Bifrost Error Code ori"::RecordNotFound, NotFoundErr, 'sourceSystemId', Format(SourceSystemId, 0, 4), ExpectedGuidLbl, FindSourceLbl);
@@ -131,6 +133,12 @@ codeunit 10035250 "Quality Create Impl ori" implements "Msg Interface ori", "Msg
         Response.Add('templateCode', Inspection."Template Code");
         Argument.SetResponseJson(Response);
         Argument."Content Type" := Argument.GetContentTypeJson();
+    end;
+
+    [TryFunction]
+    local procedure TryOpenSource(var SourceRecord: RecordRef; TableId: Integer)
+    begin
+        SourceRecord.Open(TableId);
     end;
 
     local procedure ReadTableId(Request: JsonObject; var Argument: Record "Message Argument ori"): Integer
